@@ -116,6 +116,7 @@ func show_start_menu() -> void:
 	reveal_spot.clear()
 	celebration.dismiss()
 	deck.deal()  # 매트에는 뒷면 카드가 깔려 있어요
+	info_label.text = ""  # 뒤에 비치지 않게
 	_choose_level(_selected_level, false)
 
 
