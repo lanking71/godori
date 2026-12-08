@@ -6,7 +6,6 @@
 *.exe
 *.pck
 export/
-export_presets.cfg
 
 # 운영체제가 만드는 파일
 .DS_Store

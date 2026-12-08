@@ -1,0 +1,180 @@
+class_name SettingsMenu
+extends CanvasLayer
+## F2 화면 설정 메뉴예요. (2번 화면 = 진행 창 위에 떠요)
+## 1번 화면(매트 / 프로젝터)과 2번 화면(진행 / 모니터)을 어느 모니터에 띄울지 골라요.
+## "화면 번호 보기" 를 누르면 모니터마다 큰 숫자가 잠깐 떠서 몇 번인지 알 수 있어요.
+## "적용" 을 누르면 저장되고, 다음에 켜도 그대로예요.
+
+## "적용" 을 눌렀을 때 하는 방송. main 이 받아서 창을 옮기고 저장해요.
+signal applied
+
+var _settings: DisplaySettings
+var _mat_choice: OptionButton
+var _main_choice: OptionButton
+var _test_check: CheckBox
+var _screens_label: Label
+
+
+func _ready() -> void:
+	layer = 10
+	visible = false
+	_build()
+
+
+## main 이 저장된 설정을 넘겨줘요.
+func setup(settings: DisplaySettings) -> void:
+	_settings = settings
+
+
+func open() -> void:
+	_refresh()
+	visible = true
+
+
+func close() -> void:
+	visible = false
+
+
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()
+
+
+## 지금 연결된 모니터 목록으로 고르기 칸을 다시 채워요. (모니터를 꽂고 빼도 맞게)
+func _refresh() -> void:
+	var count := DisplayServer.get_screen_count()
+	var lines: Array[String] = []
+	for choice in [_mat_choice, _main_choice]:
+		choice.clear()
+	for i in range(count):
+		var label := DisplaySettings.screen_label(i)
+		lines.append(label)
+		_mat_choice.add_item(label, i)
+		_main_choice.add_item(label, i)
+	_screens_label.text = "찾은 모니터 %d개\n%s" % [count, "\n".join(lines)]
+	if _settings:
+		var fixed := _settings.fixed_for(count)
+		_mat_choice.select(fixed.mat_screen)
+		_main_choice.select(fixed.main_screen)
+		_test_check.button_pressed = _settings.test_mode
+
+
+func _on_apply() -> void:
+	if _settings:
+		_settings.mat_screen = _mat_choice.get_selected_id()
+		_settings.main_screen = _main_choice.get_selected_id()
+		_settings.test_mode = _test_check.button_pressed
+	close()
+	applied.emit()
+
+
+## 모니터마다 큰 번호를 2초 동안 띄워요.
+func _on_identify() -> void:
+	for i in range(DisplayServer.get_screen_count()):
+		var popup := Window.new()
+		popup.borderless = true
+		popup.unfocusable = true
+		popup.always_on_top = true
+		popup.size = Vector2i(360, 360)
+		var rect := DisplayServer.screen_get_usable_rect(i)
+		popup.position = rect.position + (rect.size - popup.size) / 2
+		var back := ColorRect.new()
+		back.color = Color(0.1, 0.1, 0.1, 0.9)
+		back.set_anchors_preset(Control.PRESET_FULL_RECT)
+		popup.add_child(back)
+		var number := Label.new()
+		number.text = str(i + 1)
+		number.add_theme_font_size_override("font_size", 240)
+		number.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		number.set_anchors_preset(Control.PRESET_FULL_RECT)
+		popup.add_child(number)
+		add_child(popup)
+		get_tree().create_timer(2.0).timeout.connect(popup.queue_free)
+
+
+# ---------- 아래는 메뉴 모양 만들기 ----------
+
+func _build() -> void:
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.92)
+	dim.size = Vector2(1920, 1080)
+	add_child(dim)
+
+	var panel := PanelContainer.new()
+	panel.position = Vector2(460, 150)
+	panel.custom_minimum_size = Vector2(1000, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.2, 0.13)
+	style.border_color = Color(1, 0.85, 0.4)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(16)
+	panel.add_theme_stylebox_override("panel", style)
+	add_child(panel)
+
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 40)
+	panel.add_child(margin)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 22)
+	margin.add_child(box)
+
+	box.add_child(_label("화면 설정", 52, Color(1, 0.85, 0.4)))
+	_screens_label = _label("", 24, Color(0.8, 0.9, 0.8))
+	box.add_child(_screens_label)
+
+	_mat_choice = OptionButton.new()
+	box.add_child(_row("1번 화면 (매트 · 프로젝터)", _mat_choice))
+	_main_choice = OptionButton.new()
+	box.add_child(_row("2번 화면 (진행 · 모니터)", _main_choice))
+
+	_test_check = CheckBox.new()
+	_test_check.text = "시험 모드 (두 창 모두 작은 창, F11 과 같아요)"
+	_test_check.add_theme_font_size_override("font_size", 28)
+	box.add_child(_test_check)
+
+	box.add_child(_label("두 화면을 같은 모니터로 고르면 작은 창으로 나란히 떠요.", 22, Color(0.7, 0.7, 0.7)))
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 20)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	buttons.add_child(_button("화면 번호 보기", _on_identify))
+	buttons.add_child(_button("적용", _on_apply))
+	buttons.add_child(_button("닫기 (F2)", close))
+
+
+func _label(text: String, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+
+func _row(title: String, choice: OptionButton) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	var label := _label(title, 30, Color.WHITE)
+	label.custom_minimum_size = Vector2(420, 0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.add_child(label)
+	choice.add_theme_font_size_override("font_size", 28)
+	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(choice)
+	return row
+
+
+func _button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.add_theme_font_size_override("font_size", 30)
+	button.custom_minimum_size = Vector2(240, 70)
+	button.pressed.connect(action)
+	return button
