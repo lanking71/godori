@@ -16,11 +16,11 @@ enum MissRule {
 
 ## 한 사람이 가질 카드 수
 const CARDS_PER_PLAYER := 2
-const MIN_PLAYERS := 2
+const MIN_PLAYERS := 1
 const MAX_PLAYERS := 5
 
-## 몇 명이 하는지 (4 ~ 5명. 시험할 때는 2명부터 돼요)
-@export_range(2, 5) var player_count: int = 4
+## 몇 명이 하는지 (1 ~ 5명. 게임 시작 화면에서 골라요)
+@export_range(1, 5) var player_count: int = 4
 ## 빗나갔을 때 규칙 (기본: 다시 치기)
 @export var miss_rule: MissRule = MissRule.RETRY
 

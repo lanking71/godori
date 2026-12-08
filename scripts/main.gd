@@ -1,8 +1,9 @@
 extends Node2D
 ## 4단계 시험 화면이에요.
+## 처음에 몇 명이 할지(1 ~ 5명) 고르고 시작해요.
 ## 사람마다 돌아가며 공을 쳐서(지금은 왼쪽 클릭) 한 장씩 가져가요. 모두 2장이 되면 끝나요.
-## 4 / 5 키: 사람 수 바꾸고 새로 시작
 ## 오른쪽 클릭 또는 R 키: 같은 인원으로 새로 시작
+## M 키: 처음 화면으로 (인원 다시 고르기)
 
 @onready var deck: Deck = $Deck
 @onready var game: GameManager = $GameManager
@@ -11,12 +12,32 @@ extends Node2D
 @onready var turn_label: Label = $TurnLabel
 @onready var info_label: Label = $InfoLabel
 @onready var players_label: Label = $PlayersLabel
+@onready var start_menu: CanvasLayer = $StartMenu
+@onready var player_buttons: HBoxContainer = $StartMenu/Panel/PlayerButtons
 
 
 func _ready() -> void:
 	input_source.ball_stopped.connect(_on_ball_stopped)
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
+	# 1명 ~ 5명 버튼을 누르면 그 인원으로 시작해요.
+	for i in range(player_buttons.get_child_count()):
+		var button: Button = player_buttons.get_child(i)
+		button.pressed.connect(start_game.bind(i + 1))
+	show_start_menu()
+
+
+## 처음 화면(인원 고르기)을 보여줘요. 이때는 공 신호를 받지 않아요.
+func show_start_menu() -> void:
+	start_menu.visible = true
+	input_source.accepting = false
+	deck.deal()  # 뒤에 뒷면 카드가 깔려 보이게 해요
+
+
+## 고른 인원으로 게임을 시작해요.
+func start_game(count: int) -> void:
+	game.player_count = count
+	start_menu.visible = false
 	new_round()
 
 
@@ -32,6 +53,12 @@ func new_round() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if start_menu.visible:
+		# 처음 화면에서는 숫자 키 1 ~ 5 로도 고를 수 있어요.
+		if event is InputEventKey and event.pressed \
+				and event.keycode >= KEY_1 and event.keycode <= KEY_5:
+			start_game(event.keycode - KEY_0)
+		return
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_RIGHT:
 		new_round()
@@ -39,17 +66,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_R:
 				new_round()
-			KEY_4:
-				game.player_count = 4
-				new_round()
-			KEY_5:
-				game.player_count = 5
-				new_round()
+			KEY_M:
+				show_start_menu()
 
 
 ## "공이 여기서 멈췄어요" 방송을 받으면 하는 일이에요.
 func _on_ball_stopped(point: Vector2, _source: String) -> void:
-	if game.is_finished:
+	if game.is_finished or start_menu.visible:
 		return
 	ball_marker.show_at(point)
 	var card := deck.card_at(point)
@@ -78,7 +101,7 @@ func _on_turn_changed(player: Dictionary) -> void:
 
 func _on_round_finished(_players: Array) -> void:
 	turn_label.text = "모두 2장씩 가졌어요!"
-	info_label.text = "족보 계산은 5단계에서 해요\nR: 새 판"
+	info_label.text = "족보 계산은 5단계에서 해요\nR: 새 판   M: 인원 다시 고르기"
 
 
 ## 오른쪽에 사람별로 가진 패를 보여줘요.

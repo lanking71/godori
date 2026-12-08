@@ -70,7 +70,81 @@ offset_bottom = 980.0
 theme_override_colors/font_color = Color(0.8, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 24
 text = "왼쪽 클릭: 공이 그 자리에 멈춤
-4 / 5 키: 사람 수 바꾸기
+M 키: 인원 다시 고르기
 오른쪽 클릭 또는 R: 새로 섞기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StartMenu" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Dim" type="ColorRect" parent="StartMenu"]
+offset_right = 1920.0
+offset_bottom = 1080.0
+color = Color(0, 0, 0, 0.75)
+
+[node name="Panel" type="Control" parent="StartMenu"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 460.0
+offset_top = 340.0
+offset_right = 1460.0
+offset_bottom = 740.0
+
+[node name="Title" type="Label" parent="StartMenu/Panel"]
+layout_mode = 0
+offset_right = 1000.0
+offset_bottom = 120.0
+theme_override_font_sizes/font_size = 64
+text = "몇 명이 할까요?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlayerButtons" type="HBoxContainer" parent="StartMenu/Panel"]
+layout_mode = 0
+offset_top = 160.0
+offset_right = 1000.0
+offset_bottom = 300.0
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="One" type="Button" parent="StartMenu/Panel/PlayerButtons"]
+custom_minimum_size = Vector2(160, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "1명"
+
+[node name="Two" type="Button" parent="StartMenu/Panel/PlayerButtons"]
+custom_minimum_size = Vector2(160, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "2명"
+
+[node name="Three" type="Button" parent="StartMenu/Panel/PlayerButtons"]
+custom_minimum_size = Vector2(160, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "3명"
+
+[node name="Four" type="Button" parent="StartMenu/Panel/PlayerButtons"]
+custom_minimum_size = Vector2(160, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "4명"
+
+[node name="Five" type="Button" parent="StartMenu/Panel/PlayerButtons"]
+custom_minimum_size = Vector2(160, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "5명"
+
+[node name="Hint" type="Label" parent="StartMenu/Panel"]
+layout_mode = 0
+offset_top = 330.0
+offset_right = 1000.0
+offset_bottom = 390.0
+theme_override_colors/font_color = Color(0.8, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 26
+text = "버튼을 누르거나 숫자 키 1 ~ 5 를 눌러 주세요"
 horizontal_alignment = 1
 vertical_alignment = 1
