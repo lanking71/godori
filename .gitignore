@@ -1,0 +1,14 @@
+# Godot 4 가 자동으로 만드는 임시 폴더 (올리지 않아요)
+.godot/
+/android/
+
+# 내보내기(빌드) 결과물
+*.exe
+*.pck
+export/
+export_presets.cfg
+
+# 운영체제가 만드는 파일
+.DS_Store
+Thumbs.db
+desktop.ini

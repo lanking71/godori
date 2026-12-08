@@ -1,0 +1,6 @@
+# 줄바꿈을 통일해서 윈도우/맥 어디서든 똑같이 보이게 해요
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
