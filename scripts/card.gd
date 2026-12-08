@@ -18,6 +18,8 @@ const HALF_FLIP_TIME := 0.15
 ## 앞면에 보여줄 이름
 @export var card_name: String = "1월 광"
 
+## 카드의 원래 크기 배율. 매트 크기에 맞춰 Deck 이 정해줘요. (뒤집기 연출이 여기로 돌아와요)
+var base_scale := Vector2.ONE
 ## 지금 앞면이 보이는지
 var is_face_up := false
 ## 지금 뒤집는 중인지 (뒤집는 도중에 또 누르면 무시해요)
@@ -54,7 +56,7 @@ func flip() -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "scale:x", 0.0, HALF_FLIP_TIME)
 	tween.tween_callback(_show_front)
-	tween.tween_property(self, "scale:x", 1.0, HALF_FLIP_TIME)
+	tween.tween_property(self, "scale:x", base_scale.x, HALF_FLIP_TIME)
 	tween.tween_callback(_on_flip_finished)
 
 
@@ -66,14 +68,14 @@ func set_owner_name(owner_name: String) -> void:
 ## 연출 없이 바로 앞면을 보여줘요. (2번 모니터의 큰 카드에서 써요)
 func show_face_up() -> void:
 	is_flipping = false
-	scale.x = absf(scale.x) if scale.x != 0.0 else 1.0
+	scale = base_scale
 	_show_front()
 
 
 ## 시험할 때 쓰려고 만든 기능: 카드를 바로 다시 덮어요.
 func reset() -> void:
 	is_flipping = false
-	scale.x = 1.0
+	scale = base_scale
 	_show_back()
 
 

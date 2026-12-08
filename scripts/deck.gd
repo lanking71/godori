@@ -1,6 +1,8 @@
 class_name Deck
 extends Node2D
-## 카드 20장을 섞어서 4줄 × 5칸으로 깔아 주는 담당이에요.
+## 카드 20장을 섞어서 매트 오른쪽에 4줄 × 5칸으로 깔아 주는 담당이에요.
+## 공은 매트 왼쪽 시작 구역에서 출발해서 오른쪽으로 굴러가니까, 패는 오른쪽에 놓아요.
+## 카드 자리와 크기는 매트 위 실제 mm 로 정하고, MatMapping 으로 화면 픽셀로 바꿔요.
 ## 섞인 순서는 Godot 만 알고, 화면에는 모두 뒷면으로 보여요.
 
 const CARD_SCENE := preload("res://scenes/card.tscn")
@@ -9,9 +11,15 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 @export var rows: int = 4
 ## 한 줄에 몇 장씩 깔지
 @export var columns: int = 5
-## 카드 사이 간격 (픽셀)
-@export var gap: Vector2 = Vector2(30, 20)
+## 매트 위 카드 한 장 크기 (mm)
+@export var card_mm: Vector2 = Vector2(300, 420)
+## 카드 사이 간격 (mm)
+@export var gap_mm: Vector2 = Vector2(180, 40)
+## 매트 오른쪽 끝에서 카드 묶음까지 띄울 거리 (mm)
+@export var right_margin_mm: float = 120.0
 
+## mm → 매트 화면 픽셀 번역기 (main 이 넣어줘요)
+var mapping: MatMapping = MatMapping.new()
 ## 지금 깔려 있는 카드들
 var cards: Array[Card] = []
 
@@ -25,21 +33,37 @@ func deal() -> void:
 	var card_list := CardData.all_cards()
 	card_list.shuffle()  # 여기서 섞어요!
 
-	var step := Card.CARD_SIZE + gap
-	# 전체 묶음의 가운데가 Deck 의 위치에 오도록 시작점을 계산해요.
-	var start := -Vector2(columns - 1, rows - 1) * step / 2.0
-
 	for i in range(min(card_list.size(), rows * columns)):
 		var info: Dictionary = card_list[i]
 		var card: Card = CARD_SCENE.instantiate()
 		card.month = info["month"]
 		card.is_special = info["is_special"]
 		card.card_name = info["card_name"]
-		var row := i / columns
-		var column := i % columns
-		card.position = start + Vector2(column, row) * step
 		add_child(card)
 		cards.append(card)
+	relayout()
+
+
+## i 번째 카드 가운데의 매트 위치 (mm). 0 = 1줄 1칸, 줄은 위→아래, 칸은 왼쪽→오른쪽
+func card_center_mm(i: int) -> Vector2:
+	var step := card_mm + gap_mm
+	var block := Vector2(columns, rows) * card_mm + Vector2(columns - 1, rows - 1) * gap_mm
+	var right := mapping.mat_mm.x - right_margin_mm
+	var top := (mapping.mat_mm.y - block.y) / 2.0
+	var first := Vector2(right - block.x, top) + card_mm / 2.0
+	return first + Vector2(i % columns, i / columns) * step
+
+
+## 섞지 않고 자리와 크기만 다시 맞춰요. (매트 크기나 좌표 맞추기가 바뀌었을 때)
+func relayout() -> void:
+	for i in range(cards.size()):
+		var card := cards[i]
+		var center := card_center_mm(i)
+		card.position = mapping.mm_to_pixel(center)
+		var pixel_size := mapping.mm_size_to_pixel(center, card_mm)
+		card.base_scale = pixel_size / Card.CARD_SIZE
+		if not card.is_flipping:
+			card.scale = card.base_scale
 
 
 ## 이 점(화면 좌표) 위에 있는 카드를 찾아줘요. 없으면 null 이에요.
