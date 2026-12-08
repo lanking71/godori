@@ -14,6 +14,15 @@ var stop_text := ""
 
 ## 멈춤 표시는 패 위에 보여야 해서 따로 위층(z_index)에 그려요.
 var _stop_layer := Node2D.new()
+## K 키: 볼트래커 매트 맞추기용 모서리 표시 (매트 네 모서리에 밝은 ㄱ자 + 번호)
+var show_corner_marks := false
+const CORNER_NAMES := ["1 왼쪽 위", "2 오른쪽 위", "3 오른쪽 아래", "4 왼쪽 아래"]
+
+
+func toggle_corner_marks() -> bool:
+	show_corner_marks = not show_corner_marks
+	_stop_layer.queue_redraw()
+	return show_corner_marks
 
 
 func _ready() -> void:
@@ -34,6 +43,8 @@ func clear_stop() -> void:
 
 
 func _draw_stop() -> void:
+	if show_corner_marks and mapping != null:
+		_draw_corner_marks()
 	# 마지막 멈춤 자리: 흰 십자 + mm 글씨
 	if stop_point.x >= 0:
 		var white := Color(1, 1, 1, 0.9)
@@ -48,6 +59,7 @@ func _draw_stop() -> void:
 func set_mapping(map: MatMapping) -> void:
 	mapping = map
 	mapping.changed.connect(queue_redraw)
+	mapping.changed.connect(_stop_layer.queue_redraw)
 	queue_redraw()
 
 
@@ -79,3 +91,23 @@ func _draw() -> void:
 			var angle := TAU * k / 32.0
 			ring.append(mapping.mm_to_pixel(hole_mm + Vector2(cos(angle), sin(angle)) * (MatMapping.HOLE_RADIUS_MM + 20)))
 		draw_polyline(ring, color, 4.0 if touched else 2.0)
+
+
+## 매트 네 모서리에 밝은 십자 표시. 십자 가운데가 바로 매트 모서리예요.
+func _draw_corner_marks() -> void:
+	var c := mapping.corners
+	var center := (c[0] + c[1] + c[2] + c[3]) / 4.0
+	var yellow := Color(1, 0.95, 0.2)
+	var font := ThemeDB.fallback_font
+	for i in range(4):
+		var p := c[i]
+		_stop_layer.draw_line(p - Vector2(70, 0), p + Vector2(70, 0), yellow, 5.0)
+		_stop_layer.draw_line(p - Vector2(0, 70), p + Vector2(0, 70), yellow, 5.0)
+		_stop_layer.draw_arc(p, 26, 0, TAU, 32, Color.WHITE, 4.0)
+		_stop_layer.draw_circle(p, 5, Color.RED)
+		var label_at := p + (center - p).normalized() * 150
+		_stop_layer.draw_string(font, label_at + Vector2(-150, 12), CORNER_NAMES[i],
+			HORIZONTAL_ALIGNMENT_CENTER, 300, 40, yellow)
+	_stop_layer.draw_string(font, center + Vector2(-800, 0),
+		"볼트래커 매트 맞추기: 십자 가운데 1 → 2 → 3 → 4 를 찍어요 (K: 끄기)",
+		HORIZONTAL_ALIGNMENT_CENTER, 1600, 40, Color.WHITE)

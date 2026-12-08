@@ -154,6 +154,11 @@ func _handle_key(event: InputEvent) -> void:
 		var spread := deck.change_spread(-0.05 if event.keycode == KEY_BRACKETLEFT else 0.05)
 		info_label.text = "패 간격 %d%% ([ / ] 키)" % roundi(spread * 100) + _hole_warning()
 		return
+	if event.keycode == KEY_K:
+		var on := mat_view.toggle_corner_marks()
+		info_label.text = ("매트에 모서리 표시를 켰어요.\n볼트래커 매트 맞추기에서 이 4개 점을 순서대로 찍으세요 (K: 끄기)"
+			if on else "모서리 표시를 껐어요")
+		return
 	if event.keycode == KEY_S:
 		info_label.text = "소리 켰어요" if sounds.toggle() else "소리 껐어요"
 		return
@@ -252,6 +257,9 @@ func _update_tracker_label() -> void:
 func _toggle_calibration() -> void:
 	if calibration.active:
 		calibration.end()
+		return
+	if tracker_client.mapping.full_window:
+		info_label.text = "지금은 볼트래커가 프로젝터 그림 모서리로 맞춘 상태라서 C 맞추기가 필요 없어요.\n(바꾸려면 F2 에서 체크를 끄세요 · K: 모서리 표시)"
 		return
 	calibration.begin(tracker_client.mapping)
 	mouse_simulator.enabled = false
@@ -386,6 +394,7 @@ func _apply_window_mode() -> void:
 	var two_screens := display.uses_two_screens(count)
 	mat_window.apply_mode(display.test_mode, fixed.mat_screen, two_screens)
 	mat_window.set_rotated(display.mat_rotate_180)
+	tracker_client.mapping.set_full_window(display.mat_full_window)
 	var portrait := display.main_is_portrait(count)
 	_apply_layout(portrait, display.main_rotation(count))
 	if DisplayServer.get_name() == "headless":

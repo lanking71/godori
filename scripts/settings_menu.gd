@@ -13,6 +13,7 @@ var _mat_choice: OptionButton
 var _main_choice: OptionButton
 var _test_check: CheckBox
 var _rotate_check: CheckBox
+var _full_check: CheckBox
 var _orientation_choice: OptionButton
 var _dim: ColorRect
 var _panel: PanelContainer
@@ -64,6 +65,7 @@ func _refresh() -> void:
 		_main_choice.select(fixed.main_screen)
 		_test_check.button_pressed = _settings.test_mode
 		_rotate_check.button_pressed = _settings.mat_rotate_180
+		_full_check.button_pressed = _settings.mat_full_window
 		_orientation_choice.select(_settings.main_orientation)
 
 
@@ -73,6 +75,7 @@ func _on_apply() -> void:
 		_settings.main_screen = _main_choice.get_selected_id()
 		_settings.test_mode = _test_check.button_pressed
 		_settings.mat_rotate_180 = _rotate_check.button_pressed
+		_settings.mat_full_window = _full_check.button_pressed
 		_settings.main_orientation = _orientation_choice.get_selected_id()
 	close()
 	applied.emit()
@@ -154,6 +157,11 @@ func _build() -> void:
 	_rotate_check.text = "1번 화면(매트) 그림을 180도 돌리기"
 	_rotate_check.add_theme_font_size_override("font_size", 28)
 	box.add_child(_rotate_check)
+
+	_full_check = CheckBox.new()
+	_full_check.text = "볼트래커를 프로젝터 그림 모서리로 맞췄어요 (C 맞추기 안 씀, K: 모서리 표시)"
+	_full_check.add_theme_font_size_override("font_size", 26)
+	box.add_child(_full_check)
 
 	_test_check = CheckBox.new()
 	_test_check.text = "시험 모드 (두 창 모두 작은 창, F11 과 같아요)"

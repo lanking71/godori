@@ -80,7 +80,7 @@ offset_bottom = 1062.0
 theme_override_colors/font_color = Color(0.7, 0.8, 0.72, 0.85)
 theme_override_font_sizes/font_size = 20
 text = "golf_traker 또는 매트 창 왼쪽 클릭: 공 멈춤
-R: 새로 섞기   M: 인원 다시 고르기   C: 매트 좌표 맞추기
+R: 새로 섞기   M: 인원 다시 고르기   C: 매트 좌표 맞추기   K: 모서리 표시
 S: 소리   + / -: 패 크기   [ / ]: 패 간격   F11: 시험   F2: 화면 설정"
 horizontal_alignment = 1
 vertical_alignment = 1
