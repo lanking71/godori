@@ -58,13 +58,14 @@ text = "1번:"
 
 [node name="HelpLabel" type="Label" parent="."]
 offset_left = 1170.0
-offset_top = 900.0
+offset_top = 880.0
 offset_right = 1900.0
-offset_bottom = 1040.0
+offset_bottom = 1060.0
 theme_override_colors/font_color = Color(0.8, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 22
 text = "golf_traker 또는 매트 창 왼쪽 클릭: 공 멈춤
-R: 새로 섞기   M: 인원 다시 고르기   C: 매트 좌표 맞추기   S: 소리   + / -: 패 크기"
+R: 새로 섞기   M: 인원 다시 고르기   C: 매트 좌표 맞추기
+S: 소리   + / -: 패 크기   F11: 시험 모드(작은 창)"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -181,9 +182,9 @@ text = "5명"
 layout_mode = 0
 offset_top = 330.0
 offset_right = 1000.0
-offset_bottom = 390.0
+offset_bottom = 430.0
 theme_override_colors/font_color = Color(0.8, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 26
-text = "버튼을 누르거나 숫자 키 1 ~ 5 를 눌러 주세요"
+text = "버튼을 누르거나 숫자 키 1 ~ 5 를 눌러 주세요\nF11: 시험 모드(작은 창) ↔ 실전 모드(전체화면)"
 horizontal_alignment = 1
 vertical_alignment = 1
