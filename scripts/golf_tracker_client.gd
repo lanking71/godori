@@ -99,6 +99,12 @@ func handle_line(line: String) -> void:
 		"HELLO":
 			if msg.get("start_zone") is Dictionary:
 				mapping.start_zone = msg["start_zone"]
+			# 홀컵 위치 (캘리브레이션이 안 됐으면 mm 가 null 이라서 빼요)
+			mapping.holes = []
+			if msg.get("holes") is Array:
+				for hole in msg["holes"]:
+					if hole is Dictionary and hole.get("x_mm") != null and hole.get("y_mm") != null:
+						mapping.holes.append(hole)
 			if msg.get("mat_w_mm") != null and msg.get("mat_h_mm") != null:
 				mapping.set_mat_mm(Vector2(float(msg["mat_w_mm"]), float(msg["mat_h_mm"])))
 			else:

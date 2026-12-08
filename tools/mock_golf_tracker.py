@@ -35,6 +35,7 @@ GAP_RATIO = (0.4, 1 / 3)
 EDGE_MARGIN_RATIO = 0.05
 START_CLEARANCE_MM = 300
 RIGHT_MARGIN_RATIO = 0.03
+SPREAD = 0.75  # Godot 에서 [ / ] 키로 간격을 바꿨으면 여기도 같게 바꿔 주세요 (deck.cfg 의 card_spread)
 ROWS, COLUMNS = 4, 5
 
 
@@ -62,8 +63,12 @@ def card_center_mm(row: int, column: int) -> tuple[float, float]:
     block_h = ROWS * card[1] + (ROWS - 1) * gap[1]
     first_x = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO) - block_w + card[0] / 2
     first_y = (MAT_H_MM - block_h) / 2 + card[1] / 2
-    return (first_x + (column - 1) * (card[0] + gap[0]),
-            first_y + (row - 1) * (card[1] + gap[1]))
+    full_x = first_x + (column - 1) * (card[0] + gap[0])
+    full_y = first_y + (row - 1) * (card[1] + gap[1])
+    # 간격 배율: 묶음 가운데 쪽으로 모아요
+    center_x = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO) - block_w / 2
+    center_y = MAT_H_MM / 2
+    return (center_x + (full_x - center_x) * SPREAD, center_y + (full_y - center_y) * SPREAD)
 
 
 def now_ms() -> int:

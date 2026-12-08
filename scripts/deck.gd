@@ -6,6 +6,9 @@ extends Node2D
 ## 섞인 순서는 Godot 만 알고, 화면에는 모두 뒷면으로 보여요.
 
 const CARD_SCENE := preload("res://scenes/card.tscn")
+
+## 카드 자리를 다시 맞춘 뒤 하는 방송 (홀컵에 닿는지 다시 확인해요)
+signal layout_changed
 ## + / - 키로 고른 크기 배율을 저장하는 파일
 const SAVE_PATH := "user://deck.cfg"
 
@@ -27,6 +30,11 @@ const SAVE_PATH := "user://deck.cfg"
 @export_range(0.2, 1.0, 0.05) var size_factor: float = 0.5
 ## 카드를 몇 도 돌려서 놓을지. 90 = 카드 윗부분이 오른쪽(공이 가는 쪽)을 봐요.
 @export var card_rotation_deg: float = 90.0
+## 카드 사이 간격 배율 (1.0 = 넓게, 0.5 = 많이 좁게). [ / ] 키로 바꿔요.
+## 카드 묶음 가운데를 기준으로 카드들이 서로 가까워져요.
+@export_range(0.4, 1.0, 0.05) var spread_factor: float = 0.75
+## 홀컵과 카드 사이에 비워 둘 거리 (mm)
+@export var hole_clearance_mm: float = 20.0
 ## 매트 오른쪽 끝에서 카드 묶음까지 띄울 거리 (매트 가로 길이에 대한 비율)
 @export var right_margin_ratio: float = 0.03
 
@@ -95,23 +103,54 @@ func card_center_mm(i: int) -> Vector2:
 	var right := mapping.mat_mm.x * (1.0 - right_margin_ratio)
 	var top := (mapping.mat_mm.y - block.y) / 2.0
 	var first := Vector2(right - block.x, top) + slot_mm / 2.0
-	return first + Vector2(i % columns, i / columns) * step
+	var full := first + Vector2(i % columns, i / columns) * step
+	# 간격 배율: 묶음 가운데 쪽으로 모아요
+	var block_center := Vector2(right - block.x / 2.0, top + block.y / 2.0)
+	return block_center + (full - block_center) * spread_factor
+
+
+## 카드가 닿는 홀컵 id 목록 (홀컵 동그라미 + 여유 거리가 카드 사각형과 겹치면 닿은 거예요)
+func touched_holes() -> Array:
+	var result: Array = []
+	for hole in mapping.holes:
+		var hole_mm := Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
+		var reach := MatMapping.HOLE_RADIUS_MM + hole_clearance_mm
+		for i in range(cards.size()):
+			var rect := Rect2(card_center_mm(i) - card_mm / 2.0, card_mm).grow(reach)
+			if rect.has_point(hole_mm):
+				result.append(hole.get("id"))
+				break
+	return result
 
 
 func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
 		size_factor = clampf(float(cfg.get_value("deck", "card_size", size_factor)), 0.2, 1.0)
+		spread_factor = clampf(float(cfg.get_value("deck", "card_spread", spread_factor)), 0.4, 1.0)
 
 
 ## 카드 크기 배율을 바꾸고(+ / - 키) 저장해요. 바뀐 배율을 돌려줘요.
 func change_size(step: float) -> float:
 	size_factor = clampf(snappedf(size_factor + step, 0.05), 0.2, 1.0)
-	var cfg := ConfigFile.new()
-	cfg.set_value("deck", "card_size", size_factor)
-	cfg.save(SAVE_PATH)
+	_save()
 	relayout()
 	return size_factor
+
+
+## 카드 간격 배율을 바꾸고([ / ] 키) 저장해요. 바뀐 배율을 돌려줘요.
+func change_spread(step: float) -> float:
+	spread_factor = clampf(snappedf(spread_factor + step, 0.05), 0.4, 1.0)
+	_save()
+	relayout()
+	return spread_factor
+
+
+func _save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("deck", "card_size", size_factor)
+	cfg.set_value("deck", "card_spread", spread_factor)
+	cfg.save(SAVE_PATH)
 
 
 ## 섞지 않고 자리와 크기만 다시 맞춰요. (매트 크기나 좌표 맞추기가 바뀌었을 때)
@@ -129,6 +168,7 @@ func relayout() -> void:
 		card.base_scale = pixel_size / Card.CARD_SIZE
 		if not card.is_flipping:
 			card.scale = card.base_scale
+	layout_changed.emit()
 
 
 func _is_sideways() -> bool:

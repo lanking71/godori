@@ -18,6 +18,10 @@ signal changed
 var mat_mm := Vector2(4420, 1920)
 ## 시작 구역 (mm). golf_traker 의 HELLO 메시지로 받아요. 매트 화면에 동그라미로 그려요.
 var start_zone := {"x_mm": 375.2, "y_mm": 956.4, "radius_mm": 150.0}
+## 홀컵 위치들 (mm). golf_traker 의 HELLO 메시지로 받아요. [{"id": 1, "x_mm": .., "y_mm": ..}, ...]
+var holes: Array = []
+## 홀컵 반지름 (mm). 표준 홀컵 지름 108mm
+const HOLE_RADIUS_MM := 54.0
 ## 프로젝터 그림 안에서 매트 네 모서리 위치 (픽셀)
 var corners := PackedVector2Array()
 ## C 키로 모서리를 직접 맞췄는지 (false 면 그림 가운데에 매트 비율 그대로 놓아요)
