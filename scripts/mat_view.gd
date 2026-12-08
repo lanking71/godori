@@ -33,8 +33,6 @@ func _draw() -> void:
 			var angle := TAU * k / 48.0
 			points.append(mapping.mm_to_pixel(center_mm + Vector2(cos(angle), sin(angle)) * r))
 		draw_polyline(points, Color(0.9, 0.7, 0.2, 0.9), 3.0)
-		draw_string(ThemeDB.fallback_font, mapping.mm_to_pixel(center_mm) + Vector2(-34, 8),
-			"시작", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.9, 0.7, 0.2, 0.9))
 	# 홀컵 (golf_traker 가 알려준 자리)
 	for hole in mapping.holes:
 		var hole_mm := Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
