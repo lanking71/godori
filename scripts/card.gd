@@ -17,6 +17,11 @@ const HALF_FLIP_TIME := 0.15
 @export var is_special: bool = true
 ## 앞면에 보여줄 이름
 @export var card_name: String = "1월 광"
+## 앞면 그림 파일. 파일이 없으면 글자로 보여줘요.
+@export var image_path: String = ""
+
+## 뒷면 그림 파일. 없으면 테두리 있는 빨간 뒷면을 보여줘요.
+const BACK_IMAGE_PATH := "res://assets/cards/back.png"
 
 ## 카드의 원래 크기 배율. 매트 크기에 맞춰 Deck 이 정해줘요. (뒤집기 연출이 여기로 돌아와요)
 var base_scale := Vector2.ONE
@@ -30,13 +35,38 @@ var is_flipping := false
 @onready var month_label: Label = $Front/MonthLabel
 @onready var name_label: Label = $Front/NameLabel
 @onready var owner_label: Label = $Front/OwnerLabel
+@onready var art: TextureRect = $Front/Art
+@onready var back_art: TextureRect = $Back/BackArt
+@onready var back_mark: ColorRect = $Back/BackMark
 
 
 func _ready() -> void:
 	month_label.text = "%d월" % month
 	name_label.text = card_name
 	owner_label.text = ""
+	_load_images()
 	_show_back()
+
+
+## 그림 파일이 있으면 그림을 쓰고, 없으면 글자 카드 그대로 둬요.
+func _load_images() -> void:
+	var front_texture := _load_texture(image_path)
+	if front_texture:
+		art.texture = front_texture
+		art.visible = true
+		month_label.visible = false
+		name_label.visible = false
+	var back_texture := _load_texture(BACK_IMAGE_PATH)
+	if back_texture:
+		back_art.texture = back_texture
+		back_art.visible = true
+		back_mark.visible = false
+
+
+static func _load_texture(path: String) -> Texture2D:
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
 
 
 ## 이 점(화면 좌표)이 카드 위에 있는지 알려줘요.

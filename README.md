@@ -7,7 +7,7 @@ Godot 4 (2D)로 만들고, 공 위치는 golf_traker 비전 엔진에서 받아�
 
 | 폴더 | 무엇이 들어가나요 |
 | --- | --- |
-| `assets/cards/` | 화투 그림 20장 + 뒷면 1장 |
+| `assets/cards/` | 화투 그림 20장 (뒷면 `back.png` 은 넣으면 써요). 이름 규칙은 그 폴더 README 참고 |
 | `assets/sounds/` | 뒤집기, 좌악~ 효과음 |
 | `scenes/` | 장면(.tscn). 지금은 `main.tscn` 하나 |
 | `scripts/` | 코드(.gd) |
