@@ -312,9 +312,10 @@ func _on_notice(text: String) -> void:
 	info_label.text = text
 
 
-func _on_tracker_connection_changed(_connected: bool, text: String) -> void:
+func _on_tracker_connection_changed(connected: bool, text: String) -> void:
 	_tracker_text = text
 	_update_tracker_label()
+	control_window.set_link(connected, text)  # 터치 화면 맨 아래에도 연결 상태
 
 
 ## 공이 멈춘 자리를 매트에 흰 십자로, 모니터 아래에 mm 숫자로 보여줘요.

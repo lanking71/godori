@@ -36,6 +36,8 @@ var _retry_timer := 0.0
 func _ready() -> void:
 	if enabled:
 		_connect_now()
+		# 처음 상태: 아직 연결 전이라는 것을 화면에 알려요
+		connection_changed.emit.call_deferred(false, "golf_traker 기다리는 중 (%s:%d) · 볼트래커를 켜 주세요" % [host, port])
 
 
 func is_connected_to_tracker() -> bool:
