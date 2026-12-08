@@ -4,7 +4,7 @@ extends Node2D
 ##   2번 화면 (이 창, 모니터): 인원 고르기, 차례, 좌악~ 나오는 큰 카드, 결과와 승자.
 ## 공 신호는 매트 창 안의 InputSource 에서 와요: golf_traker(진짜 공) 또는 매트 창 왼쪽 클릭.
 ## 키 (어느 창에서 눌러도 돼요): R = 같은 인원으로 새 판, M = 인원 다시 고르기,
-##                               C = 매트 좌표 맞추기 (켜기/저장)
+##                               C = 매트 좌표 맞추기 (켜기/저장), S = 소리 끄기/켜기
 
 @onready var mat_window: MatWindow = $MatWindow
 @onready var deck: Deck = $MatWindow/Deck
@@ -22,6 +22,10 @@ extends Node2D
 @onready var players_label: Label = $PlayersLabel
 @onready var start_menu: CanvasLayer = $StartMenu
 @onready var player_buttons: HBoxContainer = $StartMenu/Panel/PlayerButtons
+@onready var sounds: SoundBoard = $SoundBoard
+
+## 판이 끝났을 때 낼 소리. 마지막 좌악~ 이 끝난 다음에 내요.
+var _ending_sound := ""
 
 
 func _ready() -> void:
@@ -71,6 +75,8 @@ func start_game(count: int) -> void:
 ## 새로 섞어서 깔고, 새 판을 시작해요.
 func new_round() -> void:
 	deck.deal()
+	sounds.play("shuffle")
+	_ending_sound = ""
 	for card in deck.cards:
 		card.flipped.connect(_on_card_flipped)
 	reveal_spot.clear()
@@ -94,6 +100,9 @@ func _handle_key(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_C:
 		_toggle_calibration()
+		return
+	if event.keycode == KEY_S:
+		info_label.text = "소리 켰어요" if sounds.toggle() else "소리 껐어요"
 		return
 	if calibration.active:
 		return
@@ -120,9 +129,11 @@ func _on_ball_stopped(point: Vector2, source: String) -> void:
 		info_label.text = "빈 곳이에요!" if card == null else "이미 뒤집힌 패예요!"
 		if game.miss_rule == GameManager.MissRule.RETRY:
 			info_label.text += "\n다시 쳐 주세요"
+		sounds.play("miss")
 		game.on_miss()
 		return
 	input_source.accepting = false  # 뒤집고 좌악~ 연출이 끝날 때까지 다음 공을 받지 않아요
+	sounds.play("flip")
 	card.flip()
 
 
@@ -131,6 +142,7 @@ func _on_ball_lost(_source: String) -> void:
 	if game.is_finished or start_menu.visible:
 		return
 	info_label.text = "공이 매트 밖으로 나갔어요!"
+	sounds.play("miss")
 	if game.miss_rule == GameManager.MissRule.RETRY:
 		info_label.text += "\n다시 쳐 주세요"
 	game.on_miss()
@@ -170,6 +182,7 @@ func _on_card_flipped(card: Card) -> void:
 	card.set_owner_name(player["name"])
 	info_label.text = "%s 님이 %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
 	reveal_spot.reveal(card, player["name"])
+	sounds.play("slide")
 	game.give_card(card)  # 여기서 다음 사람 차례로 넘어가요
 	_update_players_label()
 
@@ -177,6 +190,10 @@ func _on_card_flipped(card: Card) -> void:
 func _on_reveal_finished() -> void:
 	if not game.is_finished:
 		input_source.accepting = true
+		sounds.play("turn")  # 좌악~ 이 끝나면 다음 사람에게 "띵"
+	elif _ending_sound != "":
+		sounds.play(_ending_sound)  # 마지막 패가 다 나온 뒤에 승리 팡파레!
+		_ending_sound = ""
 
 
 func _on_turn_changed(player: Dictionary) -> void:
@@ -187,9 +204,11 @@ func _on_round_finished(_players: Array) -> void:
 	var result := game.last_result
 	if result["redeal"]:
 		turn_label.text = "다시 해요!"
+		_ending_sound = "draw"
 		info_label.text = "%s 이(가) 나와서 다시 해요\nR: 새 판" % result["reason"]
 	elif game.players.size() == 1:
 		turn_label.text = "내 족보: %s" % result["results"][0]["name"]
+		_ending_sound = "win"
 		info_label.text = "R: 새 판   M: 인원 다시 고르기"
 	else:
 		var winner_names: Array[String] = []
@@ -198,8 +217,10 @@ func _on_round_finished(_players: Array) -> void:
 		if winner_names.size() == 1:
 			var best: Dictionary = result["results"][result["winners"][0]]
 			turn_label.text = "%s 님 승리! (%s)" % [winner_names[0], best["name"]]
+			_ending_sound = "win"
 		else:
 			turn_label.text = "무승부! (%s)" % ", ".join(winner_names)
+			_ending_sound = "draw"
 		info_label.text = "R: 새 판   M: 인원 다시 고르기"
 	_update_players_label()
 
