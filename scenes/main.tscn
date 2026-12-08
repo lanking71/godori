@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/deck.gd" id="2_deck"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/golf_tracker_client.gd" id="9_tracker"]
 [ext_resource type="Script" path="res://scripts/mat_calibration.gd" id="10_calib"]
 [ext_resource type="Script" path="res://scripts/mat_view.gd" id="11_matview"]
+[ext_resource type="Script" path="res://scripts/sound_board.gd" id="12_sound"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -62,7 +63,7 @@ offset_bottom = 1040.0
 theme_override_colors/font_color = Color(0.8, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 22
 text = "golf_traker 또는 매트 창 왼쪽 클릭: 공 멈춤
-R: 새로 섞기   M: 인원 다시 고르기   C: 매트 좌표 맞추기"
+R: 새로 섞기   M: 인원 다시 고르기   C: 매트 좌표 맞추기   S: 소리 끄기/켜기"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -79,6 +80,9 @@ vertical_alignment = 1
 
 [node name="GameManager" type="Node" parent="."]
 script = ExtResource("6_game")
+
+[node name="SoundBoard" type="Node" parent="."]
+script = ExtResource("12_sound")
 
 [node name="MatWindow" type="Window" parent="."]
 size = Vector2i(960, 540)
