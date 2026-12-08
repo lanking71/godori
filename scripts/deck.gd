@@ -22,8 +22,9 @@ const SAVE_PATH := "user://deck.cfg"
 @export var edge_margin_ratio: float = 0.05
 ## 시작 구역 동그라미와 카드 사이에 비워 둘 거리 (mm). 공이 굴러갈 자리예요.
 @export var start_clearance_mm: float = 300.0
-## 사람이 직접 고르는 크기 배율 (1.0 = 자동 크기 그대로, 0.5 = 절반). + / - 키로 바꿔요.
-@export_range(0.3, 1.0, 0.05) var size_factor: float = 1.0
+## 사람이 직접 고르는 카드 크기 배율 (1.0 = 자리 크기 그대로, 0.5 = 절반). + / - 키로 바꿔요.
+## 카드 자리(가운데 위치)는 그대로이고 카드만 작아져요.
+@export_range(0.2, 1.0, 0.05) var size_factor: float = 0.5
 ## 카드를 몇 도 돌려서 놓을지. 90 = 카드 윗부분이 오른쪽(공이 가는 쪽)을 봐요.
 @export var card_rotation_deg: float = 90.0
 ## 매트 오른쪽 끝에서 카드 묶음까지 띄울 거리 (매트 가로 길이에 대한 비율)
@@ -31,6 +32,8 @@ const SAVE_PATH := "user://deck.cfg"
 
 ## 지금 쓰는 카드 크기와 간격 (mm). fit_to_mat() 이 계산해요.
 var card_mm: Vector2 = Vector2(420, 300)
+## 카드 한 칸의 자리 크기 (mm, 100% 크기). 카드는 이 자리 가운데에 size_factor 만큼 작게 놓여요.
+var slot_mm: Vector2 = Vector2(420, 300)
 var gap_mm: Vector2 = Vector2(120, 100)
 
 ## mm → 매트 화면 픽셀 번역기 (main 이 넣어줘요)
@@ -78,32 +81,34 @@ func fit_to_mat() -> void:
 	var width_per_height := columns * aspect + (columns - 1) * gap_ratio.x
 	if usable_w > 0.0:
 		height = minf(height, usable_w / width_per_height)
-	height *= size_factor
-	card_mm = Vector2(height * aspect, height)
+	# 자리(칸)는 100% 크기로 정하고, 카드만 size_factor 만큼 작게 해요.
+	# 그래서 패를 줄여도 매트 위에 넓게 퍼진 자리는 그대로예요.
+	slot_mm = Vector2(height * aspect, height)
 	gap_mm = Vector2(height * gap_ratio.x, height * gap_ratio.y)
+	card_mm = slot_mm * size_factor
 
 
 ## i 번째 카드 가운데의 매트 위치 (mm). 0 = 1줄 1칸, 줄은 위→아래, 칸은 왼쪽→오른쪽
 func card_center_mm(i: int) -> Vector2:
-	var step := card_mm + gap_mm
-	var block := Vector2(columns, rows) * card_mm + Vector2(columns - 1, rows - 1) * gap_mm
+	var step := slot_mm + gap_mm
+	var block := Vector2(columns, rows) * slot_mm + Vector2(columns - 1, rows - 1) * gap_mm
 	var right := mapping.mat_mm.x * (1.0 - right_margin_ratio)
 	var top := (mapping.mat_mm.y - block.y) / 2.0
-	var first := Vector2(right - block.x, top) + card_mm / 2.0
+	var first := Vector2(right - block.x, top) + slot_mm / 2.0
 	return first + Vector2(i % columns, i / columns) * step
 
 
 func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
-		size_factor = clampf(float(cfg.get_value("deck", "size_factor", size_factor)), 0.3, 1.0)
+		size_factor = clampf(float(cfg.get_value("deck", "card_size", size_factor)), 0.2, 1.0)
 
 
 ## 카드 크기 배율을 바꾸고(+ / - 키) 저장해요. 바뀐 배율을 돌려줘요.
 func change_size(step: float) -> float:
-	size_factor = clampf(snappedf(size_factor + step, 0.05), 0.3, 1.0)
+	size_factor = clampf(snappedf(size_factor + step, 0.05), 0.2, 1.0)
 	var cfg := ConfigFile.new()
-	cfg.set_value("deck", "size_factor", size_factor)
+	cfg.set_value("deck", "card_size", size_factor)
 	cfg.save(SAVE_PATH)
 	relayout()
 	return size_factor

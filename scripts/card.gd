@@ -20,7 +20,7 @@ const HALF_FLIP_TIME := 0.15
 ## 앞면 그림 파일. 파일이 없으면 글자로 보여줘요.
 @export var image_path: String = ""
 
-## 뒷면 그림 파일. 없으면 테두리 있는 빨간 뒷면을 보여줘요.
+## 뒷면 그림 파일. 없으면 테두리 있는 녹색 뒷면을 보여줘요.
 const BACK_IMAGE_PATH := "res://assets/cards/back.png"
 
 ## 카드의 원래 크기 배율. 매트 크기에 맞춰 Deck 이 정해줘요. (뒤집기 연출이 여기로 돌아와요)

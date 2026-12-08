@@ -29,13 +29,12 @@ START_ZONE = {"x_mm": 375.2, "y_mm": 956.4, "radius_mm": 150.0}
 HOLES = [{"id": 1, "x_mm": 4257.0, "y_mm": 996.0}]
 
 # Godot 카드 배치 (scripts/deck.gd 의 fit_to_mat 과 같은 계산). 모두 매트 위 mm 예요.
-# Godot 에서 + / - 키로 패 크기를 바꿨으면 SIZE_FACTOR 도 같게 바꿔 주세요.
+# + / - 키(패 크기)는 카드 가운데 위치를 바꾸지 않아서, 여기는 고칠 필요가 없어요.
 MAX_CARD_MM = (420, 300)
 GAP_RATIO = (0.4, 1 / 3)
 EDGE_MARGIN_RATIO = 0.05
 START_CLEARANCE_MM = 300
 RIGHT_MARGIN_RATIO = 0.03
-SIZE_FACTOR = 1.0
 ROWS, COLUMNS = 4, 5
 
 
@@ -48,7 +47,7 @@ def card_layout() -> tuple[tuple[float, float], tuple[float, float]]:
     usable_w = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO) - zone_right - START_CLEARANCE_MM
     if usable_w > 0:
         height = min(height, usable_w / (COLUMNS * aspect + (COLUMNS - 1) * GAP_RATIO[0]))
-    height *= SIZE_FACTOR
+    # 카드 자리(가운데 위치)는 100% 크기로 계산해요. (+ / - 키는 카드 그림 크기만 바꿔요)
     return (height * aspect, height), (height * GAP_RATIO[0], height * GAP_RATIO[1])
 
 
