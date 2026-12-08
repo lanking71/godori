@@ -130,21 +130,31 @@ def putt(stop_mm, reason: str = "STOP", hole=None) -> None:
         broadcast(status("ARMED", sx, sy))
         return
     tx, ty = stop_mm if stop_mm else (MAT_W_MM + 200, sy)
-    steps = 10
+    # 진짜 공처럼 살짝 휘어지는 길을 만들어요 (가운데에서 옆으로 150mm 볼록)
+    steps = 45
+    path = []
+    dx, dy = tx - sx, ty - sy
+    length = max(1.0, (dx * dx + dy * dy) ** 0.5)
+    nx, ny = -dy / length, dx / length
     for i in range(1, steps + 1):
-        x = sx + (tx - sx) * i / steps
-        y = sy + (ty - sy) * i / steps
+        k = 1 - (1 - i / steps) ** 2          # 처음엔 빠르고 끝에선 느려져요
+        bend = 150 * 4 * k * (1 - k)
+        x = sx + dx * k + nx * bend
+        y = sy + dy * k + ny * bend
         inside = 0 <= x <= MAT_W_MM and 0 <= y <= MAT_H_MM
         broadcast(status("TRACKING", round(x, 1) if inside else None, round(y, 1) if inside else None))
-        if i == 3:
+        if inside:
+            path.append([round(x, 1), round(y, 1), round(i / 30, 3)])
+        if i == 4:
             broadcast({"cmd": "TRACK", "event": "LAUNCH", "speed": 1500.0, "angle": 0.0})
-        time.sleep(0.05)
+        time.sleep(1 / 30)
     broadcast(status("FINISHED"))
-    distance = ((tx - sx) ** 2 + (ty - sy) ** 2) ** 0.5
+    distance = (dx ** 2 + dy ** 2) ** 0.5
     broadcast({"cmd": "RESULT", "reason": reason, "hole": hole, "ts": now_ms(),
                "start": [sx, sy], "stop": [round(tx, 1), round(ty, 1)] if reason != "LOST" else None,
-               "distance_mm": round(distance, 1), "duration": 1.0, "avg_speed": None,
-               "max_speed": None, "straightness": 1.0, "launch_speed": 1500.0, "launch_angle": 0.0})
+               "distance_mm": round(distance, 1), "duration": steps / 30, "avg_speed": None,
+               "max_speed": None, "straightness": 1.0, "launch_speed": 1500.0, "launch_angle": 0.0,
+               "fields": ["x", "y", "t"], "points": [[sx, sy, 0.0]] + path})
 
 
 def main() -> None:

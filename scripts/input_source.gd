@@ -9,6 +9,14 @@ extends Node
 signal ball_stopped(point: Vector2, source: String)
 ## 공이 매트 밖으로 나갔다는 방송
 signal ball_lost(source: String)
+## 공이 굴러가기 시작했다는 방송 (궤적을 새로 그려요)
+signal ball_track_started(source: String)
+## 굴러가는 공의 지금 위치 (1번 매트 화면 좌표). 초당 최대 30번 와요.
+signal ball_moved(point: Vector2, source: String)
+## 공이 지나간 길 전체 (결과가 나올 때 한 번). 실시간 점보다 더 정확해요.
+signal ball_path(points: PackedVector2Array, source: String)
+## 퍼팅이 아니었어요 (공 자리만 고침). 그리던 궤적을 지워요.
+signal ball_track_cancelled(source: String)
 ## 안내 문구 방송 (예: "공이 굴러가요…"). 2번 모니터에 보여줘요.
 signal notice(text: String)
 
@@ -28,6 +36,23 @@ func report_ball_lost(source: String) -> void:
 		return
 	print("[InputSource] %s: 공이 매트 밖으로 나갔어요" % source)
 	ball_lost.emit(source)
+
+
+## 궤적 방송들은 accepting 과 상관없이 항상 보내요. (그림만 그리니까요)
+func report_track_started(source: String) -> void:
+	ball_track_started.emit(source)
+
+
+func report_ball_moved(point: Vector2, source: String) -> void:
+	ball_moved.emit(point, source)
+
+
+func report_ball_path(points: PackedVector2Array, source: String) -> void:
+	ball_path.emit(points, source)
+
+
+func report_track_cancelled(source: String) -> void:
+	ball_track_cancelled.emit(source)
 
 
 func report_notice(text: String) -> void:
