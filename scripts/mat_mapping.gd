@@ -70,13 +70,18 @@ func window_corners() -> PackedVector2Array:
 
 
 ## "볼트래커 매트 = 프로젝터 그림 전체" 켜기 / 끄기
-## 끄면 C 키로 맞춰 둔 모서리(없으면 기본)로 돌아가요.
-func set_full_window(on: bool) -> void:
+## reset = true (F2 에서 방금 바꿨을 때): 켜면 그림 네 귀퉁이 십자로, 끄면 기본 자리로 모서리를 다시 놓고 저장해요.
+## reset = false (게임을 켤 때): C 키로 맞춰 둔 값이 있으면 그대로 써요.
+func set_full_window(on: bool, reset := false) -> void:
 	full_window = on
 	if on:
-		set_corners(window_corners())
-	elif not load_saved():
+		if reset or not calibrated:
+			set_corners(window_corners())
+			if reset:
+				save()
+	elif reset:
 		calibrated = false
+		SettingsStore.set_values("mat", {"corners": null})
 		set_corners(default_corners())
 
 

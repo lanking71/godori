@@ -41,6 +41,8 @@ var _done_waiting: Array[int] = []
 ## 모니터 아래 접속 상태 글자와 마지막 멈춤 자리 글자
 var _tracker_text := ""
 var _stop_line := ""
+## 지금 적용된 "볼트래커 = 프로젝터 그림" 값 (-1 = 아직 적용 전)
+var _full_window_applied := -1
 ## 판이 끝났을 때 띄울 축하 글씨 [위, 가운데, 아래]. 마지막 좌악~ 이 끝나면 띄워요.
 var _ending_text: Array = []
 
@@ -194,11 +196,7 @@ func _on_ball_stopped(point: Vector2, source: String) -> void:
 	var card := deck.card_at(point)
 	_note_stop_result("빈 곳" if card == null else ("이미 뒤집힌 패" if card.is_face_up else card.card_name))
 	if card == null or card.is_face_up:
-		info_label.text = "빈 곳이에요!" if card == null else "이미 뒤집힌 패예요!"
-		if game.miss_rule == GameManager.MissRule.RETRY:
-			info_label.text += "\n다시 쳐 주세요"
-		sounds.play("miss")
-		game.on_miss()
+		_miss("빈 곳이에요!" if card == null else "이미 뒤집힌 패예요!")
 		return
 	input_source.accepting = false  # 뒤집고 좌악~ 연출이 끝날 때까지 다음 공을 받지 않아요
 	sounds.play("flip")
@@ -211,11 +209,24 @@ func _on_ball_lost(_source: String) -> void:
 		ball_trail.finish()
 	if game.is_finished or start_menu.visible:
 		return
-	info_label.text = "공이 매트 밖으로 나갔어요!"
+	_miss("공이 매트 밖으로 나갔어요!")
+
+
+## 빗나갔어요: 기회를 하나 써요. 3번 다 쓰면 이번 패는 못 가져가요.
+func _miss(what: String) -> void:
 	sounds.play("miss")
-	if game.miss_rule == GameManager.MissRule.RETRY:
-		info_label.text += "\n다시 쳐 주세요"
-	game.on_miss()
+	var who: String = game.current_player()["name"]
+	var result := game.on_miss()
+	if game.is_finished:
+		return  # 마지막 사람이 기회를 다 써서 판이 끝났어요 (결과 글자가 나와요)
+	if result["forfeit"]:
+		info_label.text = "%s\n%s 님은 기회 3번을 다 써서 차례가 끝났어요" % [what, who]
+	elif result["left"] > 0:
+		info_label.text = "%s 기회는 %d회 남았습니다" % [what, result["left"]]
+	else:
+		info_label.text = what
+	_update_turn_label()
+	_update_players_label()
 
 
 ## golf_traker 가 보내는 안내 (공 준비됨, 굴러가는 중 …)
@@ -258,9 +269,6 @@ func _toggle_calibration() -> void:
 	if calibration.active:
 		calibration.end()
 		return
-	if tracker_client.mapping.full_window:
-		info_label.text = "지금은 볼트래커가 프로젝터 그림 모서리로 맞춘 상태라서 C 맞추기가 필요 없어요.\n(바꾸려면 F2 에서 체크를 끄세요 · K: 모서리 표시)"
-		return
 	calibration.begin(tracker_client.mapping)
 	mouse_simulator.enabled = false
 	input_source.accepting = false
@@ -298,7 +306,7 @@ func _on_calibration_finished() -> void:
 func _on_card_flipped(card: Card) -> void:
 	var player := game.current_player()
 	card.set_owner_name(player["name"])
-	var first_card: bool = player["cards"].size() == 0
+	var first_card: bool = int(player["slots"]) == 0
 	info_label.text = "%s 님이 %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
 	if first_card:
 		info_label.text += "\n한 장 더 쳐 주세요!"
@@ -328,10 +336,19 @@ func _on_reveal_finished() -> void:
 	_ending_text = []
 
 
-func _on_turn_changed(player: Dictionary) -> void:
-	var which := "첫 번째 패" if player["cards"].size() == 0 else "두 번째 패"
-	turn_label.text = "%s 님 차례예요  ·  %s" % [player["name"], which]
+func _on_turn_changed(_player: Dictionary) -> void:
+	_update_turn_label()
 	_update_players_label()
+
+
+## 위쪽 큰 글자: 누구 차례 · 몇 번째 패 · 남은 기회
+func _update_turn_label() -> void:
+	if game.is_finished or game.players.is_empty():
+		return
+	var player := game.current_player()
+	var which := "첫 번째 패" if int(player["slots"]) == 0 else "두 번째 패"
+	turn_label.text = "%s 님 차례예요  ·  %s  ·  기회 %d/%d" % [
+		player["name"], which, game.tries_left(), GameManager.MAX_TRIES]
 
 
 func _on_round_finished(_players: Array) -> void:
@@ -340,7 +357,8 @@ func _on_round_finished(_players: Array) -> void:
 		turn_label.text = "다시 해요!"
 		_ending_sound = "draw"
 		_ending_text = ["다시 해요!", result["reason"], "R 을 눌러 새 판을 시작해요"]
-		info_label.text = "%s 이(가) 나와서 다시 해요\nR: 새 판" % result["reason"]
+		info_label.text = ("%s 다시 해요\nR: 새 판" if result["reason"].ends_with("서")
+			else "%s 이(가) 나와서 다시 해요\nR: 새 판") % result["reason"]
 	elif game.players.size() == 1:
 		var hand: Dictionary = result["results"][0]
 		turn_label.text = "내 족보: %s" % hand["name"]
@@ -394,7 +412,10 @@ func _apply_window_mode() -> void:
 	var two_screens := display.uses_two_screens(count)
 	mat_window.apply_mode(display.test_mode, fixed.mat_screen, two_screens)
 	mat_window.set_rotated(display.mat_rotate_180)
-	tracker_client.mapping.set_full_window(display.mat_full_window)
+	# F2 에서 "볼트래커를 프로젝터 그림 모서리로" 를 방금 바꿨으면 모서리를 다시 놓아요
+	var full_changed: bool = _full_window_applied != -1 and _full_window_applied != int(display.mat_full_window)
+	tracker_client.mapping.set_full_window(display.mat_full_window, full_changed)
+	_full_window_applied = int(display.mat_full_window)
 	var portrait := display.main_is_portrait(count)
 	_apply_layout(portrait, display.main_rotation(count))
 	if DisplayServer.get_name() == "headless":

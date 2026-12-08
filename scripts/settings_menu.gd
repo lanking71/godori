@@ -159,7 +159,7 @@ func _build() -> void:
 	box.add_child(_rotate_check)
 
 	_full_check = CheckBox.new()
-	_full_check.text = "볼트래커를 프로젝터 그림 모서리로 맞췄어요 (C 맞추기 안 씀, K: 모서리 표시)"
+	_full_check.text = "볼트래커를 프로젝터 그림 모서리로 맞췄어요 (K: 모서리 표시)"
 	_full_check.add_theme_font_size_override("font_size", 26)
 	box.add_child(_full_check)
 

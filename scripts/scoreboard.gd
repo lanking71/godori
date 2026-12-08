@@ -35,7 +35,7 @@ func refresh(game: GameManager, result: Dictionary = {}) -> void:
 		if finished:
 			var hand: Dictionary = result["results"][i]
 			hand_text = hand["name"]
-			detail = "족보 점수 %d" % hand["score"]
+			detail = "족보 점수 %d" % hand["score"] if hand["score"] >= 0 else "패가 모자라요"
 			if is_winner:
 				detail = "★ 우승 ★"
 		elif cards.size() >= 2:
@@ -44,7 +44,10 @@ func refresh(game: GameManager, result: Dictionary = {}) -> void:
 			detail = "족보 점수 %d" % hand.get("score", 0)
 		elif is_current:
 			hand_text = "치는 중…"
-			detail = "가진 패 %d / 2" % cards.size()
+			detail = "가진 패 %d / 2 · 기회 %d/%d" % [cards.size(), game.tries_left(), GameManager.MAX_TRIES]
+		elif int(player.get("slots", 0)) >= 2:
+			hand_text = "패 %d장" % cards.size()
+			detail = "기회를 다 써서 족보 없음"
 		else:
 			hand_text = "기다리는 중"
 			detail = ""
