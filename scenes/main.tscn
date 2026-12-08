@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://scenes/card.tscn" id="2_card"]
+[ext_resource type="Script" path="res://scripts/deck.gd" id="2_deck"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -12,26 +12,28 @@ offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.1, 0.35, 0.2, 1)
 
-[node name="Card" parent="." instance=ExtResource("2_card")]
-position = Vector2(960, 540)
+[node name="Deck" type="Node2D" parent="."]
+position = Vector2(700, 540)
+script = ExtResource("2_deck")
 
 [node name="InfoLabel" type="Label" parent="."]
-offset_left = 560.0
-offset_top = 760.0
-offset_right = 1360.0
-offset_bottom = 840.0
+offset_left = 1260.0
+offset_top = 420.0
+offset_right = 1860.0
+offset_bottom = 560.0
 theme_override_font_sizes/font_size = 40
 text = "카드를 눌러 보세요"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HelpLabel" type="Label" parent="."]
-offset_left = 560.0
-offset_top = 860.0
-offset_right = 1360.0
-offset_bottom = 900.0
+offset_left = 1260.0
+offset_top = 600.0
+offset_right = 1860.0
+offset_bottom = 680.0
 theme_override_colors/font_color = Color(0.8, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 24
-text = "왼쪽 클릭: 뒤집기   ·   오른쪽 클릭: 다시 덮기"
+text = "왼쪽 클릭: 뒤집기
+오른쪽 클릭 또는 R: 새로 섞기"
 horizontal_alignment = 1
 vertical_alignment = 1
