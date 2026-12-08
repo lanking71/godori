@@ -100,7 +100,7 @@ func _ready() -> void:
 	game.player_done.connect(func(index): _done_waiting.append(index))
 	# 매트 창에서 누른 키도 여기로 보내요.
 	mat_window.window_input.connect(_on_mat_window_input)
-	# 1명 ~ 5명 버튼을 누르면 그 인원으로 시작해요.
+	# 1명 ~ 4명 버튼을 (5명 버튼은 숨겨요) 누르면 그 인원으로 시작해요.
 	for i in range(player_buttons.get_child_count()):
 		var button: Button = player_buttons.get_child(i)
 		button.pressed.connect(start_game.bind(i + 1))
@@ -216,8 +216,8 @@ func _handle_key(event: InputEvent) -> void:
 			calibration.remove_last()
 		return
 	if start_menu.visible:
-		# 처음 화면에서는 키로도 골라요. 인원은 1 ~ 5, 난이도는 Q 아마 / W 프로 / E 투어프로
-		if event.keycode >= KEY_1 and event.keycode <= KEY_5:
+		# 처음 화면에서는 키로도 골라요. 인원은 1 ~ 4, 난이도는 Q 아마 / W 프로 / E 투어프로
+		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			start_game(event.keycode - KEY_0)
 		elif event.keycode in [KEY_Q, KEY_W, KEY_E]:
 			_choose_level([KEY_Q, KEY_W, KEY_E].find(event.keycode))
@@ -564,7 +564,7 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	settings_menu.fit_screen(screen)
 	# 처음 화면(인원 고르기) 가운데로
 	var panel: Control = $StartMenu/Panel
-	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 812) / 2.0)
+	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 877) / 2.0)
 	var dim: ColorRect = $StartMenu/Dim
 	dim.size = Vector2(1920, 1920)
 	dim.color = Color(0, 0, 0, 0.88)  # 뒤 글씨가 비치지 않게 더 어둡게
@@ -661,16 +661,20 @@ func _style_button(button: Button, bg: Color, border: Color) -> void:
 ## 난이도 버튼 3개: 아마 / 프로 / 투어프로. 그림 속 패 크기가 난이도를 보여줘요.
 func _build_level_buttons() -> void:
 	var caption := Label.new()
-	caption.text = "난이도"
+	# "몇 명이 할까요?" 와 같은 모양의 큰 제목
+	caption.text = "난이도를 고르세요"
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.add_theme_font_size_override("font_size", 38)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 72)
 	caption.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
-	_place(caption, Rect2(0, 400, 1000, 50))
+	caption.add_theme_constant_override("outline_size", 10)
+	caption.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0))
+	_place(caption, Rect2(0, 400, 1000, 110))
 	$StartMenu/Panel.add_child(caption)
 	level_buttons = HBoxContainer.new()
 	level_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	level_buttons.add_theme_constant_override("separation", 28)
-	_place(level_buttons, Rect2(0, 460, 1000, 200))
+	_place(level_buttons, Rect2(0, 525, 1000, 200))
 	$StartMenu/Panel.add_child(level_buttons)
 	var notes := ["처음 치는 분", "잘 치는 분", "아주 어려워요"]
 	var scales := [1.0, 0.55, 0.33]
@@ -716,14 +720,15 @@ func _style_start_menu() -> void:
 	player_buttons.offset_top = 140
 	player_buttons.offset_bottom = 380
 	player_buttons.add_theme_constant_override("separation", 22)
-	hint.offset_top = 672
-	hint.offset_bottom = 722
+	hint.offset_top = 737
+	hint.offset_bottom = 787
 	var colors := [Color(0.1, 0.45, 0.3), Color(0.1, 0.4, 0.5), Color(0.35, 0.25, 0.55),
 		Color(0.55, 0.3, 0.15), Color(0.6, 0.15, 0.2)]
 	for i in range(player_buttons.get_child_count()):
 		var button: Button = player_buttons.get_child(i)
 		button.text = ""
-		button.custom_minimum_size = Vector2(176, 240)
+		button.custom_minimum_size = Vector2(210, 240)
+		button.visible = i < GameManager.MAX_PLAYERS  # 인원은 4명까지
 		button.focus_mode = Control.FOCUS_NONE
 		_style_button(button, colors[i], Color(1, 0.85, 0.4))
 		var icon := PeopleIcon.new()
@@ -754,5 +759,5 @@ func _style_start_menu() -> void:
 	_style_button(settings_button, Color(0.15, 0.2, 0.17), Color(0.6, 0.7, 0.6))
 	settings_button.offset_left = 400
 	settings_button.offset_right = 600
-	settings_button.offset_top = 742
-	settings_button.offset_bottom = 812
+	settings_button.offset_top = 807
+	settings_button.offset_bottom = 877
