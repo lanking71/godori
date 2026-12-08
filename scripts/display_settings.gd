@@ -16,6 +16,9 @@ var main_screen := 0
 var test_mode := false
 ## 1번 화면(매트) 그림을 180도 돌릴지
 var mat_rotate_180 := false
+## 볼트래커가 "프로젝터 그림의 네 모서리" 로 매트를 맞췄을 때 true.
+## 그러면 볼트래커 mm 매트 = 프로젝터 그림 전체라서 C 키 맞추기가 필요 없어요.
+var mat_full_window := false
 ## 2번 화면 방향: 0 = 자동 (모니터 모양 보고), 1 = 가로, 2 = 세로, 3 = 세로 (반대로 돌림)
 var main_orientation := 0
 ## 고른 모니터의 자리와 크기 (재부팅하면 Windows 가 모니터 번호를 바꿀 때가 있어서
@@ -30,6 +33,7 @@ func load_saved() -> void:
 	main_screen = int(SettingsStore.get_value("display", "main_screen", main_screen))
 	test_mode = bool(SettingsStore.get_value("display", "test_mode", test_mode))
 	mat_rotate_180 = bool(SettingsStore.get_value("display", "mat_rotate_180", mat_rotate_180))
+	mat_full_window = bool(SettingsStore.get_value("display", "mat_full_window", mat_full_window))
 	main_orientation = int(SettingsStore.get_value("display", "main_orientation", main_orientation))
 	var mat_rect = SettingsStore.get_value("display", "mat_screen_rect", null)
 	var main_rect = SettingsStore.get_value("display", "main_screen_rect", null)
@@ -52,6 +56,7 @@ func save() -> void:
 		"main_screen": main_screen,
 		"test_mode": test_mode,
 		"mat_rotate_180": mat_rotate_180,
+		"mat_full_window": mat_full_window,
 		"main_orientation": main_orientation,
 		"mat_screen_rect": mat_screen_rect,
 		"main_screen_rect": main_screen_rect,
@@ -85,6 +90,7 @@ func fixed_for(screen_count: int) -> DisplaySettings:
 	var result := DisplaySettings.new()
 	result.test_mode = test_mode
 	result.mat_rotate_180 = mat_rotate_180
+	result.mat_full_window = mat_full_window
 	result.main_orientation = main_orientation
 	result.main_screen = main_screen if main_screen < screen_count else 0
 	result.mat_screen = mat_screen if mat_screen < screen_count else (1 if screen_count > 1 else 0)

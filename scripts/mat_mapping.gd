@@ -27,6 +27,8 @@ const HOLE_RADIUS_MM := 54.0
 var corners := PackedVector2Array()
 ## C 키로 모서리를 직접 맞췄는지 (false 면 그림 가운데에 매트 비율 그대로 놓아요)
 var calibrated := false
+## true 면 볼트래커 매트(mm) = 프로젝터 그림 전체 (볼트래커가 그림 모서리로 맞췄을 때)
+var full_window := false
 ## 매트 화면 그림 크기 (픽셀)
 var picture_size := Vector2(1920, 1080)
 
@@ -55,10 +57,38 @@ func default_corners() -> PackedVector2Array:
 		top_left, top_left + Vector2(size.x, 0), top_left + size, top_left + Vector2(0, size.y)])
 
 
+## 그림 끝에서 조금 안쪽 (픽셀). 프로젝터는 그림 가장자리가 잘려 보일 수 있어서 안쪽에 표시해요.
+const WINDOW_INSET := 40.0
+
+
+## 그림 네 모서리에서 WINDOW_INSET 만큼 안쪽 (왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래)
+## K 키로 보이는 십자 표시가 바로 이 자리예요.
+func window_corners() -> PackedVector2Array:
+	var a := Vector2(WINDOW_INSET, WINDOW_INSET)
+	var b := picture_size - a
+	return PackedVector2Array([a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)])
+
+
+## "볼트래커 매트 = 프로젝터 그림 전체" 켜기 / 끄기
+## reset = true (F2 에서 방금 바꿨을 때): 켜면 그림 네 귀퉁이 십자로, 끄면 기본 자리로 모서리를 다시 놓고 저장해요.
+## reset = false (게임을 켤 때): C 키로 맞춰 둔 값이 있으면 그대로 써요.
+func set_full_window(on: bool, reset := false) -> void:
+	full_window = on
+	if on:
+		if reset or not calibrated:
+			set_corners(window_corners())
+			if reset:
+				save()
+	elif reset:
+		calibrated = false
+		SettingsStore.set_values("mat", {"corners": null})
+		set_corners(default_corners())
+
+
 ## 매트 크기가 바뀌면 (HELLO) 불러요. 아직 직접 맞추지 않았으면 기본 모서리도 다시 계산해요.
 func set_mat_mm(new_mm: Vector2) -> void:
 	mat_mm = new_mm
-	if calibrated:
+	if calibrated or full_window:
 		changed.emit()
 	else:
 		set_corners(default_corners())
