@@ -100,7 +100,7 @@ func _ready() -> void:
 	game.player_done.connect(func(index): _done_waiting.append(index))
 	# 매트 창에서 누른 키도 여기로 보내요.
 	mat_window.window_input.connect(_on_mat_window_input)
-	# 1명 ~ 5명 버튼을 누르면 그 인원으로 시작해요.
+	# 1명 ~ 4명 버튼을 (5명 버튼은 숨겨요) 누르면 그 인원으로 시작해요.
 	for i in range(player_buttons.get_child_count()):
 		var button: Button = player_buttons.get_child(i)
 		button.pressed.connect(start_game.bind(i + 1))
@@ -216,8 +216,8 @@ func _handle_key(event: InputEvent) -> void:
 			calibration.remove_last()
 		return
 	if start_menu.visible:
-		# 처음 화면에서는 키로도 골라요. 인원은 1 ~ 5, 난이도는 Q 아마 / W 프로 / E 투어프로
-		if event.keycode >= KEY_1 and event.keycode <= KEY_5:
+		# 처음 화면에서는 키로도 골라요. 인원은 1 ~ 4, 난이도는 Q 아마 / W 프로 / E 투어프로
+		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			start_game(event.keycode - KEY_0)
 		elif event.keycode in [KEY_Q, KEY_W, KEY_E]:
 			_choose_level([KEY_Q, KEY_W, KEY_E].find(event.keycode))
@@ -727,7 +727,8 @@ func _style_start_menu() -> void:
 	for i in range(player_buttons.get_child_count()):
 		var button: Button = player_buttons.get_child(i)
 		button.text = ""
-		button.custom_minimum_size = Vector2(176, 240)
+		button.custom_minimum_size = Vector2(210, 240)
+		button.visible = i < GameManager.MAX_PLAYERS  # 인원은 4명까지
 		button.focus_mode = Control.FOCUS_NONE
 		_style_button(button, colors[i], Color(1, 0.85, 0.4))
 		var icon := PeopleIcon.new()

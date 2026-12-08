@@ -19,12 +19,12 @@ enum MissRule {
 ## 한 사람이 가질 카드 수
 const CARDS_PER_PLAYER := 2
 const MIN_PLAYERS := 1
-const MAX_PLAYERS := 5
+const MAX_PLAYERS := 4
 ## 한 사람이 빗나갈 수 있는 기회 (빈 곳 / 매트 밖이면 1번 씀). 2장을 치는 동안 모두 합쳐서예요.
 ## 다 쓰면 그 사람 차례는 끝나고, 아직 못 가진 패는 못 가져가요.
 const MAX_TRIES := 3
 
-## 몇 명이 하는지 (1 ~ 5명. 게임 시작 화면에서 골라요)
+## 몇 명이 하는지 (1 ~ 4명. 게임 시작 화면에서 골라요)
 @export_range(1, 5) var player_count: int = 4
 ## 빗나갔을 때 규칙 (기본: 다시 치기)
 @export var miss_rule: MissRule = MissRule.RETRY
