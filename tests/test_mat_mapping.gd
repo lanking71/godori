@@ -1,0 +1,50 @@
+extends SceneTree
+## 매트 mm → 화면 픽셀 번역기(MatMapping) 자동 테스트예요.
+## 실행: godot --headless -s res://tests/test_mat_mapping.gd
+
+var passed := 0
+var failed := 0
+
+
+func near(a: Vector2, b: Vector2, label: String) -> void:
+	if a.distance_to(b) < 0.5:
+		passed += 1
+	else:
+		failed += 1
+		print("  실패: %s → %s (기대: %s)" % [label, a, b])
+
+
+func _initialize() -> void:
+	var m := MatMapping.new(Vector2(1920, 1080))
+	# 기본: 4420×1920 매트가 그림 가운데에 비율 그대로 (가로 꽉 참)
+	var h := 1920.0 * 1920.0 / 4420.0
+	var top := (1080.0 - h) / 2.0
+	near(m.mm_to_pixel(Vector2(0, 0)), Vector2(0, top), "기본 왼쪽 위")
+	near(m.mm_to_pixel(Vector2(4420, 1920)), Vector2(1920, top + h), "기본 오른쪽 아래")
+	near(m.mm_to_pixel(Vector2(2210, 960)), Vector2(960, 540), "기본 가운데")
+
+	# 매트 크기가 바뀌면 (HELLO) 기본 모서리도 바뀜
+	m.set_mat_mm(Vector2(3000, 1000))
+	near(m.mm_to_pixel(Vector2(3000, 0)), Vector2(1920, (1080 - 640) / 2.0), "3000×1000 매트 오른쪽 위")
+
+	# 기울어진 사각형 (원근): 네 모서리가 정확히 맞아야 해요
+	var quad := PackedVector2Array([Vector2(100, 80), Vector2(1800, 120), Vector2(1700, 1000), Vector2(200, 950)])
+	m.mat_mm = Vector2(4420, 1920)
+	m.set_corners(quad)
+	near(m.mm_to_pixel(Vector2(0, 0)), quad[0], "원근 왼쪽 위")
+	near(m.mm_to_pixel(Vector2(4420, 0)), quad[1], "원근 오른쪽 위")
+	near(m.mm_to_pixel(Vector2(4420, 1920)), quad[2], "원근 오른쪽 아래")
+	near(m.mm_to_pixel(Vector2(0, 1920)), quad[3], "원근 왼쪽 아래")
+	# 가운데는 두 대각선이 만나는 점이어야 해요 (원근 변환의 성질)
+	var diag: Vector2 = Geometry2D.line_intersects_line(quad[0], quad[2] - quad[0], quad[1], quad[3] - quad[1])
+	near(m.mm_to_pixel(Vector2(2210, 960)), diag, "원근 가운데 = 대각선 교차점")
+
+	# 직접 맞추면 매트 크기가 바뀌어도 모서리는 그대로
+	m.calibrated = true
+	m.set_mat_mm(Vector2(3000, 1000))
+	near(m.mm_to_pixel(Vector2(3000, 1000)), quad[2], "맞춘 모서리는 HELLO 뒤에도 유지")
+
+	print("통과 %d개, 실패 %d개" % [passed, failed])
+	if failed == 0:
+		print("모두 통과!")
+	quit(1 if failed > 0 else 0)

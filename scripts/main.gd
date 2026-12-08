@@ -1,14 +1,20 @@
 extends Node2D
-## 7단계: 화면 2개로 하는 섯다 게임이에요.
+## 섯다 퍼팅 게임: 화면 2개로 해요.
 ##   1번 화면 (MatWindow, 프로젝터 → 매트): 패만 깔려 있고, 공이 멈춘 패가 뒤집혀요.
 ##   2번 화면 (이 창, 모니터): 인원 고르기, 차례, 좌악~ 나오는 큰 카드, 결과와 승자.
-## 공 신호는 매트 창 안의 InputSource 에서 와요. 지금은 매트 창 왼쪽 클릭이 공 대신이에요.
-## 키 (어느 창에서 눌러도 돼요): R = 같은 인원으로 새 판, M = 인원 다시 고르기
+## 공 신호는 매트 창 안의 InputSource 에서 와요: golf_traker(진짜 공) 또는 매트 창 왼쪽 클릭.
+## 키 (어느 창에서 눌러도 돼요): R = 같은 인원으로 새 판, M = 인원 다시 고르기,
+##                               C = 매트 좌표 맞추기 (켜기/저장)
 
 @onready var mat_window: MatWindow = $MatWindow
 @onready var deck: Deck = $MatWindow/Deck
 @onready var ball_marker: BallMarker = $MatWindow/BallMarker
 @onready var input_source: InputSource = $MatWindow/InputSource
+@onready var mouse_simulator: MouseSimulator = $MatWindow/InputSource/MouseSimulator
+@onready var tracker_client: GolfTrackerClient = $MatWindow/InputSource/GolfTrackerClient
+@onready var calibration: MatCalibration = $MatWindow/MatCalibration
+@onready var tracker_label: Label = $TrackerLabel
+@onready var mat_view: MatView = $MatWindow/MatView
 @onready var game: GameManager = $GameManager
 @onready var reveal_spot: RevealSpot = $RevealSpot
 @onready var turn_label: Label = $TurnLabel
@@ -23,7 +29,18 @@ func _ready() -> void:
 	if DisplayServer.get_screen_count() <= mat_window.projector_screen \
 			and DisplayServer.get_name() != "headless":
 		get_window().size = Vector2i(1280, 720)
+	# 매트 mm → 매트 화면 픽셀 번역기. 저장해 둔 모서리가 있으면 불러와요.
+	var mapping := MatMapping.new(Vector2(mat_window.mat_size))
+	mapping.load_saved()
+	tracker_client.mapping = mapping
+	deck.mapping = mapping
+	mapping.changed.connect(deck.relayout)
+	mat_view.set_mapping(mapping)
+	tracker_client.connection_changed.connect(_on_tracker_connection_changed)
+	calibration.finished.connect(_on_calibration_finished)
 	input_source.ball_stopped.connect(_on_ball_stopped)
+	input_source.ball_lost.connect(_on_ball_lost)
+	input_source.notice.connect(_on_notice)
 	reveal_spot.reveal_finished.connect(_on_reveal_finished)
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
@@ -75,6 +92,11 @@ func _on_mat_window_input(event: InputEvent) -> void:
 func _handle_key(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
+	if event.keycode == KEY_C:
+		_toggle_calibration()
+		return
+	if calibration.active:
+		return
 	if start_menu.visible:
 		# 처음 화면에서는 숫자 키 1 ~ 5 로도 고를 수 있어요.
 		if event.keycode >= KEY_1 and event.keycode <= KEY_5:
@@ -102,6 +124,44 @@ func _on_ball_stopped(point: Vector2, source: String) -> void:
 		return
 	input_source.accepting = false  # 뒤집고 좌악~ 연출이 끝날 때까지 다음 공을 받지 않아요
 	card.flip()
+
+
+## 공이 매트 밖으로 나갔을 때 (golf_traker 의 RESULT LOST)
+func _on_ball_lost(_source: String) -> void:
+	if game.is_finished or start_menu.visible:
+		return
+	info_label.text = "공이 매트 밖으로 나갔어요!"
+	if game.miss_rule == GameManager.MissRule.RETRY:
+		info_label.text += "\n다시 쳐 주세요"
+	game.on_miss()
+
+
+## golf_traker 가 보내는 안내 (공 준비됨, 굴러가는 중 …)
+func _on_notice(text: String) -> void:
+	if game.is_finished or start_menu.visible or calibration.active:
+		return
+	info_label.text = text
+
+
+func _on_tracker_connection_changed(_connected: bool, text: String) -> void:
+	tracker_label.text = text
+
+
+## C 키: 매트 좌표 맞추기를 켜고 끄기
+func _toggle_calibration() -> void:
+	if calibration.active:
+		calibration.end()
+		return
+	calibration.begin(tracker_client.mapping)
+	mouse_simulator.enabled = false
+	input_source.accepting = false
+	info_label.text = "매트 좌표 맞추는 중…\n매트 창의 빨간 점 4개를 매트 모서리에 맞추고 C"
+
+
+func _on_calibration_finished() -> void:
+	mouse_simulator.enabled = true
+	input_source.accepting = not (game.is_finished or start_menu.visible)
+	info_label.text = "매트 좌표를 저장했어요"
 
 
 ## 1번 매트에서 카드가 다 뒤집히면 → 2번 모니터에서 좌악~
