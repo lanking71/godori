@@ -4,7 +4,8 @@ extends Node2D
 ##   2번 화면 (이 창, 모니터): 인원 고르기, 차례, 좌악~ 나오는 큰 카드, 결과와 승자.
 ## 공 신호는 매트 창 안의 InputSource 에서 와요: golf_traker(진짜 공) 또는 매트 창 왼쪽 클릭.
 ## 키 (어느 창에서 눌러도 돼요): R = 같은 인원으로 새 판, M = 인원 다시 고르기,
-##                               C = 매트 좌표 맞추기 (켜기/저장), S = 소리 끄기/켜기
+##                               C = 매트 좌표 맞추기 (켜기/저장), S = 소리 끄기/켜기,
+##                               + / - = 매트의 패 크기 키우기/줄이기
 
 @onready var mat_window: MatWindow = $MatWindow
 @onready var deck: Deck = $MatWindow/Deck
@@ -107,6 +108,11 @@ func _handle_key(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_C:
 		_toggle_calibration()
+		return
+	if event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
+		var step := -0.05 if event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT] else 0.05
+		var factor := deck.change_size(step)
+		info_label.text = "패 크기 %d%% (+ / - 키)" % roundi(factor * 100)
 		return
 	if event.keycode == KEY_S:
 		info_label.text = "소리 켰어요" if sounds.toggle() else "소리 껐어요"
