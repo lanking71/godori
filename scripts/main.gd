@@ -9,6 +9,7 @@ extends Node2D
 @onready var mat_window: MatWindow = $MatWindow
 @onready var deck: Deck = $MatWindow/Deck
 @onready var ball_marker: BallMarker = $MatWindow/BallMarker
+@onready var ball_trail: BallTrail = $MatWindow/BallTrail
 @onready var input_source: InputSource = $MatWindow/InputSource
 @onready var mouse_simulator: MouseSimulator = $MatWindow/InputSource/MouseSimulator
 @onready var tracker_client: GolfTrackerClient = $MatWindow/InputSource/GolfTrackerClient
@@ -45,6 +46,11 @@ func _ready() -> void:
 	input_source.ball_stopped.connect(_on_ball_stopped)
 	input_source.ball_lost.connect(_on_ball_lost)
 	input_source.notice.connect(_on_notice)
+	# 공 궤적 그리기 (golf_traker 가 보내는 실시간 좌표)
+	input_source.ball_track_started.connect(func(_s): ball_trail.start())
+	input_source.ball_moved.connect(func(point, _s): ball_trail.add_point(point))
+	input_source.ball_path.connect(func(path, _s): ball_trail.finish(path))
+	input_source.ball_track_cancelled.connect(func(_s): ball_trail.clear())
 	reveal_spot.reveal_finished.connect(_on_reveal_finished)
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
@@ -75,6 +81,7 @@ func start_game(count: int) -> void:
 ## 새로 섞어서 깔고, 새 판을 시작해요.
 func new_round() -> void:
 	deck.deal()
+	ball_trail.clear()
 	sounds.play("shuffle")
 	_ending_sound = ""
 	for card in deck.cards:
@@ -120,6 +127,8 @@ func _handle_key(event: InputEvent) -> void:
 
 ## "공이 여기서 멈췄어요" 방송을 받으면 하는 일이에요.
 func _on_ball_stopped(point: Vector2, source: String) -> void:
+	if ball_trail.rolling:
+		ball_trail.finish()  # 결과에 궤적 점이 없었으면 여기서 멈춤 처리
 	if game.is_finished or start_menu.visible:
 		return
 	if source == "마우스":
@@ -139,6 +148,8 @@ func _on_ball_stopped(point: Vector2, source: String) -> void:
 
 ## 공이 매트 밖으로 나갔을 때 (golf_traker 의 RESULT LOST)
 func _on_ball_lost(_source: String) -> void:
+	if ball_trail.rolling:
+		ball_trail.finish()
 	if game.is_finished or start_menu.visible:
 		return
 	info_label.text = "공이 매트 밖으로 나갔어요!"

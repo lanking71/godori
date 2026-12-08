@@ -5,7 +5,9 @@ extends Node
 ##
 ##   - TCP 로 접속 (기본 127.0.0.1:9000). 메시지 = JSON 한 줄 + 줄바꿈
 ##   - HELLO  : 매트 크기(mat_w_mm, mat_h_mm)를 받아요
-##   - RESULT : reason 이 STOP / HOLE_IN 이면 stop [x_mm, y_mm] 자리에 공이 멈춘 거예요
+##   - STATUS : state 가 TRACKING 이면 x, y 가 굴러가는 공의 지금 위치(mm)예요 → 궤적을 그려요
+##   - RESULT : points 에 공이 지나간 길 전체가 있어요 (있으면 궤적을 정확하게 다시 그려요)
+##              reason 이 STOP / HOLE_IN 이면 stop [x_mm, y_mm] 자리에 공이 멈춘 거예요
 ##              LOST 면 매트 밖으로 나간 거예요
 ##   - 명령은 보내지 않아요 (ALIGN, SET_ADDR 를 보내면 엔진 설정이 바뀔 수 있어서요)
 ##
@@ -112,10 +114,19 @@ func handle_line(line: String) -> void:
 		"INIT":
 			if msg.get("event", "") == "AUTO" and input_source:
 				input_source.report_notice("공이 준비됐어요. 퍼팅하세요!")
+		"STATUS":
+			if msg.get("state", "") == "TRACKING" and input_source:
+				var x = msg.get("x")
+				var y = msg.get("y")
+				if x != null and y != null:
+					var point := mapping.mm_to_pixel(Vector2(float(x), float(y)))
+					input_source.report_ball_moved(point, "golf_traker")
 		"TRACK":
 			if msg.get("event", "") == "START" and input_source:
+				input_source.report_track_started("golf_traker")
 				input_source.report_notice("공이 굴러가요…")
 			elif msg.get("event", "") == "CANCEL" and input_source:
+				input_source.report_track_cancelled("golf_traker")
 				input_source.report_notice("다시 놓았어요. 퍼팅하세요!")
 		"CAMERA":
 			if input_source:
@@ -133,6 +144,9 @@ func handle_line(line: String) -> void:
 func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 	if input_source == null:
 		return
+	var path := _result_points(msg)
+	if path.size() >= 2:
+		input_source.report_ball_path(path, "golf_traker")
 	var reason: String = msg.get("reason", "")
 	if reason == "LOST":
 		input_source.report_ball_lost("golf_traker")
@@ -143,3 +157,21 @@ func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 		return
 	var mm := Vector2(float(stop[0]), float(stop[1]))
 	input_source.report_ball_stop(mapping.mm_to_pixel(mm), "golf_traker")
+
+
+## RESULT 의 points ([x, y, t, dist, speed] 목록)를 매트 화면 좌표 목록으로 바꿔요.
+func _result_points(msg: Dictionary) -> PackedVector2Array:
+	var path := PackedVector2Array()
+	var points = msg.get("points")
+	if not (points is Array):
+		return path
+	var fields = msg.get("fields", ["x", "y"])
+	var xi := 0
+	var yi := 1
+	if fields is Array and fields.has("x") and fields.has("y"):
+		xi = fields.find("x")
+		yi = fields.find("y")
+	for p in points:
+		if p is Array and p.size() > maxi(xi, yi) and p[xi] != null and p[yi] != null:
+			path.append(mapping.mm_to_pixel(Vector2(float(p[xi]), float(p[yi]))))
+	return path
