@@ -31,6 +31,8 @@ var announcer := Announcer.new()
 ## 터치 모니터용 큰 버튼 층 (다시 하기). 축하 화면보다 위에 있어요.
 var touch_layer := CanvasLayer.new()
 var restart_button := Button.new()
+var _screen_size := Vector2(1080, 1920)
+var _portrait := true
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var settings_button: Button = $StartMenu/Panel/SettingsButton
 @onready var backdrop: MonitorBackdrop = $Background
@@ -104,6 +106,7 @@ func _ready() -> void:
 func show_start_menu() -> void:
 	start_menu.visible = true
 	restart_button.visible = false
+	_place_restart_button(false)
 	input_source.accepting = false
 	reveal_spot.clear()
 	celebration.dismiss()
@@ -371,6 +374,7 @@ func _on_reveal_finished() -> void:
 		sounds.play(_ending_sound)  # 승리 팡파레!
 		_ending_sound = ""
 	celebration.celebrate(_ending_text[0], _ending_text[1], _ending_text[2])
+	_place_restart_button(true)  # 축하 화면에서는 다시 하기 버튼을 크게, 가운데 아래에
 	_ending_text = []
 
 
@@ -405,15 +409,15 @@ func _on_round_finished(_players: Array) -> void:
 	if result["redeal"]:
 		turn_label.text = "다시 해요!"
 		_ending_sound = "draw"
-		_ending_text = ["다시 해요!", result["reason"], "R 을 눌러 새 판을 시작해요"]
-		info_label.text = ("%s 다시 해요\nR: 새 판" if result["reason"].ends_with("서")
-			else "%s 이(가) 나와서 다시 해요\nR: 새 판") % result["reason"]
+		_ending_text = ["다시 해요!", result["reason"], "아래 '다시 하기' 버튼을 눌러 주세요"]
+		info_label.text = ("%s 다시 해요" if result["reason"].ends_with("서")
+			else "%s 이(가) 나와서 다시 해요") % result["reason"]
 	elif game.players.size() == 1:
 		var hand: Dictionary = result["results"][0]
 		turn_label.text = "내 족보: %s" % hand["name"]
 		_ending_sound = "win"
 		_ending_text = ["축하합니다!", hand["name"], "족보 점수 %d" % hand["score"]]
-		info_label.text = "R: 새 판   M: 인원 다시 고르기"
+		info_label.text = "'다시 하기' 버튼을 누르면 새 판을 해요"
 	else:
 		var winner_names: Array[String] = []
 		for i in result["winners"]:
@@ -427,7 +431,7 @@ func _on_round_finished(_players: Array) -> void:
 			turn_label.text = "무승부! (%s)" % ", ".join(winner_names)
 			_ending_sound = "win"
 			_ending_text = ["공동 우승을 축하합니다!", " · ".join(winner_names), best["name"]]
-		info_label.text = "R: 새 판   M: 인원 다시 고르기"
+		info_label.text = "'다시 하기' 버튼을 누르면 새 판을 해요"
 	_update_players_label()
 	if not _ending_text.is_empty():
 		announcer.say("%s %s. %s" % [_ending_text[0], _ending_text[1], _ending_text[2]])
@@ -486,6 +490,10 @@ func _apply_window_mode() -> void:
 	else:
 		# 모니터가 1개면 매트 창과 나란히 보이게 조금 작게
 		window.size = Vector2i(720, 1280) if portrait else Vector2i(1280, 720)
+	# 창이 화면보다 크면 화면 안에 다 들어오게 줄여요 (세로 창이 잘리지 않게)
+	var max_h := screen.size.y - 80
+	if window.size.y > max_h:
+		window.size = Vector2i(int(window.size.x * float(max_h) / window.size.y), max_h)
 	window.position = screen.position + Vector2i(10, 40)
 
 
@@ -506,7 +514,7 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 		_place(scoreboard, Rect2(40, 1095, 1000, 650))
 		_place(tracker_label, Rect2(40, 1755, 1000, 66))
 		_place(help_label, Rect2(40, 1825, 1000, 85))
-		_place(restart_button, Rect2(330, 1770, 420, 120))
+
 	else:
 		stage = Rect2(60, 160, 980, 720)
 		_place(turn_label, Rect2(40, 24, 1840, 108))
@@ -517,7 +525,10 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 		_place(scoreboard, Rect2(1100, 165, 780, 700))
 		_place(tracker_label, Rect2(1100, 878, 780, 66))
 		_place(help_label, Rect2(1100, 950, 780, 112))
-		_place(restart_button, Rect2(1290, 900, 400, 130))
+
+	_screen_size = screen
+	_portrait = portrait
+	_place_restart_button(celebration.visible)
 	# 아래 안내 글씨(연결 상태, 키)는 F2 에서 켤 때만 보여요
 	tracker_label.visible = display.show_info
 	help_label.visible = display.show_info
@@ -570,6 +581,20 @@ func _hole_warning() -> String:
 
 
 # ---------- 터치 모니터용 화면 꾸미기 ----------
+
+## 다시 하기 버튼 자리. big = 축하 화면 위 (가운데 아래, 더 크게)
+func _place_restart_button(big: bool) -> void:
+	if big:
+		var w := 620.0
+		_place(restart_button, Rect2((_screen_size.x - w) / 2.0, _screen_size.y * (0.8 if _portrait else 0.78), w, 150))
+		restart_button.add_theme_font_size_override("font_size", 58)
+	elif _portrait:
+		_place(restart_button, Rect2(290, 1765, 500, 130))
+		restart_button.add_theme_font_size_override("font_size", 50)
+	else:
+		_place(restart_button, Rect2(1290, 900, 400, 130))
+		restart_button.add_theme_font_size_override("font_size", 46)
+
 
 ## "다시 하기" 큰 버튼: 누르면 인원 고르기 화면으로 가요. (새로 섞어요)
 func _build_touch_layer() -> void:
