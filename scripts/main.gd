@@ -58,12 +58,18 @@ var _ending_sound := ""
 ## 처음 화면에서 난이도를 고르는 중인지 (아니면 인원 고르는 중)
 ## 고른 난이도 (0 아마, 1 프로, 2 투어프로). 게임을 켜면 아마로 시작하고, 다시 하기를 해도 그대로예요.
 var _selected_level := 0
+## 3번 화면: 터치 모니터(가로)에 띄우는 메뉴 창. 켜져 있으면 버튼은 모두 여기로 옮겨요.
+var control_window := ControlWindow.new()
+var _control_on := false
 var level_buttons: HBoxContainer
 const LEVEL_COLORS := [Color(0.1, 0.5, 0.3), Color(0.12, 0.35, 0.6), Color(0.55, 0.12, 0.2)]
 
 
 func _ready() -> void:
 	add_child(announcer)
+	control_window.visible = false
+	add_child(control_window)
+	control_window.window_input.connect(_on_mat_window_input)  # 터치 창에서 누른 키도 받아요
 	_build_touch_layer()
 	_style_start_menu()
 	# 창 모드: 저장해 둔 모드(시험 / 실전)로 창을 놓아요. F11 로 바꿔요.
@@ -117,6 +123,10 @@ func show_start_menu() -> void:
 	celebration.dismiss()
 	deck.deal()  # 매트에는 뒷면 카드가 깔려 있어요
 	info_label.text = ""  # 뒤에 비치지 않게
+	if _control_on:
+		# 메뉴는 터치 화면에 있어요. 2번 화면에는 안내만
+		turn_label.text = "섯다 퍼팅"
+		info_label.text = "터치 화면에서 인원과 난이도를 골라 주세요"
 	_choose_level(_selected_level, false)
 
 
@@ -135,7 +145,7 @@ func _choose_level(value: int, with_sound := true) -> void:
 		button.modulate = Color.WHITE if on else Color(0.6, 0.6, 0.6)
 		var name_label: Label = button.get_child(1)
 		name_label.text = ("✔ " if on else "") + Deck.LEVEL_NAMES[i]
-	$StartMenu/Panel/Hint.text = "난이도 %s · 인원을 누르면 시작해요" % deck.level_name()
+	start_menu.get_node("Panel/Hint").text = "난이도 %s · 인원을 누르면 시작해요" % deck.level_name()
 
 
 ## 고른 인원으로 게임을 시작해요.
@@ -436,7 +446,7 @@ func _on_round_finished(_players: Array) -> void:
 	if result["redeal"]:
 		turn_label.text = "다시 해요!"
 		_ending_sound = "draw"
-		_ending_text = ["다시 해요!", result["reason"], "아래 '다시 하기' 버튼을 눌러 주세요"]
+		_ending_text = ["다시 해요!", result["reason"], _restart_hint()]
 		info_label.text = ("%s 다시 해요" if result["reason"].ends_with("서")
 			else "%s 이(가) 나와서 다시 해요") % result["reason"]
 	elif game.players.size() == 1:
@@ -444,7 +454,7 @@ func _on_round_finished(_players: Array) -> void:
 		turn_label.text = "내 족보: %s" % hand["name"]
 		_ending_sound = "win"
 		_ending_text = ["축하합니다!", hand["name"], "족보 점수 %d" % hand["score"]]
-		info_label.text = "'다시 하기' 버튼을 누르면 새 판을 해요"
+		info_label.text = _restart_hint()
 	else:
 		var winner_names: Array[String] = []
 		for i in result["winners"]:
@@ -458,7 +468,7 @@ func _on_round_finished(_players: Array) -> void:
 			turn_label.text = "무승부! (%s)" % ", ".join(winner_names)
 			_ending_sound = "win"
 			_ending_text = ["공동 우승을 축하합니다!", " · ".join(winner_names), best["name"]]
-		info_label.text = "'다시 하기' 버튼을 누르면 새 판을 해요"
+		info_label.text = _restart_hint()
 	_update_players_label()
 	if not _ending_text.is_empty():
 		announcer.say("%s %s. %s" % [_ending_text[0], _ending_text[1], _ending_text[2]])
@@ -500,6 +510,7 @@ func _apply_window_mode() -> void:
 	_full_window_applied = int(display.mat_full_window)
 	var portrait := display.main_is_portrait(count)
 	_apply_layout(portrait, display.main_rotation(count))
+	_apply_control_window(count)
 	if DisplayServer.get_name() == "headless":
 		return
 	var window := get_window()
@@ -563,9 +574,9 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	celebration.fit_screen(screen)
 	settings_menu.fit_screen(screen)
 	# 처음 화면(인원 고르기) 가운데로
-	var panel: Control = $StartMenu/Panel
+	var panel: Control = start_menu.get_node("Panel")
 	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 877) / 2.0)
-	var dim: ColorRect = $StartMenu/Dim
+	var dim: ColorRect = start_menu.get_node("Dim")
 	dim.size = Vector2(1920, 1920)
 	dim.color = Color(0, 0, 0, 0.88)  # 뒤 글씨가 비치지 않게 더 어둡게
 
@@ -584,7 +595,7 @@ func _apply_rotation(screen: Vector2, rotation: int) -> void:
 			transform = Transform2D(-PI / 2, Vector2(0, screen.x))
 	get_window().canvas_transform = transform
 	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
-	for layer in [$StartMenu, settings_menu, celebration, touch_layer]:
+	for layer in [start_menu, settings_menu, celebration, touch_layer]:
 		layer.transform = transform
 
 
@@ -612,7 +623,11 @@ func _hole_warning() -> String:
 
 ## 다시 하기 버튼 자리. big = 축하 화면 위 (가운데 아래, 더 크게)
 func _place_restart_button(big: bool) -> void:
-	if big:
+	if _control_on:
+		# 터치 창: 가운데에 아주 크게
+		_place(restart_button, Rect2(510, 520, 900, 300))
+		restart_button.add_theme_font_size_override("font_size", 96)
+	elif big:
 		var w := 620.0
 		_place(restart_button, Rect2((_screen_size.x - w) / 2.0, _screen_size.y * (0.8 if _portrait else 0.78), w, 150))
 		restart_button.add_theme_font_size_override("font_size", 58)
@@ -622,6 +637,45 @@ func _place_restart_button(big: bool) -> void:
 	else:
 		_place(restart_button, Rect2(1290, 900, 400, 130))
 		restart_button.add_theme_font_size_override("font_size", 46)
+
+
+## 3번 화면(터치 메뉴)을 켜거나 꺼요. 켜면 처음 메뉴·설정 메뉴·다시 하기 버튼을 그 창으로 옮겨요.
+func _apply_control_window(count: int) -> void:
+	var on := display.uses_control_window(count)
+	if on:
+		control_window.apply_mode(display.test_mode, display.fixed_for(count).control_screen)
+	else:
+		control_window.visible = false
+	if on != _control_on:
+		for layer in [start_menu, settings_menu, touch_layer]:
+			layer.reparent(control_window if on else self)
+		_control_on = on
+		if start_menu.visible:
+			show_start_menu()  # 2번 화면 안내 글씨를 맞춰요
+	if on:
+		# 터치 창은 늘 가로 1920×1080, 돌리지 않아요
+		var screen := Vector2(ControlWindow.DESIGN_SIZE)
+		for layer in [start_menu, settings_menu, touch_layer]:
+			layer.transform = Transform2D.IDENTITY
+		settings_menu.fit_screen(screen)
+		var panel: Control = start_menu.get_node("Panel")
+		panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 877) / 2.0)
+	_place_restart_button(celebration.visible)
+
+
+func _restart_hint() -> String:
+	if _control_on:
+		return "터치 화면의 '다시 하기' 버튼을 누르면 새 판을 해요"
+	return "'다시 하기' 버튼을 누르면 새 판을 해요"
+
+
+func _process(_delta: float) -> void:
+	# 터치 창 위쪽에 지금 차례 글씨를 같이 보여줘요
+	if not _control_on:
+		return
+	control_window.status_label.visible = not start_menu.visible
+	if control_window.status_label.text != turn_label.text:
+		control_window.status_label.text = turn_label.text
 
 
 ## "다시 하기" 큰 버튼: 누르면 인원 고르기 화면으로 가요. (새로 섞어요)
@@ -670,12 +724,12 @@ func _build_level_buttons() -> void:
 	caption.add_theme_constant_override("outline_size", 10)
 	caption.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0))
 	_place(caption, Rect2(0, 400, 1000, 110))
-	$StartMenu/Panel.add_child(caption)
+	start_menu.get_node("Panel").add_child(caption)
 	level_buttons = HBoxContainer.new()
 	level_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	level_buttons.add_theme_constant_override("separation", 28)
 	_place(level_buttons, Rect2(0, 525, 1000, 200))
-	$StartMenu/Panel.add_child(level_buttons)
+	start_menu.get_node("Panel").add_child(level_buttons)
 	var notes := ["처음 치는 분", "잘 치는 분", "아주 어려워요"]
 	var scales := [1.0, 0.55, 0.33]
 	for i in range(3):
@@ -710,12 +764,12 @@ func _build_level_buttons() -> void:
 
 ## 인원 고르기 화면을 예쁘게: 사람 아이콘이 들어간 큰 카드 버튼
 func _style_start_menu() -> void:
-	var title: Label = $StartMenu/Panel/Title
+	var title: Label = start_menu.get_node("Panel/Title")
 	title.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
 	title.add_theme_constant_override("outline_size", 10)
 	title.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0))
 	title.add_theme_font_size_override("font_size", 72)
-	var hint: Label = $StartMenu/Panel/Hint
+	var hint: Label = start_menu.get_node("Panel/Hint")
 	hint.add_theme_font_size_override("font_size", 32)
 	player_buttons.offset_top = 140
 	player_buttons.offset_bottom = 380
