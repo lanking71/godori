@@ -26,6 +26,12 @@ func _ready() -> void:
 	visible = true
 
 
+## 매트 그림을 180도 돌려요. (프로젝터가 반대쪽에서 비출 때)
+## 그림 전체를 돌리기 때문에 패·궤적·좌표 맞추기 점이 모두 같이 돌아가요.
+func set_rotated(rotated: bool) -> void:
+	canvas_transform = Transform2D(PI, Vector2(mat_size)) if rotated else Transform2D.IDENTITY
+
+
 ## 창을 놓아요.
 ## 실전 모드: screen 번 모니터에 전체화면 (진행 창과 같은 모니터밖에 없으면 작은 창)
 ## 시험 모드(test = true): 첫 번째 모니터 위쪽 오른쪽에 작은 창. 마우스로 옮기고 크기를 바꿀 수 있어요.

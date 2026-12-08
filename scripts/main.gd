@@ -28,6 +28,8 @@ extends Node2D
 @onready var sounds: SoundBoard = $SoundBoard
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var settings_button: Button = $StartMenu/Panel/SettingsButton
+@onready var backdrop: MonitorBackdrop = $Background
+@onready var help_label: Label = $HelpLabel
 
 ## 어느 모니터에 어떤 창을 띄울지 (F2 화면 설정 메뉴에서 바꿔요)
 ## 시험 모드: 두 창 모두 작게 띄워서 시뮬레이터 등 다른 프로그램을 같이 쓸 수 있어요.
@@ -325,6 +327,9 @@ func _apply_window_mode() -> void:
 	var fixed := display.fixed_for(count)
 	var two_screens := display.uses_two_screens(count)
 	mat_window.apply_mode(display.test_mode, fixed.mat_screen, two_screens)
+	mat_window.set_rotated(display.mat_rotate_180)
+	var portrait := display.main_is_portrait(count)
+	_apply_layout(portrait)
 	if DisplayServer.get_name() == "headless":
 		return
 	var window := get_window()
@@ -338,8 +343,47 @@ func _apply_window_mode() -> void:
 	window.unresizable = false
 	if display.test_mode:
 		# 왼쪽 위에 작게. 아래쪽은 시뮬레이터 창 자리로 비워 둬요.
-		window.size = Vector2i(960, 540)
+		window.size = Vector2i(540, 960) if portrait else Vector2i(960, 540)
 	else:
 		# 모니터가 1개면 매트 창과 나란히 보이게 조금 작게
-		window.size = Vector2i(1280, 720)
+		window.size = Vector2i(720, 1280) if portrait else Vector2i(1280, 720)
 	window.position = screen.position + Vector2i(10, 40)
+
+
+## 2번 화면 배치: 가로(1920×1080) 또는 세로(1080×1920)
+func _apply_layout(portrait: bool) -> void:
+	var screen := Vector2(1080, 1920) if portrait else Vector2(1920, 1080)
+	get_window().content_scale_size = Vector2i(screen)
+	var stage: Rect2
+	if portrait:
+		# 위: 제목 → 큰 패 무대 → 안내 글씨 → 점수판 → 접속 상태 → 도움말
+		stage = Rect2(40, 170, 1000, 760)
+		_place(turn_label, Rect2(20, 24, 1040, 120))
+		turn_label.add_theme_font_size_override("font_size", 54)
+		reveal_spot.position = stage.get_center()
+		_place(info_label, Rect2(40, 945, 1000, 140))
+		_place(scoreboard, Rect2(40, 1095, 1000, 680))
+		_place(tracker_label, Rect2(40, 1790, 1000, 32))
+		_place(help_label, Rect2(40, 1825, 1000, 85))
+	else:
+		stage = Rect2(60, 160, 980, 720)
+		_place(turn_label, Rect2(40, 24, 1840, 108))
+		turn_label.add_theme_font_size_override("font_size", 66)
+		reveal_spot.position = Vector2(550, 520)
+		_place(info_label, Rect2(60, 895, 980, 155))
+		_place(scoreboard, Rect2(1100, 165, 780, 715))
+		_place(tracker_label, Rect2(1100, 912, 780, 34))
+		_place(help_label, Rect2(1100, 950, 780, 112))
+	backdrop.set_layout(screen, stage)
+	celebration.fit_screen(screen)
+	settings_menu.fit_screen(screen)
+	# 처음 화면(인원 고르기) 가운데로
+	var panel: Control = $StartMenu/Panel
+	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 400) / 2.0)
+	var dim: ColorRect = $StartMenu/Dim
+	dim.size = Vector2(1920, 1920)
+
+
+func _place(control: Control, rect: Rect2) -> void:
+	control.position = rect.position
+	control.size = rect.size

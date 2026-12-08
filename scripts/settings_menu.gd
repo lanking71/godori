@@ -12,6 +12,10 @@ var _settings: DisplaySettings
 var _mat_choice: OptionButton
 var _main_choice: OptionButton
 var _test_check: CheckBox
+var _rotate_check: CheckBox
+var _orientation_choice: OptionButton
+var _dim: ColorRect
+var _panel: PanelContainer
 var _screens_label: Label
 
 
@@ -59,6 +63,8 @@ func _refresh() -> void:
 		_mat_choice.select(fixed.mat_screen)
 		_main_choice.select(fixed.main_screen)
 		_test_check.button_pressed = _settings.test_mode
+		_rotate_check.button_pressed = _settings.mat_rotate_180
+		_orientation_choice.select(_settings.main_orientation)
 
 
 func _on_apply() -> void:
@@ -66,6 +72,8 @@ func _on_apply() -> void:
 		_settings.mat_screen = _mat_choice.get_selected_id()
 		_settings.main_screen = _main_choice.get_selected_id()
 		_settings.test_mode = _test_check.button_pressed
+		_settings.mat_rotate_180 = _rotate_check.button_pressed
+		_settings.main_orientation = _orientation_choice.get_selected_id()
 	close()
 	applied.emit()
 
@@ -101,12 +109,14 @@ func _on_identify() -> void:
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.92)
-	dim.size = Vector2(1920, 1080)
+	dim.size = Vector2(1920, 1920)
 	add_child(dim)
+	_dim = dim
 
 	var panel := PanelContainer.new()
 	panel.position = Vector2(460, 150)
 	panel.custom_minimum_size = Vector2(1000, 0)
+	_panel = panel
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.2, 0.13)
 	style.border_color = Color(1, 0.85, 0.4)
@@ -133,6 +143,17 @@ func _build() -> void:
 	_main_choice = OptionButton.new()
 	box.add_child(_row("2번 화면 (진행 · 모니터)", _main_choice))
 
+	_orientation_choice = OptionButton.new()
+	_orientation_choice.add_item("자동 (모니터 모양 보고)", 0)
+	_orientation_choice.add_item("가로", 1)
+	_orientation_choice.add_item("세로", 2)
+	box.add_child(_row("2번 화면 방향", _orientation_choice))
+
+	_rotate_check = CheckBox.new()
+	_rotate_check.text = "1번 화면(매트) 그림을 180도 돌리기"
+	_rotate_check.add_theme_font_size_override("font_size", 28)
+	box.add_child(_rotate_check)
+
 	_test_check = CheckBox.new()
 	_test_check.text = "시험 모드 (두 창 모두 작은 창, F11 과 같아요)"
 	_test_check.add_theme_font_size_override("font_size", 28)
@@ -147,6 +168,11 @@ func _build() -> void:
 	buttons.add_child(_button("화면 번호 보기", _on_identify))
 	buttons.add_child(_button("적용", _on_apply))
 	buttons.add_child(_button("닫기 (F2)", close))
+
+
+## 화면 모양(가로 / 세로)에 맞게 메뉴 자리를 옮겨요.
+func fit_screen(screen: Vector2) -> void:
+	_panel.position = Vector2((screen.x - 1000) / 2.0, 150 if screen.x > screen.y else 420)
 
 
 func _label(text: String, size: int, color: Color) -> Label:

@@ -4,7 +4,8 @@ extends CanvasLayer
 ## 빙글빙글 도는 빛줄기 + 쏟아지는 꽃종이 + 통통 튀는 큰 글씨.
 ## R(새 판)이나 M(인원 고르기)을 누르면 사라져요.
 
-const SCREEN := Vector2(1920, 1080)
+## 화면 크기 (가로 1920×1080, 세로 1080×1920). main 이 fit_screen 으로 알려줘요.
+var SCREEN := Vector2(1920, 1080)
 const COLORS := [Color(1, 0.82, 0.3), Color(1, 0.35, 0.35), Color(0.4, 0.85, 1),
 		Color(0.6, 1, 0.5), Color(1, 0.6, 0.9), Color(1, 1, 1)]
 
@@ -14,6 +15,7 @@ var _confetti: Node2D
 var _title: Label
 var _name: Label
 var _sub: Label
+var _hint: Label
 var _pieces: Array[Dictionary] = []
 var _time := 0.0
 
@@ -103,7 +105,7 @@ func _draw_rays() -> void:
 		var a := TAU * i / 16.0
 		var w := 0.09
 		var points := PackedVector2Array([Vector2.ZERO,
-			Vector2(cos(a - w), sin(a - w)) * 1400, Vector2(cos(a + w), sin(a + w)) * 1400])
+			Vector2(cos(a - w), sin(a - w)) * 2400, Vector2(cos(a + w), sin(a + w)) * 2400])
 		_rays.draw_colored_polygon(points, Color(1, 0.85, 0.35, 0.10 if i % 2 == 0 else 0.05))
 	for r in [260.0, 200.0, 150.0]:
 		_rays.draw_circle(Vector2.ZERO, r, Color(1, 0.85, 0.4, 0.06))
@@ -127,12 +129,30 @@ func _build() -> void:
 	_name.add_theme_color_override("font_outline_color", Color(0.75, 0.5, 0.05))
 	_name.add_theme_constant_override("outline_size", 24)
 	_sub = _make_label(54, Color(1, 0.95, 0.8), Vector2(0, 690), Vector2(SCREEN.x, 90))
-	var hint := _make_label(26, Color(0.8, 0.85, 0.8, 0.8), Vector2(0, 960), Vector2(SCREEN.x, 50))
-	hint.text = "R: 새 판      M: 인원 다시 고르기"
+	_hint = _make_label(26, Color(0.8, 0.85, 0.8, 0.8), Vector2(0, 960), Vector2(SCREEN.x, 50))
+	_hint.text = "R: 새 판      M: 인원 다시 고르기"
 
 	_confetti = Node2D.new()
 	_confetti.draw.connect(_draw_confetti)
 	add_child(_confetti)
+
+
+## 가로 / 세로 화면에 맞게 글씨 자리를 옮겨요.
+func fit_screen(screen: Vector2) -> void:
+	SCREEN = screen
+	var mid := screen.y / 2.0
+	_dim.size = screen
+	_rays.position = Vector2(screen.x / 2, mid + 20)
+	for label in [_title, _name, _sub, _hint]:
+		label.size.x = screen.x
+	_title.position.y = mid - 310
+	_name.position.y = mid - 140
+	_name.pivot_offset = Vector2(screen.x / 2, 130)
+	_sub.position.y = mid + 150
+	_hint.position.y = screen.y - 120
+	# 세로 화면은 폭이 좁아서 이름 글씨를 조금 작게
+	_name.add_theme_font_size_override("font_size", 190 if screen.x > screen.y else 150)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func _make_label(size: int, color: Color, pos: Vector2, box: Vector2) -> Label:
