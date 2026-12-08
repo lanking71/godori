@@ -159,7 +159,10 @@ func _handle_key(event: InputEvent) -> void:
 		return
 	if calibration.active:
 		if event.keycode == KEY_TAB:
-			calibration.toggle_mode()
+			if calibration.has_holes():
+				calibration.toggle_mode()
+			else:
+				info_label.text = "홀컵 맞추기를 쓸 수 없어요\n" + _holes_missing_text()
 		elif event.keycode == KEY_BACKSPACE:
 			calibration.remove_last()
 		return
@@ -259,10 +262,8 @@ func _toggle_calibration() -> void:
 func _show_calibration_help() -> void:
 	match calibration.mode:
 		MatCalibration.Mode.BALL:
-			info_label.text = "공 맞추기 (%d번)\n공을 쳐서 멈추면 주황 동그라미를 진짜 공 위로 끌어요 · C 저장" \
+			info_label.text = "매트 맞추기: 빨간 점 4개를 매트 모서리에 끌어 맞추고 C 저장\n(더 정확히: 공을 쳐서 생긴 주황 동그라미를 진짜 공 위로 · 지금 %d번)" \
 				% calibration.ball_count()
-			if not calibration.has_holes():
-				info_label.text += "\n" + _holes_missing_text()
 		MatCalibration.Mode.HOLES:
 			info_label.text = "홀컵 맞추기\n파란 동그라미를 진짜 홀컵 위로 끌어요 · C 저장 · Tab 바꾸기"
 		_:
@@ -273,10 +274,10 @@ func _show_calibration_help() -> void:
 func _holes_missing_text() -> String:
 	var map := tracker_client.mapping
 	if not tracker_client.is_connected_to_tracker():
-		return "(볼트래커와 연결이 안 돼서 홀컵 자리를 모르니까 공 맞추기를 써요)"
+		return "(볼트래커와 연결이 안 돼서 홀컵 맞추기는 못 써요)"
 	if map.holes_total == 0:
-		return "(볼트래커가 홀컵 자리를 보내지 않아서 공 맞추기를 써요)"
-	return "(볼트래커에 홀컵 %d개가 있지만 자리가 아직 안 정해져서 공 맞추기를 써요)" % map.holes_total
+		return "(볼트래커가 홀컵 자리를 보내지 않아서 홀컵 맞추기는 못 써요)"
+	return "(볼트래커에 홀컵 %d개가 있지만 자리가 아직 안 정해져서 홀컵 맞추기는 못 써요)" % map.holes_total
 
 
 func _on_calibration_finished() -> void:

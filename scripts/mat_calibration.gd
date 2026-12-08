@@ -3,8 +3,9 @@ extends Node2D
 ## 1번 매트 화면에서 "프로젝터 그림 ↔ 실제 매트" 를 맞추는 도구예요. C 키로 켜고 끕니다.
 ## Tab 키로 방법을 바꿔요. 다시 C 를 누르면 저장돼요.
 ##
-## 방법 1) 공 맞추기 (언제나 쓸 수 있어요, 가장 정확)
-##   공을 쳐서 멈추면 그 자리에 주황 동그라미가 생겨요 (볼트래커가 "여기 멈췄다" 고 한 곳).
+## 방법 1) 모서리 + 공 맞추기 (기본)
+##   빨간 점 4개를 매트 네 모서리에 끌어 맞춰요 (예전과 같아요).
+##   더 정확하게: 공을 쳐서 멈추면 그 자리에 주황 동그라미가 생겨요 (볼트래커가 "여기 멈췄다" 고 한 곳).
 ##   주황 동그라미를 마우스로 끌어서 진짜 공 위에 올려 놓으세요.
 ##   매트 여기저기(네 귀퉁이 쪽 + 가운데)에서 4번 이상 하면 아주 잘 맞아요.
 ##   Backspace = 마지막 점 지우기
@@ -22,7 +23,7 @@ enum Mode { BALL, HOLES, CORNERS }
 
 const HANDLE_RADIUS := 26.0
 const NAMES := ["1 왼쪽 위", "2 오른쪽 위", "3 오른쪽 아래", "4 왼쪽 아래"]
-const MODE_NAMES := ["공 맞추기", "홀컵 맞추기", "모서리 맞추기"]
+const MODE_NAMES := ["모서리 + 공 맞추기", "홀컵 맞추기", "모서리 맞추기"]
 ## 직접 맞춘 점을 얼마나 더 믿을지 (안 맞춘 점 = 1)
 const MOVED_WEIGHT := 20.0
 
@@ -57,14 +58,11 @@ func has_holes() -> bool:
 	return mapping != null and mapping.holes.size() >= 4
 
 
-## Tab 키: 공 → 홀컵(있을 때만) → 모서리 → 공 …
+## Tab 키: 모서리 + 공 맞추기 ↔ 홀컵 맞추기 (볼트래커가 홀컵 자리를 보내 줬을 때만)
 func toggle_mode() -> void:
-	if not active:
+	if not active or not has_holes():
 		return
-	var next := (mode + 1) % 3
-	if next == Mode.HOLES and not has_holes():
-		next = Mode.CORNERS
-	_start_mode(next)
+	_start_mode(Mode.HOLES if mode == Mode.BALL else Mode.BALL)
 
 
 ## 공 맞추기에서 공 점이 몇 개인지
@@ -149,17 +147,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 		if event.pressed:
 			_dragging = _nearest_handle(point)
-		else:
-			if mode != Mode.CORNERS and _dragging != -1:
+			if _dragging != -1 and mode != Mode.CORNERS:
 				_moved[_dragging] = true
-				_fit()
-				queue_redraw()
+		else:
 			_dragging = -1
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _dragging != -1:
 		_points[_dragging] = get_canvas_transform().affine_inverse() * event.position
 		if mode == Mode.CORNERS:
 			mapping.set_corners(_points)  # 움직이는 동안 바로 반영
+		else:
+			_fit()
 		queue_redraw()
 		get_viewport().set_input_as_handled()
 
@@ -167,8 +165,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _nearest_handle(point: Vector2) -> int:
 	var best := -1
 	var best_dist := HANDLE_RADIUS * 3
-	var first := BALL_ANCHORS if mode == Mode.BALL else 0  # 공 맞추기의 받침점은 못 잡아요
-	for i in range(first, _points.size()):
+	for i in range(_points.size()):
 		var d := point.distance_to(_points[i])
 		if d < best_dist:
 			best = i
@@ -193,10 +190,12 @@ func _draw() -> void:
 	var help := ""
 	match mode:
 		Mode.BALL:
+			for i in range(BALL_ANCHORS):
+				_draw_corner(font, i, white)
 			for i in range(BALL_ANCHORS, _points.size()):
 				var color := Color(0.2, 0.9, 0.3, 0.95) if _moved[i] else Color(1.0, 0.55, 0.1, 0.95)
 				_draw_handle(font, _points[i], str(i - BALL_ANCHORS + 1), color)
-			help = "공을 쳐서 멈추면 주황 동그라미를 진짜 공 위로 끌어 놓으세요 (4번 이상) · C 저장 · Tab 방법 바꾸기"
+			help = "빨간 점을 매트 모서리에 끌어 맞추세요. 더 정확히: 공을 쳐서 생긴 주황 동그라미를 진짜 공 위로 · C 저장"
 		Mode.HOLES:
 			for i in range(_points.size()):
 				var color := Color(0.2, 0.9, 0.3, 0.95) if _moved[i] else Color(0.3, 0.6, 1.0, 0.95)
@@ -204,12 +203,7 @@ func _draw() -> void:
 			help = "파란 동그라미를 진짜 홀컵 위로 끌어 놓으세요 (4개 이상) · C 저장 · Tab 방법 바꾸기"
 		Mode.CORNERS:
 			for i in range(_points.size()):
-				draw_circle(_points[i], HANDLE_RADIUS, Color(0.9, 0.1, 0.1, 0.85))
-				draw_arc(_points[i], HANDLE_RADIUS, 0, TAU, 32, white, 3.0)
-				var label_pos := _points[i] + Vector2(-60, -HANDLE_RADIUS - 12)
-				label_pos.x = clampf(label_pos.x, 10, 1700)
-				label_pos.y = clampf(label_pos.y, 30, 1060)
-				draw_string(font, label_pos, NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, white)
+				_draw_corner(font, i, white)
 			help = "빨간 점을 끌어서 매트 모서리에 맞추세요 · C 저장 · Tab 방법 바꾸기"
 	draw_string(font, Vector2(40, 1060), "[%s] %s" % [MODE_NAMES[mode], help],
 		HORIZONTAL_ALIGNMENT_LEFT, 1840, 30, Color(1, 0.9, 0.4))
@@ -221,3 +215,12 @@ func _draw_handle(font: Font, at: Vector2, label: String, color: Color) -> void:
 	draw_line(at - Vector2(0, 10), at + Vector2(0, 10), color, 2.0)
 	draw_string(font, at + Vector2(HANDLE_RADIUS + 4, -HANDLE_RADIUS), label,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 32, color)
+
+
+func _draw_corner(font: Font, i: int, white: Color) -> void:
+	draw_circle(_points[i], HANDLE_RADIUS, Color(0.9, 0.1, 0.1, 0.85))
+	draw_arc(_points[i], HANDLE_RADIUS, 0, TAU, 32, white, 3.0)
+	var label_pos := _points[i] + Vector2(-60, -HANDLE_RADIUS - 12)
+	label_pos.x = clampf(label_pos.x, 10, 1700)
+	label_pos.y = clampf(label_pos.y, 30, 1060)
+	draw_string(font, label_pos, NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, white)
