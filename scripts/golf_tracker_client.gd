@@ -38,6 +38,10 @@ func _ready() -> void:
 		_connect_now()
 
 
+func is_connected_to_tracker() -> bool:
+	return _connected
+
+
 func _exit_tree() -> void:
 	_tcp.disconnect_from_host()
 
@@ -101,7 +105,9 @@ func handle_line(line: String) -> void:
 				mapping.start_zone = msg["start_zone"]
 			# 홀컵 위치 (캘리브레이션이 안 됐으면 mm 가 null 이라서 빼요)
 			mapping.holes = []
+			mapping.holes_total = 0
 			if msg.get("holes") is Array:
+				mapping.holes_total = msg["holes"].size()
 				for hole in msg["holes"]:
 					if hole is Dictionary and hole.get("x_mm") != null and hole.get("y_mm") != null:
 						mapping.holes.append(hole)

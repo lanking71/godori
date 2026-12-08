@@ -19,6 +19,8 @@ var mat_mm := Vector2(4420, 1920)
 var start_zone := {"x_mm": 375.2, "y_mm": 956.4, "radius_mm": 150.0}
 ## 홀컵 위치들 (mm). golf_traker 의 HELLO 메시지로 받아요. [{"id": 1, "x_mm": .., "y_mm": ..}, ...]
 var holes: Array = []
+## HELLO 에 들어 있던 홀컵 개수 (mm 가 비어 있는 것까지). holes 보다 많으면 볼트래커 쪽 홀컵 위치가 아직 안 정해진 거예요.
+var holes_total := 0
 ## 홀컵 반지름 (mm). 표준 홀컵 지름 108mm
 const HOLE_RADIUS_MM := 54.0
 ## 프로젝터 그림 안에서 매트 네 모서리 위치 (픽셀)

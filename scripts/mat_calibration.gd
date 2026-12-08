@@ -1,29 +1,43 @@
 class_name MatCalibration
 extends Node2D
 ## 1번 매트 화면에서 "프로젝터 그림 ↔ 실제 매트" 를 맞추는 도구예요. C 키로 켜고 끕니다.
+## Tab 키로 방법을 바꿔요. 다시 C 를 누르면 저장돼요.
 ##
-## 방법 1) 홀컵 맞추기 (golf_traker 가 홀컵 자리를 알려 줬을 때, 기본)
-##   매트 화면에 번호 붙은 파란 동그라미(홀컵)가 나와요.
-##   마우스로 끌어서 진짜 홀컵 위에 올려 놓으세요. 4개 이상 맞추면 나머지도 따라와요.
-##   → golf_traker 가 아는 홀컵 자리와 그림이 딱 맞으니까 공 위치도 딱 맞아요.
-## 방법 2) 모서리 맞추기 (Tab 키로 바꿔요)
+## 방법 1) 공 맞추기 (언제나 쓸 수 있어요, 가장 정확)
+##   공을 쳐서 멈추면 그 자리에 주황 동그라미가 생겨요 (볼트래커가 "여기 멈췄다" 고 한 곳).
+##   주황 동그라미를 마우스로 끌어서 진짜 공 위에 올려 놓으세요.
+##   매트 여기저기(네 귀퉁이 쪽 + 가운데)에서 4번 이상 하면 아주 잘 맞아요.
+##   Backspace = 마지막 점 지우기
+## 방법 2) 홀컵 맞추기 (볼트래커가 홀컵 자리를 보내 줬을 때만)
+##   파란 동그라미를 진짜 홀컵 위에 끌어 놓아요. 4개 이상.
+## 방법 3) 모서리 맞추기
 ##   빨간 점 4개를 매트 네 모서리에 맞춰요.
 ##   1 = 왼쪽 위, 2 = 오른쪽 위, 3 = 오른쪽 아래, 4 = 왼쪽 아래 (golf_traker 화면 기준)
-## 다시 C 를 누르면 저장돼요.
 
 signal finished
+## 방법이 바뀌었거나 점이 늘었어요 (모니터 안내 글씨를 바꿔요)
+signal mode_changed
+
+enum Mode { BALL, HOLES, CORNERS }
 
 const HANDLE_RADIUS := 26.0
 const NAMES := ["1 왼쪽 위", "2 오른쪽 위", "3 오른쪽 아래", "4 왼쪽 아래"]
+const MODE_NAMES := ["공 맞추기", "홀컵 맞추기", "모서리 맞추기"]
+## 직접 맞춘 점을 얼마나 더 믿을지 (안 맞춘 점 = 1)
+const MOVED_WEIGHT := 20.0
 
 var mapping: MatMapping
 var active := false
-## true = 홀컵 맞추기, false = 모서리 맞추기
-var hole_mode := false
+var mode := Mode.BALL
+## 화면에 보이는 손잡이 위치 (픽셀)
 var _points := PackedVector2Array()
-var _dragging := -1
-## 홀컵 맞추기: 사람이 직접 옮긴 홀컵 (true) 인지
+## 손잡이마다 매트 mm 위치 (모서리 맞추기에서는 안 써요)
+var _mm: Array[Vector2] = []
+## 사람이 직접 옮긴 손잡이인지
 var _moved: Array[bool] = []
+## 공 맞추기: 앞의 4개는 매트 모서리(보이지 않는 받침점), 그 뒤가 공 점이에요
+const BALL_ANCHORS := 4
+var _dragging := -1
 
 
 func _ready() -> void:
@@ -31,50 +45,76 @@ func _ready() -> void:
 	z_index = 20
 
 
-## 맞추기 시작
+## 맞추기 시작: 홀컵을 받았으면 홀컵 맞추기, 아니면 공 맞추기
 func begin(map: MatMapping) -> void:
 	mapping = map
 	active = true
 	visible = true
-	_start_mode(mapping.holes.size() >= 4)
+	_start_mode(Mode.HOLES if has_holes() else Mode.BALL)
 
 
-## Tab 키: 홀컵 맞추기 ↔ 모서리 맞추기
+func has_holes() -> bool:
+	return mapping != null and mapping.holes.size() >= 4
+
+
+## Tab 키: 공 → 홀컵(있을 때만) → 모서리 → 공 …
 func toggle_mode() -> void:
-	if active:
-		_start_mode(not hole_mode and mapping.holes.size() >= 4)
+	if not active:
+		return
+	var next := (mode + 1) % 3
+	if next == Mode.HOLES and not has_holes():
+		next = Mode.CORNERS
+	_start_mode(next)
 
 
-func _start_mode(holes: bool) -> void:
-	hole_mode = holes
+## 공 맞추기에서 공 점이 몇 개인지
+func ball_count() -> int:
+	return maxi(_points.size() - BALL_ANCHORS, 0) if mode == Mode.BALL else 0
+
+
+func _start_mode(new_mode: int) -> void:
+	mode = new_mode
 	_dragging = -1
+	_points = PackedVector2Array()
+	_mm.clear()
 	_moved.clear()
-	if hole_mode:
-		_points = PackedVector2Array()
-		for hole in mapping.holes:
-			_points.append(mapping.mm_to_pixel(_hole_mm(hole)))
-			_moved.append(false)
-	else:
-		_points = mapping.corners.duplicate()
+	match mode:
+		Mode.HOLES:
+			for hole in mapping.holes:
+				_add_handle(Vector2(float(hole["x_mm"]), float(hole["y_mm"])))
+		Mode.BALL:
+			for uv in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+				_add_handle(uv * mapping.mat_mm)
+		Mode.CORNERS:
+			_points = mapping.corners.duplicate()
 	queue_redraw()
+	mode_changed.emit()
 
 
-static func _hole_mm(hole: Dictionary) -> Vector2:
-	return Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
+func _add_handle(mm: Vector2) -> void:
+	_mm.append(mm)
+	_points.append(mapping.mm_to_pixel(mm))
+	_moved.append(false)
 
 
-## 홀컵 자리로 매트 모서리를 다시 계산해요. 직접 옮긴 홀컵을 훨씬 더 믿어요.
-func _fit_holes() -> void:
-	var mm_points := []
+## 볼트래커가 공이 멈췄다고 알려 줬어요 (main 이 불러요). 공 맞추기면 점을 하나 더해요.
+func add_ball_stop(mm: Vector2) -> void:
+	if not active or mode != Mode.BALL or mm.x < 0:
+		return
+	_add_handle(mm)
+	queue_redraw()
+	mode_changed.emit()
+
+
+## 맞춘 점들로 모서리를 다시 계산하고, 안 옮긴 점은 새 계산 자리로 옮겨요.
+func _fit() -> void:
 	var weights := []
-	for i in range(mapping.holes.size()):
-		mm_points.append(_hole_mm(mapping.holes[i]))
-		weights.append(20.0 if _moved[i] else 1.0)
-	if mapping.fit_to_points(mm_points, Array(_points), weights):
-		# 안 옮긴 홀컵은 새 계산으로 다시 그려요
+	for moved in _moved:
+		weights.append(MOVED_WEIGHT if moved else 1.0)
+	if mapping.fit_to_points(Array(_mm), Array(_points), weights):
 		for i in range(_points.size()):
 			if not _moved[i]:
-				_points[i] = mapping.mm_to_pixel(mm_points[i])
+				_points[i] = mapping.mm_to_pixel(_mm[i])
 
 
 ## 맞추기 끝: 저장하고 방송해요.
@@ -84,10 +124,22 @@ func end() -> void:
 	active = false
 	visible = false
 	_dragging = -1
-	if not hole_mode:
+	if mode == Mode.CORNERS:
 		mapping.set_corners(_points)
 	mapping.save()
 	finished.emit()
+
+
+## Backspace: 공 맞추기에서 마지막 공 점을 지워요.
+func remove_last() -> void:
+	if mode != Mode.BALL or ball_count() == 0:
+		return
+	_points.remove_at(_points.size() - 1)
+	_mm.pop_back()
+	_moved.pop_back()
+	_fit()
+	queue_redraw()
+	mode_changed.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -98,15 +150,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed:
 			_dragging = _nearest_handle(point)
 		else:
-			if hole_mode and _dragging != -1:
+			if mode != Mode.CORNERS and _dragging != -1:
 				_moved[_dragging] = true
-				_fit_holes()
+				_fit()
 				queue_redraw()
 			_dragging = -1
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _dragging != -1:
 		_points[_dragging] = get_canvas_transform().affine_inverse() * event.position
-		if not hole_mode:
+		if mode == Mode.CORNERS:
 			mapping.set_corners(_points)  # 움직이는 동안 바로 반영
 		queue_redraw()
 		get_viewport().set_input_as_handled()
@@ -115,7 +167,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _nearest_handle(point: Vector2) -> int:
 	var best := -1
 	var best_dist := HANDLE_RADIUS * 3
-	for i in range(_points.size()):
+	var first := BALL_ANCHORS if mode == Mode.BALL else 0  # 공 맞추기의 받침점은 못 잡아요
+	for i in range(first, _points.size()):
 		var d := point.distance_to(_points[i])
 		if d < best_dist:
 			best = i
@@ -137,24 +190,34 @@ func _draw() -> void:
 		draw_line(mapping.mm_to_pixel(Vector2(0, y)), mapping.mm_to_pixel(Vector2(mapping.mat_mm.x, y)),
 			Color(1, 1, 1, 0.25 if j % 5 else 0.9), 2.0)
 	var font := ThemeDB.fallback_font
-	if hole_mode:
-		for i in range(_points.size()):
-			var color := Color(0.2, 0.9, 0.3, 0.95) if _moved[i] else Color(0.3, 0.6, 1.0, 0.95)
-			draw_arc(_points[i], HANDLE_RADIUS, 0, TAU, 32, color, 5.0)
-			draw_line(_points[i] - Vector2(10, 0), _points[i] + Vector2(10, 0), color, 2.0)
-			draw_line(_points[i] - Vector2(0, 10), _points[i] + Vector2(0, 10), color, 2.0)
-			draw_string(font, _points[i] + Vector2(HANDLE_RADIUS + 4, -HANDLE_RADIUS), str(i + 1),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 32, color)
-		draw_string(font, Vector2(260, 1060),
-			"파란 동그라미를 진짜 홀컵 위로 끌어 놓으세요 (4개 이상) → C 저장 · Tab 모서리 맞추기",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(1, 0.9, 0.4))
-		return
-	for i in range(_points.size()):
-		draw_circle(_points[i], HANDLE_RADIUS, Color(0.9, 0.1, 0.1, 0.85))
-		draw_arc(_points[i], HANDLE_RADIUS, 0, TAU, 32, white, 3.0)
-		var label_pos := _points[i] + Vector2(-60, -HANDLE_RADIUS - 12)
-		label_pos.x = clampf(label_pos.x, 10, 1700)
-		label_pos.y = clampf(label_pos.y, 30, 1060)
-		draw_string(font, label_pos, NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, white)
-	draw_string(font, Vector2(300, 1060), "빨간 점을 끌어서 매트 모서리에 맞추고, C 를 누르면 저장 · Tab 홀컵 맞추기",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(1, 0.9, 0.4))
+	var help := ""
+	match mode:
+		Mode.BALL:
+			for i in range(BALL_ANCHORS, _points.size()):
+				var color := Color(0.2, 0.9, 0.3, 0.95) if _moved[i] else Color(1.0, 0.55, 0.1, 0.95)
+				_draw_handle(font, _points[i], str(i - BALL_ANCHORS + 1), color)
+			help = "공을 쳐서 멈추면 주황 동그라미를 진짜 공 위로 끌어 놓으세요 (4번 이상) · C 저장 · Tab 방법 바꾸기"
+		Mode.HOLES:
+			for i in range(_points.size()):
+				var color := Color(0.2, 0.9, 0.3, 0.95) if _moved[i] else Color(0.3, 0.6, 1.0, 0.95)
+				_draw_handle(font, _points[i], str(i + 1), color)
+			help = "파란 동그라미를 진짜 홀컵 위로 끌어 놓으세요 (4개 이상) · C 저장 · Tab 방법 바꾸기"
+		Mode.CORNERS:
+			for i in range(_points.size()):
+				draw_circle(_points[i], HANDLE_RADIUS, Color(0.9, 0.1, 0.1, 0.85))
+				draw_arc(_points[i], HANDLE_RADIUS, 0, TAU, 32, white, 3.0)
+				var label_pos := _points[i] + Vector2(-60, -HANDLE_RADIUS - 12)
+				label_pos.x = clampf(label_pos.x, 10, 1700)
+				label_pos.y = clampf(label_pos.y, 30, 1060)
+				draw_string(font, label_pos, NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, white)
+			help = "빨간 점을 끌어서 매트 모서리에 맞추세요 · C 저장 · Tab 방법 바꾸기"
+	draw_string(font, Vector2(40, 1060), "[%s] %s" % [MODE_NAMES[mode], help],
+		HORIZONTAL_ALIGNMENT_LEFT, 1840, 30, Color(1, 0.9, 0.4))
+
+
+func _draw_handle(font: Font, at: Vector2, label: String, color: Color) -> void:
+	draw_arc(at, HANDLE_RADIUS, 0, TAU, 32, color, 5.0)
+	draw_line(at - Vector2(10, 0), at + Vector2(10, 0), color, 2.0)
+	draw_line(at - Vector2(0, 10), at + Vector2(0, 10), color, 2.0)
+	draw_string(font, at + Vector2(HANDLE_RADIUS + 4, -HANDLE_RADIUS), label,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 32, color)
