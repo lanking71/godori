@@ -27,11 +27,13 @@ var is_flipping := false
 @onready var front: ColorRect = $Front
 @onready var month_label: Label = $Front/MonthLabel
 @onready var name_label: Label = $Front/NameLabel
+@onready var owner_label: Label = $Front/OwnerLabel
 
 
 func _ready() -> void:
 	month_label.text = "%d월" % month
 	name_label.text = card_name
+	owner_label.text = ""
 	_show_back()
 
 
@@ -54,6 +56,11 @@ func flip() -> void:
 	tween.tween_callback(_show_front)
 	tween.tween_property(self, "scale:x", 1.0, HALF_FLIP_TIME)
 	tween.tween_callback(_on_flip_finished)
+
+
+## 이 카드를 가져간 사람 이름을 카드 아래에 써요.
+func set_owner_name(owner_name: String) -> void:
+	owner_label.text = owner_name
 
 
 ## 시험할 때 쓰려고 만든 기능: 카드를 바로 다시 덮어요.
