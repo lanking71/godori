@@ -26,6 +26,8 @@ extends Node2D
 @onready var start_menu: CanvasLayer = $StartMenu
 @onready var player_buttons: HBoxContainer = $StartMenu/Panel/PlayerButtons
 @onready var sounds: SoundBoard = $SoundBoard
+## 음성 안내 (V 키로 켜고 끄기)
+var announcer := Announcer.new()
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var settings_button: Button = $StartMenu/Panel/SettingsButton
 @onready var backdrop: MonitorBackdrop = $Background
@@ -51,6 +53,7 @@ var _ending_sound := ""
 
 
 func _ready() -> void:
+	add_child(announcer)
 	# 창 모드: 저장해 둔 모드(시험 / 실전)로 창을 놓아요. F11 로 바꿔요.
 	display.load_saved()
 	_apply_window_mode.call_deferred()  # 창이 다 만들어진 다음에 옮겨요
@@ -114,6 +117,7 @@ func new_round() -> void:
 	_ending_sound = ""
 	_ending_text = []
 	_done_waiting.clear()
+	announcer.stop()
 	celebration.dismiss()
 	for card in deck.cards:
 		card.flipped.connect(_on_card_flipped)
@@ -160,6 +164,9 @@ func _handle_key(event: InputEvent) -> void:
 		var on := mat_view.toggle_corner_marks()
 		info_label.text = ("매트에 모서리 표시를 켰어요.\n볼트래커 매트 맞추기에서 이 4개 점을 순서대로 찍으세요 (K: 끄기)"
 			if on else "모서리 표시를 껐어요")
+		return
+	if event.keycode == KEY_V:
+		info_label.text = "음성 안내를 켰어요" if announcer.toggle() else "음성 안내를 껐어요"
 		return
 	if event.keycode == KEY_S:
 		info_label.text = "소리 켰어요" if sounds.toggle() else "소리 껐어요"
@@ -225,6 +232,10 @@ func _miss(what: String) -> void:
 		info_label.text = "%s 기회는 %d회 남았습니다" % [what, result["left"]]
 	else:
 		info_label.text = what
+	announcer.stop()
+	announcer.say(info_label.text.replace("\n", " "))
+	if result["forfeit"]:
+		announcer.say(_turn_speech())
 	_update_turn_label()
 	_update_players_label()
 
@@ -308,6 +319,7 @@ func _on_card_flipped(card: Card) -> void:
 	card.set_owner_name(player["name"])
 	var first_card: bool = int(player["slots"]) == 0
 	info_label.text = "%s 님이 %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
+	announcer.say_now("%s 님, %s!" % [player["name"], card.card_name])
 	if first_card:
 		info_label.text += "\n한 장 더 쳐 주세요!"
 	reveal_spot.reveal(card, player["name"])
@@ -339,6 +351,17 @@ func _on_reveal_finished() -> void:
 func _on_turn_changed(_player: Dictionary) -> void:
 	_update_turn_label()
 	_update_players_label()
+	announcer.say(_turn_speech())
+
+
+## 말로 하는 차례 안내
+func _turn_speech() -> String:
+	if game.is_finished or game.players.is_empty():
+		return ""
+	var player := game.current_player()
+	if int(player["slots"]) == 0:
+		return "%s 님 차례예요." % player["name"]
+	return "%s 님, 두 번째 패를 쳐 주세요." % player["name"]
 
 
 ## 위쪽 큰 글자: 누구 차례 · 몇 번째 패 · 남은 기회
@@ -380,6 +403,8 @@ func _on_round_finished(_players: Array) -> void:
 			_ending_text = ["공동 우승을 축하합니다!", " · ".join(winner_names), best["name"]]
 		info_label.text = "R: 새 판   M: 인원 다시 고르기"
 	_update_players_label()
+	if not _ending_text.is_empty():
+		announcer.say("%s %s. %s" % [_ending_text[0], _ending_text[1], _ending_text[2]])
 
 
 ## 오른쪽 점수판을 다시 그려요.
