@@ -1,0 +1,19 @@
+class_name InputSource
+extends Node
+## "공이 멈췄어요" 신호를 한 곳에 모으는 우체국이에요.
+## 마우스 시뮬레이터든, 나중에 붙일 golf_traker 든
+## 모두 report_ball_stop() 으로 알려주면, 여기서 ball_stopped 방송을 해요.
+## 게임(main)은 이 방송만 들으면 돼서, 누가 보냈는지 몰라도 괜찮아요.
+
+## 공이 멈췄다는 방송. point = 멈춘 자리 (화면 좌표), source = 누가 알려줬는지
+signal ball_stopped(point: Vector2, source: String)
+
+## false 로 하면 잠시 공 신호를 받지 않아요. (예: 카드가 뒤집히는 연출 중)
+var accepting := true
+
+
+func report_ball_stop(point: Vector2, source: String) -> void:
+	if not accepting:
+		return
+	print("[InputSource] %s: 공이 (%d, %d) 에서 멈췄어요" % [source, point.x, point.y])
+	ball_stopped.emit(point, source)
