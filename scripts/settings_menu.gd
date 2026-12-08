@@ -73,7 +73,7 @@ func _refresh() -> void:
 		_rotate_check.button_pressed = _settings.mat_rotate_180
 		_full_check.button_pressed = _settings.mat_full_window
 		_info_check.button_pressed = _settings.show_info
-		_orientation_choice.select(_settings.main_orientation)
+		_orientation_choice.select(maxi(_orientation_choice.get_item_index(_settings.main_orientation), 0))
 
 
 func _on_apply() -> void:
@@ -155,10 +155,9 @@ func _build() -> void:
 	box.add_child(_row("2번 화면 (진행 · 모니터)", _main_choice))
 
 	_orientation_choice = OptionButton.new()
-	_orientation_choice.add_item("자동 (모니터 모양 보고)", 0)
-	_orientation_choice.add_item("가로", 1)
-	_orientation_choice.add_item("세로", 2)
+	_orientation_choice.add_item("세로 (기본)", 2)
 	_orientation_choice.add_item("세로 (반대로 돌림)", 3)
+	_orientation_choice.add_item("가로", 1)
 	box.add_child(_row("2번 화면 방향", _orientation_choice))
 
 	_rotate_check = CheckBox.new()
