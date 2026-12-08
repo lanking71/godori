@@ -7,6 +7,10 @@ extends CanvasLayer
 
 ## "적용" 을 눌렀을 때 하는 방송. main 이 받아서 창을 옮기고 저장해요.
 signal applied
+## "매트 맞추기" 버튼 (C 키와 같아요)
+signal calibrate_requested
+## "모서리 표시" 버튼 (K 키와 같아요)
+signal corner_marks_requested
 
 var _settings: DisplaySettings
 var _mat_choice: OptionButton
@@ -14,6 +18,8 @@ var _main_choice: OptionButton
 var _test_check: CheckBox
 var _rotate_check: CheckBox
 var _full_check: CheckBox
+var _info_check: CheckBox
+var _status_label: Label
 var _orientation_choice: OptionButton
 var _dim: ColorRect
 var _panel: PanelContainer
@@ -66,6 +72,7 @@ func _refresh() -> void:
 		_test_check.button_pressed = _settings.test_mode
 		_rotate_check.button_pressed = _settings.mat_rotate_180
 		_full_check.button_pressed = _settings.mat_full_window
+		_info_check.button_pressed = _settings.show_info
 		_orientation_choice.select(_settings.main_orientation)
 
 
@@ -76,6 +83,7 @@ func _on_apply() -> void:
 		_settings.test_mode = _test_check.button_pressed
 		_settings.mat_rotate_180 = _rotate_check.button_pressed
 		_settings.mat_full_window = _full_check.button_pressed
+		_settings.show_info = _info_check.button_pressed
 		_settings.main_orientation = _orientation_choice.get_selected_id()
 	close()
 	applied.emit()
@@ -130,11 +138,11 @@ func _build() -> void:
 
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 40)
+		margin.add_theme_constant_override("margin_" + side, 28)
 	panel.add_child(margin)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 22)
+	box.add_theme_constant_override("separation", 12)
 	margin.add_child(box)
 
 	box.add_child(_label("화면 설정", 52, Color(1, 0.85, 0.4)))
@@ -163,6 +171,11 @@ func _build() -> void:
 	_full_check.add_theme_font_size_override("font_size", 26)
 	box.add_child(_full_check)
 
+	_info_check = CheckBox.new()
+	_info_check.text = "2번 화면 아래에 안내 글씨 보이기 (연결 상태, 키 설명)"
+	_info_check.add_theme_font_size_override("font_size", 26)
+	box.add_child(_info_check)
+
 	_test_check = CheckBox.new()
 	_test_check.text = "시험 모드 (두 창 모두 작은 창, F11 과 같아요)"
 	_test_check.add_theme_font_size_override("font_size", 28)
@@ -179,6 +192,18 @@ func _build() -> void:
 	buttons.add_theme_constant_override("separation", 20)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(buttons)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 20)
+	tools.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(tools)
+	tools.add_child(_button("매트 맞추기 (C)", func(): close(); calibrate_requested.emit()))
+	tools.add_child(_button("모서리 표시 (K)", func(): close(); corner_marks_requested.emit()))
+
+	_status_label = _label("", 22, Color(0.75, 0.85, 0.75))
+	_status_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_status_label.custom_minimum_size = Vector2(900, 0)
+	box.add_child(_status_label)
+
 	buttons.add_child(_button("화면 번호 보기", _on_identify))
 	buttons.add_child(_button("적용", _on_apply))
 	buttons.add_child(_button("닫기 (F2)", close))
@@ -186,7 +211,7 @@ func _build() -> void:
 
 ## 화면 모양(가로 / 세로)에 맞게 메뉴 자리를 옮겨요.
 func fit_screen(screen: Vector2) -> void:
-	_panel.position = Vector2((screen.x - 1000) / 2.0, 150 if screen.x > screen.y else 420)
+	_panel.position = Vector2((screen.x - 1000) / 2.0, 12 if screen.x > screen.y else 300)
 
 
 func _label(text: String, size: int, color: Color) -> Label:
@@ -218,3 +243,9 @@ func _button(text: String, action: Callable) -> Button:
 	button.custom_minimum_size = Vector2(240, 70)
 	button.pressed.connect(action)
 	return button
+
+
+## 볼트래커 연결 상태와 마지막 멈춤 자리 (아래 안내 글씨를 숨겨도 여기서 볼 수 있어요)
+func set_status(text: String) -> void:
+	if _status_label:
+		_status_label.text = text

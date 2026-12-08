@@ -28,6 +28,9 @@ extends Node2D
 @onready var sounds: SoundBoard = $SoundBoard
 ## 음성 안내 (V 키로 켜고 끄기)
 var announcer := Announcer.new()
+## 터치 모니터용 큰 버튼 층 (다시 하기). 축하 화면보다 위에 있어요.
+var touch_layer := CanvasLayer.new()
+var restart_button := Button.new()
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var settings_button: Button = $StartMenu/Panel/SettingsButton
 @onready var backdrop: MonitorBackdrop = $Background
@@ -54,11 +57,15 @@ var _ending_sound := ""
 
 func _ready() -> void:
 	add_child(announcer)
+	_build_touch_layer()
+	_style_start_menu()
 	# 창 모드: 저장해 둔 모드(시험 / 실전)로 창을 놓아요. F11 로 바꿔요.
 	display.load_saved()
 	_apply_window_mode.call_deferred()  # 창이 다 만들어진 다음에 옮겨요
 	settings_menu.setup(display)
 	settings_menu.applied.connect(_on_display_settings_applied)
+	settings_menu.calibrate_requested.connect(_toggle_calibration)
+	settings_menu.corner_marks_requested.connect(_toggle_corner_marks)
 	settings_button.pressed.connect(settings_menu.open)
 	# 매트 mm → 매트 화면 픽셀 번역기. 저장해 둔 모서리가 있으면 불러와요.
 	var mapping := MatMapping.new(Vector2(mat_window.mat_size))
@@ -96,6 +103,7 @@ func _ready() -> void:
 ## 처음 화면(인원 고르기)을 보여줘요. 이때는 공 신호를 받지 않아요.
 func show_start_menu() -> void:
 	start_menu.visible = true
+	restart_button.visible = false
 	input_source.accepting = false
 	reveal_spot.clear()
 	celebration.dismiss()
@@ -106,6 +114,7 @@ func show_start_menu() -> void:
 func start_game(count: int) -> void:
 	game.player_count = count
 	start_menu.visible = false
+	restart_button.visible = true
 	new_round()
 
 
@@ -161,9 +170,7 @@ func _handle_key(event: InputEvent) -> void:
 		info_label.text = "패 간격 %d%% ([ / ] 키)" % roundi(spread * 100) + _hole_warning()
 		return
 	if event.keycode == KEY_K:
-		var on := mat_view.toggle_corner_marks()
-		info_label.text = ("매트에 모서리 표시를 켰어요.\n볼트래커 매트 맞추기에서 이 4개 점을 순서대로 찍으세요 (K: 끄기)"
-			if on else "모서리 표시를 껐어요")
+		_toggle_corner_marks()
 		return
 	if event.keycode == KEY_V:
 		info_label.text = "음성 안내를 켰어요" if announcer.toggle() else "음성 안내를 껐어요"
@@ -217,6 +224,12 @@ func _on_ball_lost(_source: String) -> void:
 	if game.is_finished or start_menu.visible:
 		return
 	_miss("공이 매트 밖으로 나갔어요!")
+
+
+func _toggle_corner_marks() -> void:
+	var on := mat_view.toggle_corner_marks()
+	info_label.text = ("매트에 모서리 표시를 켰어요.\n볼트래커 매트 맞추기에서 이 4개 점을 순서대로 찍으세요 (K: 끄기)"
+		if on else "모서리 표시를 껐어요")
 
 
 ## 공 궤적, 멈춘 자리 십자, 마우스 공 표시를 모두 지워요.
@@ -284,6 +297,7 @@ func _note_stop_result(text: String) -> void:
 
 func _update_tracker_label() -> void:
 	tracker_label.text = _tracker_text + ("" if _stop_line == "" else "\n" + _stop_line)
+	settings_menu.set_status(tracker_label.text)  # 아래 글씨를 숨겨도 설정 메뉴에서 볼 수 있어요
 
 
 ## C 키: 매트 좌표 맞추기를 켜고 끄기
@@ -484,28 +498,35 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	if portrait:
 		# 위: 제목 → 큰 패 무대 → 안내 글씨 → 점수판 → 접속 상태 → 도움말
 		stage = Rect2(40, 170, 1000, 760)
-		_place(turn_label, Rect2(20, 24, 1040, 120))
-		turn_label.add_theme_font_size_override("font_size", 54)
+		_place(turn_label, Rect2(20, 14, 1040, 140))
+		turn_label.add_theme_font_size_override("font_size", 44)
+		turn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		reveal_spot.position = stage.get_center()
 		_place(info_label, Rect2(40, 945, 1000, 140))
 		_place(scoreboard, Rect2(40, 1095, 1000, 650))
 		_place(tracker_label, Rect2(40, 1755, 1000, 66))
 		_place(help_label, Rect2(40, 1825, 1000, 85))
+		_place(restart_button, Rect2(330, 1770, 420, 120))
 	else:
 		stage = Rect2(60, 160, 980, 720)
 		_place(turn_label, Rect2(40, 24, 1840, 108))
 		turn_label.add_theme_font_size_override("font_size", 66)
+		turn_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		reveal_spot.position = Vector2(550, 520)
 		_place(info_label, Rect2(60, 895, 980, 155))
 		_place(scoreboard, Rect2(1100, 165, 780, 700))
 		_place(tracker_label, Rect2(1100, 878, 780, 66))
 		_place(help_label, Rect2(1100, 950, 780, 112))
+		_place(restart_button, Rect2(1290, 900, 400, 130))
+	# 아래 안내 글씨(연결 상태, 키)는 F2 에서 켤 때만 보여요
+	tracker_label.visible = display.show_info
+	help_label.visible = display.show_info
 	backdrop.set_layout(screen, stage)
 	celebration.fit_screen(screen)
 	settings_menu.fit_screen(screen)
 	# 처음 화면(인원 고르기) 가운데로
 	var panel: Control = $StartMenu/Panel
-	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 400) / 2.0)
+	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 560) / 2.0)
 	var dim: ColorRect = $StartMenu/Dim
 	dim.size = Vector2(1920, 1920)
 
@@ -524,7 +545,7 @@ func _apply_rotation(screen: Vector2, rotation: int) -> void:
 			transform = Transform2D(-PI / 2, Vector2(0, screen.x))
 	get_window().canvas_transform = transform
 	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
-	for layer in [$StartMenu, settings_menu, celebration]:
+	for layer in [$StartMenu, settings_menu, celebration, touch_layer]:
 		layer.transform = transform
 
 
@@ -546,3 +567,93 @@ func _hole_warning() -> String:
 	if count == 0:
 		return ""
 	return "\n패가 홀컵 %d개에 닿아요! ( [ / ] 간격, + / - 크기 )" % count
+
+
+# ---------- 터치 모니터용 화면 꾸미기 ----------
+
+## "다시 하기" 큰 버튼: 누르면 인원 고르기 화면으로 가요. (새로 섞어요)
+func _build_touch_layer() -> void:
+	touch_layer.layer = 9
+	add_child(touch_layer)
+	restart_button.text = "↻  다시 하기"
+	restart_button.add_theme_font_size_override("font_size", 46)
+	restart_button.focus_mode = Control.FOCUS_NONE
+	_style_button(restart_button, Color(0.75, 0.2, 0.15), Color(1, 0.8, 0.4))
+	restart_button.pressed.connect(func():
+		sounds.play("turn")
+		show_start_menu())
+	restart_button.visible = false
+	touch_layer.add_child(restart_button)
+
+
+## 버튼 모양: 둥근 모서리, 금색 테두리, 누르면 조금 밝게
+func _style_button(button: Button, bg: Color, border: Color) -> void:
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = bg.lightened(0.15) if state == "hover" else (bg.lightened(0.3) if state == "pressed" else bg)
+		style.border_color = border
+		style.set_border_width_all(4)
+		style.set_corner_radius_all(28)
+		style.shadow_color = Color(0, 0, 0, 0.5)
+		style.shadow_size = 10
+		style.content_margin_top = 8
+		button.add_theme_stylebox_override(state, style)
+	button.add_theme_color_override("font_color", Color(1, 0.97, 0.88))
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color.WHITE)
+	button.add_theme_constant_override("outline_size", 6)
+	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+
+
+## 인원 고르기 화면을 예쁘게: 사람 아이콘이 들어간 큰 카드 버튼
+func _style_start_menu() -> void:
+	var title: Label = $StartMenu/Panel/Title
+	title.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
+	title.add_theme_constant_override("outline_size", 10)
+	title.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0))
+	title.add_theme_font_size_override("font_size", 72)
+	var hint: Label = $StartMenu/Panel/Hint
+	hint.text = "함께 칠 인원을 눌러 주세요"
+	hint.add_theme_font_size_override("font_size", 32)
+	player_buttons.offset_top = 140
+	player_buttons.offset_bottom = 380
+	player_buttons.add_theme_constant_override("separation", 22)
+	hint.offset_top = 400
+	hint.offset_bottom = 460
+	var colors := [Color(0.1, 0.45, 0.3), Color(0.1, 0.4, 0.5), Color(0.35, 0.25, 0.55),
+		Color(0.55, 0.3, 0.15), Color(0.6, 0.15, 0.2)]
+	for i in range(player_buttons.get_child_count()):
+		var button: Button = player_buttons.get_child(i)
+		button.text = ""
+		button.custom_minimum_size = Vector2(176, 240)
+		button.focus_mode = Control.FOCUS_NONE
+		_style_button(button, colors[i], Color(1, 0.85, 0.4))
+		var icon := PeopleIcon.new()
+		icon.count = i + 1
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon.offset_left = 14
+		icon.offset_right = -14
+		icon.offset_top = 18
+		icon.offset_bottom = -78
+		button.add_child(icon)
+		var label := Label.new()
+		label.text = "%d명" % (i + 1)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 50)
+		label.add_theme_color_override("font_color", Color.WHITE)
+		label.add_theme_constant_override("outline_size", 8)
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+		label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		label.offset_top = -80
+		label.offset_bottom = -10
+		button.add_child(label)
+	# 설정 버튼은 작게, 아래에 (터치로 열 수 있어요)
+	settings_button.text = "⚙  설정"
+	settings_button.focus_mode = Control.FOCUS_NONE
+	settings_button.add_theme_font_size_override("font_size", 30)
+	_style_button(settings_button, Color(0.15, 0.2, 0.17), Color(0.6, 0.7, 0.6))
+	settings_button.offset_left = 400
+	settings_button.offset_right = 600
+	settings_button.offset_top = 490
+	settings_button.offset_bottom = 560
