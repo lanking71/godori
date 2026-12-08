@@ -56,9 +56,10 @@ var _ending_text: Array = []
 ## 판이 끝났을 때 낼 소리. 마지막 좌악~ 이 끝난 다음에 내요.
 var _ending_sound := ""
 ## 처음 화면에서 난이도를 고르는 중인지 (아니면 인원 고르는 중)
-var _choosing_level := true
+## 고른 난이도 (0 아마, 1 프로, 2 투어프로). 게임을 켜면 아마로 시작하고, 다시 하기를 해도 그대로예요.
+var _selected_level := 0
 var level_buttons: HBoxContainer
-var back_button: Button
+const LEVEL_COLORS := [Color(0.1, 0.5, 0.3), Color(0.12, 0.35, 0.6), Color(0.55, 0.12, 0.2)]
 
 
 func _ready() -> void:
@@ -106,40 +107,34 @@ func _ready() -> void:
 	show_start_menu()
 
 
-## 처음 화면을 보여줘요. 먼저 난이도, 그다음 인원을 골라요. 이때는 공 신호를 받지 않아요.
+## 처음 화면을 보여줘요. 인원 버튼 아래에 난이도 버튼이 있어요. 이때는 공 신호를 받지 않아요.
 func show_start_menu() -> void:
 	start_menu.visible = true
-	_show_level_step()
 	restart_button.visible = false
 	_place_restart_button(false)
 	input_source.accepting = false
 	reveal_spot.clear()
 	celebration.dismiss()
 	deck.deal()  # 매트에는 뒷면 카드가 깔려 있어요
+	_choose_level(_selected_level, false)
 
 
-## 처음 화면 1단계: 난이도(아마 / 프로 / 투어프로) 고르기
-func _show_level_step() -> void:
-	_choosing_level = true
-	level_buttons.visible = true
-	player_buttons.visible = false
-	back_button.visible = false
-	settings_button.position.x = 400
-	$StartMenu/Panel/Title.text = "난이도를 골라 주세요"
-	$StartMenu/Panel/Hint.text = "패가 작을수록 맞히기 어려워요"
-
-
-## 처음 화면 2단계: 인원 고르기. 고른 난이도로 매트 위 패 크기가 바로 바뀌어요.
-func _choose_level(value: int) -> void:
+## 난이도를 골라요. 매트 위 패 크기가 바로 바뀌고, 고른 버튼이 밝게 빛나요.
+func _choose_level(value: int, with_sound := true) -> void:
+	_selected_level = value
 	deck.set_level(value)
-	sounds.play("flip")
-	_choosing_level = false
-	level_buttons.visible = false
-	player_buttons.visible = true
-	back_button.visible = true
-	settings_button.position.x = 540
-	$StartMenu/Panel/Title.text = "몇 명이 할까요?"
-	$StartMenu/Panel/Hint.text = "난이도: %s · 함께 칠 인원을 눌러 주세요" % deck.level_name()
+	if with_sound:
+		sounds.play("flip")
+	for i in range(level_buttons.get_child_count()):
+		var button: Button = level_buttons.get_child(i)
+		var on := i == value
+		_style_button(button, LEVEL_COLORS[i], Color(1, 0.85, 0.3) if on else Color(0.45, 0.45, 0.45))
+		for state in ["normal", "hover", "pressed", "focus"]:
+			(button.get_theme_stylebox(state) as StyleBoxFlat).set_border_width_all(10 if on else 3)
+		button.modulate = Color.WHITE if on else Color(0.6, 0.6, 0.6)
+		var name_label: Label = button.get_child(1)
+		name_label.text = ("✔ " if on else "") + Deck.LEVEL_NAMES[i]
+	$StartMenu/Panel/Hint.text = "난이도 %s · 인원을 누르면 시작해요" % deck.level_name()
 
 
 ## 고른 인원으로 게임을 시작해요.
@@ -220,14 +215,11 @@ func _handle_key(event: InputEvent) -> void:
 			calibration.remove_last()
 		return
 	if start_menu.visible:
-		# 처음 화면에서는 숫자 키로도 골라요. 난이도는 1 ~ 3, 인원은 1 ~ 5
-		if _choosing_level:
-			if event.keycode >= KEY_1 and event.keycode <= KEY_3:
-				_choose_level(event.keycode - KEY_1)
-		elif event.keycode >= KEY_1 and event.keycode <= KEY_5:
+		# 처음 화면에서는 키로도 골라요. 인원은 1 ~ 5, 난이도는 Q 아마 / W 프로 / E 투어프로
+		if event.keycode >= KEY_1 and event.keycode <= KEY_5:
 			start_game(event.keycode - KEY_0)
-		elif event.keycode in [KEY_BACKSPACE, KEY_ESCAPE]:
-			_show_level_step()
+		elif event.keycode in [KEY_Q, KEY_W, KEY_E]:
+			_choose_level([KEY_Q, KEY_W, KEY_E].find(event.keycode))
 		return
 	match event.keycode:
 		KEY_R:
@@ -571,9 +563,10 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	settings_menu.fit_screen(screen)
 	# 처음 화면(인원 고르기) 가운데로
 	var panel: Control = $StartMenu/Panel
-	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 560) / 2.0)
+	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 812) / 2.0)
 	var dim: ColorRect = $StartMenu/Dim
 	dim.size = Vector2(1920, 1920)
+	dim.color = Color(0, 0, 0, 0.88)  # 뒤 글씨가 비치지 않게 더 어둡게
 
 
 ## 2번 화면 그림 돌리기. 돌리면 창은 가로(1920×1080)인데 그림은 세로(1080×1920)로 그려요.
@@ -666,29 +659,34 @@ func _style_button(button: Button, bg: Color, border: Color) -> void:
 
 ## 난이도 버튼 3개: 아마 / 프로 / 투어프로. 그림 속 패 크기가 난이도를 보여줘요.
 func _build_level_buttons() -> void:
+	var caption := Label.new()
+	caption.text = "난이도"
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 38)
+	caption.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
+	_place(caption, Rect2(0, 400, 1000, 50))
+	$StartMenu/Panel.add_child(caption)
 	level_buttons = HBoxContainer.new()
 	level_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	level_buttons.add_theme_constant_override("separation", 30)
-	level_buttons.position = Vector2(0, 130)
-	level_buttons.size = Vector2(1000, 260)
+	level_buttons.add_theme_constant_override("separation", 28)
+	_place(level_buttons, Rect2(0, 460, 1000, 200))
 	$StartMenu/Panel.add_child(level_buttons)
-	var colors := [Color(0.1, 0.5, 0.3), Color(0.12, 0.35, 0.6), Color(0.55, 0.12, 0.2)]
 	var notes := ["처음 치는 분", "잘 치는 분", "아주 어려워요"]
 	var scales := [1.0, 0.55, 0.33]
 	for i in range(3):
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(300, 260)
+		button.custom_minimum_size = Vector2(300, 200)
 		button.focus_mode = Control.FOCUS_NONE
-		_style_button(button, colors[i], Color(1, 0.85, 0.4))
 		var icon := LevelIcon.new()
 		icon.card_scale = scales[i]
 		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		icon.offset_left = 20
 		icon.offset_right = -20
-		icon.offset_top = 14
-		icon.offset_bottom = -104
+		icon.offset_top = 12
+		icon.offset_bottom = -92
 		button.add_child(icon)
-		for line in [[Deck.LEVEL_NAMES[i], 48, -108, -48], [notes[i], 26, -50, -10]]:
+		# 자식 1 = 이름(고르면 ✔ 표시), 자식 2 = 설명
+		for line in [[Deck.LEVEL_NAMES[i], 42, -94, -42], [notes[i], 24, -44, -8]]:
 			var label := Label.new()
 			label.text = line[0]
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -717,8 +715,8 @@ func _style_start_menu() -> void:
 	player_buttons.offset_top = 140
 	player_buttons.offset_bottom = 380
 	player_buttons.add_theme_constant_override("separation", 22)
-	hint.offset_top = 400
-	hint.offset_bottom = 460
+	hint.offset_top = 672
+	hint.offset_bottom = 722
 	var colors := [Color(0.1, 0.45, 0.3), Color(0.1, 0.4, 0.5), Color(0.35, 0.25, 0.55),
 		Color(0.55, 0.3, 0.15), Color(0.6, 0.15, 0.2)]
 	for i in range(player_buttons.get_child_count()):
@@ -748,15 +746,6 @@ func _style_start_menu() -> void:
 		label.offset_bottom = -10
 		button.add_child(label)
 	_build_level_buttons()
-	# 인원 고르기에서 난이도로 돌아가는 버튼
-	back_button = Button.new()
-	back_button.text = "← 난이도 다시"
-	back_button.focus_mode = Control.FOCUS_NONE
-	back_button.add_theme_font_size_override("font_size", 30)
-	_style_button(back_button, Color(0.15, 0.2, 0.17), Color(0.6, 0.7, 0.6))
-	_place(back_button, Rect2(230, 490, 290, 70))
-	back_button.pressed.connect(_show_level_step)
-	$StartMenu/Panel.add_child(back_button)
 	# 설정 버튼은 작게, 아래에 (터치로 열 수 있어요)
 	settings_button.text = "⚙  설정"
 	settings_button.focus_mode = Control.FOCUS_NONE
@@ -764,5 +753,5 @@ func _style_start_menu() -> void:
 	_style_button(settings_button, Color(0.15, 0.2, 0.17), Color(0.6, 0.7, 0.6))
 	settings_button.offset_left = 400
 	settings_button.offset_right = 600
-	settings_button.offset_top = 490
-	settings_button.offset_bottom = 560
+	settings_button.offset_top = 742
+	settings_button.offset_bottom = 812
