@@ -65,6 +65,7 @@ func _ready() -> void:
 	mat_view.set_mapping(mapping)
 	tracker_client.connection_changed.connect(_on_tracker_connection_changed)
 	calibration.finished.connect(_on_calibration_finished)
+	calibration.mode_changed.connect(_show_calibration_help)
 	input_source.ball_stopped.connect(_on_ball_stopped)
 	input_source.ball_lost.connect(_on_ball_lost)
 	input_source.notice.connect(_on_notice)
@@ -159,7 +160,8 @@ func _handle_key(event: InputEvent) -> void:
 	if calibration.active:
 		if event.keycode == KEY_TAB:
 			calibration.toggle_mode()
-			_show_calibration_help()
+		elif event.keycode == KEY_BACKSPACE:
+			calibration.remove_last()
 		return
 	if start_menu.visible:
 		# 처음 화면에서는 숫자 키 1 ~ 5 로도 고를 수 있어요.
@@ -223,6 +225,8 @@ func _on_tracker_connection_changed(_connected: bool, text: String) -> void:
 ## 공이 멈춘 자리를 매트에 흰 십자로, 모니터 아래에 mm 숫자로 보여줘요.
 ## 흰 십자가 진짜 공 위에 안 그려지면 → C 키로 매트를 다시 맞춰야 해요.
 func _on_stop_seen(point: Vector2, mm: Vector2, accepted: bool) -> void:
+	if calibration.active:
+		calibration.add_ball_stop(mm)  # 공 맞추기 점 하나 더
 	var mm_text := "" if mm.x < 0 else "%d, %d mm" % [roundi(mm.x), roundi(mm.y)]
 	mat_view.show_stop(point, mm_text)
 	_stop_line = "마지막 멈춤: " + (mm_text if mm_text != "" else "마우스")
@@ -253,10 +257,26 @@ func _toggle_calibration() -> void:
 
 
 func _show_calibration_help() -> void:
-	if calibration.hole_mode:
-		info_label.text = "홀컵 맞추는 중…\n파란 동그라미를 진짜 홀컵 위로 끌고 C (Tab: 모서리)"
-	else:
-		info_label.text = "모서리 맞추는 중…\n빨간 점 4개를 매트 모서리에 맞추고 C (Tab: 홀컵)"
+	match calibration.mode:
+		MatCalibration.Mode.BALL:
+			info_label.text = "공 맞추기 (%d번)\n공을 쳐서 멈추면 주황 동그라미를 진짜 공 위로 끌어요 · C 저장" \
+				% calibration.ball_count()
+			if not calibration.has_holes():
+				info_label.text += "\n" + _holes_missing_text()
+		MatCalibration.Mode.HOLES:
+			info_label.text = "홀컵 맞추기\n파란 동그라미를 진짜 홀컵 위로 끌어요 · C 저장 · Tab 바꾸기"
+		_:
+			info_label.text = "모서리 맞추기\n빨간 점 4개를 매트 모서리에 맞춰요 · C 저장 · Tab 바꾸기"
+
+
+## 홀컵 맞추기를 못 쓰는 까닭
+func _holes_missing_text() -> String:
+	var map := tracker_client.mapping
+	if not tracker_client.is_connected_to_tracker():
+		return "(볼트래커와 연결이 안 돼서 홀컵 자리를 모르니까 공 맞추기를 써요)"
+	if map.holes_total == 0:
+		return "(볼트래커가 홀컵 자리를 보내지 않아서 공 맞추기를 써요)"
+	return "(볼트래커에 홀컵 %d개가 있지만 자리가 아직 안 정해져서 공 맞추기를 써요)" % map.holes_total
 
 
 func _on_calibration_finished() -> void:
