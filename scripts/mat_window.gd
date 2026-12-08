@@ -21,13 +21,25 @@ func _ready() -> void:
 	content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 
-	if DisplayServer.get_screen_count() > projector_screen:
+	visible = true
+
+
+## 실전 모드: 프로젝터 화면에 전체화면 (프로젝터가 없으면 작은 창)
+## 시험 모드(test = true): 첫 번째 모니터 위쪽 오른쪽에 작은 창. 마우스로 옮기고 크기를 바꿀 수 있어요.
+func apply_mode(test: bool) -> void:
+	var has_projector := DisplayServer.get_screen_count() > projector_screen
+	if has_projector and not test:
 		current_screen = projector_screen
 		mode = Window.MODE_FULLSCREEN
+		return
+	mode = Window.MODE_WINDOWED
+	unresizable = false
+	borderless = false
+	size = preview_size
+	var screen := DisplayServer.screen_get_usable_rect(0)
+	if test:
+		# 위쪽 오른쪽 (2번 화면 창 옆). 아래쪽은 시뮬레이터 창 자리로 비워 둬요.
+		position = screen.position + Vector2i(screen.size.x - preview_size.x - 10, 40)
 	else:
-		mode = Window.MODE_WINDOWED
-		size = preview_size
-		# 첫 번째 모니터 오른쪽 아래쪽에 놓아요.
-		var screen := DisplayServer.screen_get_usable_rect(0)
+		# 모니터가 1개일 때: 오른쪽 아래
 		position = screen.position + screen.size - preview_size - Vector2i(20, 60)
-	visible = true

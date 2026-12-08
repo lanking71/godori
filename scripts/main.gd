@@ -4,7 +4,7 @@ extends Node2D
 ##   2번 화면 (이 창, 모니터): 인원 고르기, 차례, 좌악~ 나오는 큰 카드, 결과와 승자.
 ## 공 신호는 매트 창 안의 InputSource 에서 와요: golf_traker(진짜 공) 또는 매트 창 왼쪽 클릭.
 ## 키 (어느 창에서 눌러도 돼요): R = 같은 인원으로 새 판, M = 인원 다시 고르기,
-##                               C = 매트 좌표 맞추기 (켜기/저장), S = 소리 끄기/켜기,
+##                               C = 매트 좌표 맞추기 (켜기/저장), S = 소리 끄기/켜기, F11 = 시험 모드(작은 창) ↔ 실전 모드,
 ##                               + / - = 매트의 패 크기 키우기/줄이기
 
 @onready var mat_window: MatWindow = $MatWindow
@@ -26,15 +26,20 @@ extends Node2D
 @onready var player_buttons: HBoxContainer = $StartMenu/Panel/PlayerButtons
 @onready var sounds: SoundBoard = $SoundBoard
 
+## 창 모드를 저장하는 파일
+const DISPLAY_SAVE_PATH := "user://display.cfg"
+## 시험 모드: 두 창 모두 작게 띄워서 시뮬레이터 등 다른 프로그램을 같이 쓸 수 있어요.
+## 실전 모드: 매트 창은 프로젝터에 전체화면, 이 창은 모니터에 크게.
+var test_mode := false
+
 ## 판이 끝났을 때 낼 소리. 마지막 좌악~ 이 끝난 다음에 내요.
 var _ending_sound := ""
 
 
 func _ready() -> void:
-	# 모니터가 1개면 2번 화면 창을 조금 작게 해서 매트 창과 나란히 보이게 해요.
-	if DisplayServer.get_screen_count() <= mat_window.projector_screen \
-			and DisplayServer.get_name() != "headless":
-		get_window().size = Vector2i(1280, 720)
+	# 창 모드: 저장해 둔 모드(시험 / 실전)로 창을 놓아요. F11 로 바꿔요.
+	test_mode = _load_test_mode()
+	_apply_window_mode()
 	# 매트 mm → 매트 화면 픽셀 번역기. 저장해 둔 모서리가 있으면 불러와요.
 	var mapping := MatMapping.new(Vector2(mat_window.mat_size))
 	mapping.load_saved()
@@ -105,6 +110,9 @@ func _on_mat_window_input(event: InputEvent) -> void:
 
 func _handle_key(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.keycode == KEY_F11:
+		_toggle_test_mode()
 		return
 	if event.keycode == KEY_C:
 		_toggle_calibration()
@@ -259,3 +267,44 @@ func _update_players_label() -> void:
 			line = "%s%s: %s → %s%s" % [marker, player["name"], ", ".join(names), hand["name"], star]
 		lines.append(line)
 	players_label.text = "\n".join(lines)
+
+
+## F11: 시험 모드 ↔ 실전 모드. 고른 모드는 저장돼서 다음에 켜도 그대로예요.
+func _toggle_test_mode() -> void:
+	test_mode = not test_mode
+	var cfg := ConfigFile.new()
+	cfg.set_value("display", "test_mode", test_mode)
+	cfg.save(DISPLAY_SAVE_PATH)
+	_apply_window_mode()
+	if test_mode:
+		info_label.text = "시험 모드: 창을 작게 했어요 (F11: 실전 모드)"
+	else:
+		info_label.text = "실전 모드: 매트 창을 프로젝터에 크게 (F11: 시험 모드)"
+
+
+func _load_test_mode() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(DISPLAY_SAVE_PATH) == OK:
+		return bool(cfg.get_value("display", "test_mode", false))
+	return false
+
+
+func _apply_window_mode() -> void:
+	mat_window.apply_mode(test_mode)
+	if DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	var screen := DisplayServer.screen_get_usable_rect(0)
+	window.mode = Window.MODE_WINDOWED
+	window.unresizable = false
+	if test_mode:
+		# 왼쪽 위에 작게. 아래쪽은 시뮬레이터 창 자리로 비워 둬요.
+		window.size = Vector2i(960, 540)
+		window.position = screen.position + Vector2i(10, 40)
+	elif DisplayServer.get_screen_count() <= mat_window.projector_screen:
+		# 모니터가 1개면 매트 창과 나란히 보이게 조금 작게
+		window.size = Vector2i(1280, 720)
+		window.position = screen.position + Vector2i(10, 40)
+	else:
+		window.size = Vector2i(1920, 1080).min(screen.size)
+		window.position = screen.position
