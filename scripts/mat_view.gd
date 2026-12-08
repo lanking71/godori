@@ -7,6 +7,42 @@ extends Node2D
 var mapping: MatMapping
 ## 패가 닿는 홀컵 id 목록 (Deck 이 알려줘요)
 var touched_holes: Array = []
+## 마지막으로 공이 멈춘 자리 (엔진이 알려준 곳). 진짜 공 위에 그려지는지 보면 맞추기가 맞는지 알 수 있어요.
+var stop_point := Vector2(-1, -1)
+var stop_text := ""
+
+
+## 멈춤 표시는 패 위에 보여야 해서 따로 위층(z_index)에 그려요.
+var _stop_layer := Node2D.new()
+
+
+func _ready() -> void:
+	_stop_layer.z_index = 15
+	_stop_layer.draw.connect(_draw_stop)
+	add_child(_stop_layer)
+
+
+func show_stop(point: Vector2, text: String) -> void:
+	stop_point = point
+	stop_text = text
+	_stop_layer.queue_redraw()
+
+
+func clear_stop() -> void:
+	stop_point = Vector2(-1, -1)
+	_stop_layer.queue_redraw()
+
+
+func _draw_stop() -> void:
+	# 마지막 멈춤 자리: 흰 십자 + mm 글씨
+	if stop_point.x >= 0:
+		var white := Color(1, 1, 1, 0.9)
+		_stop_layer.draw_arc(stop_point, 22, 0, TAU, 32, white, 3.0)
+		_stop_layer.draw_line(stop_point - Vector2(34, 0), stop_point + Vector2(34, 0), white, 2.0)
+		_stop_layer.draw_line(stop_point - Vector2(0, 34), stop_point + Vector2(0, 34), white, 2.0)
+		if stop_text != "":
+			_stop_layer.draw_string(ThemeDB.fallback_font, stop_point + Vector2(30, -28), stop_text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 24, white)
 
 
 func set_mapping(map: MatMapping) -> void:

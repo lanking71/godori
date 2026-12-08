@@ -44,6 +44,22 @@ func _initialize() -> void:
 	m.set_mat_mm(Vector2(3000, 1000))
 	near(m.mm_to_pixel(Vector2(3000, 1000)), quad[2], "맞춘 모서리는 HELLO 뒤에도 유지")
 
+	# 픽셀 → mm (반대 방향) 도 맞아야 해요
+	m.mat_mm = Vector2(4420, 1920)
+	m.set_corners(quad)
+	near(m.pixel_to_mm(m.mm_to_pixel(Vector2(1234, 567))), Vector2(1234, 567), "픽셀 → mm 되돌리기")
+
+	# 홀컵 9개 자리로 모서리 다시 계산 (홀컵 맞추기)
+	var holes_mm := [Vector2(300, 150), Vector2(2210, 150), Vector2(4100, 150), Vector2(300, 960),
+		Vector2(4250, 960), Vector2(300, 1780), Vector2(2210, 1780), Vector2(4100, 1780), Vector2(2000, 1000)]
+	var seen := []
+	for hole in holes_mm:
+		seen.append(m.mm_to_pixel(hole))
+	var m2 := MatMapping.new(Vector2(1920, 1080))
+	near(Vector2(float(m2.fit_to_points(holes_mm, seen)), 0), Vector2(1, 0), "홀컵으로 계산 성공")
+	for i in range(4):
+		near(m2.corners[i], quad[i], "홀컵으로 찾은 모서리 %d" % (i + 1))
+
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")

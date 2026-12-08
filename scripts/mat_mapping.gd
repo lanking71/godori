@@ -9,7 +9,6 @@ extends RefCounted
 ## corners 순서: 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래
 ## (golf_traker 화면에 보이는 매트 방향 기준)
 
-const SAVE_PATH := "user://mat_calibration.cfg"
 
 ## 모서리나 매트 크기가 바뀌면 하는 방송 (카드 배치를 다시 해요)
 signal changed
@@ -81,6 +80,81 @@ func mm_to_pixel(mm: Vector2) -> Vector2:
 	return Vector2((_a * u + _b * v + _c) / w, (_d * u + _e * v + _f) / w)
 
 
+## 매트 화면 픽셀 위치 → 매트 mm 위치 (mm_to_pixel 의 반대)
+func pixel_to_mm(pixel: Vector2) -> Vector2:
+	# 3×3 원근 행렬의 역행렬로 계산해요
+	var m := Basis(Vector3(_a, _d, _g), Vector3(_b, _e, _h), Vector3(_c, _f, 1.0))
+	var r := m.inverse() * Vector3(pixel.x, pixel.y, 1.0)
+	if is_zero_approx(r.z):
+		return Vector2(-1, -1)
+	return Vector2(r.x / r.z * mat_mm.x, r.y / r.z * mat_mm.y)
+
+
+## 홀컵처럼 "mm 위치를 아는 점" 들이 매트 화면 어디에 보이는지(픽셀)로 모서리를 다시 계산해요.
+## 점이 4개 넘게 있으면 가장 잘 맞는 답을 찾아요 (최소제곱). weights 가 크면 그 점을 더 믿어요.
+func fit_to_points(mm_points: Array, pixel_points: Array, weights: Array = []) -> bool:
+	if mm_points.size() < 4 or mm_points.size() != pixel_points.size():
+		return false
+	# 풀 값: a b c d e f g h (8개). 각 점마다 식 2개.
+	var ata := []
+	for i in range(8):
+		var row := []
+		row.resize(9)
+		row.fill(0.0)
+		ata.append(row)
+	for k in range(mm_points.size()):
+		var u: float = mm_points[k].x / mat_mm.x
+		var v: float = mm_points[k].y / mat_mm.y
+		var X: float = pixel_points[k].x
+		var Y: float = pixel_points[k].y
+		var w: float = weights[k] if k < weights.size() else 1.0
+		var rows := [
+			[u, v, 1.0, 0.0, 0.0, 0.0, -u * X, -v * X, X],
+			[0.0, 0.0, 0.0, u, v, 1.0, -u * Y, -v * Y, Y],
+		]
+		for r in rows:
+			for i in range(8):
+				for j in range(9):
+					ata[i][j] += w * r[i] * r[j]
+	var h := _solve(ata)
+	if h.is_empty():
+		return false
+	var a: float = h[0]; var b: float = h[1]; var c: float = h[2]
+	var d: float = h[3]; var e: float = h[4]; var f: float = h[5]
+	var g: float = h[6]; var hh: float = h[7]
+	var new_corners := PackedVector2Array()
+	for uv in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+		var den: float = g * uv.x + hh * uv.y + 1.0
+		new_corners.append(Vector2((a * uv.x + b * uv.y + c) / den, (d * uv.x + e * uv.y + f) / den))
+	set_corners(new_corners)
+	return true
+
+
+## 8×9 식(마지막 칸이 답 쪽)을 가우스 소거로 풀어요. 못 풀면 빈 배열.
+static func _solve(m: Array) -> Array:
+	var n := 8
+	for col in range(n):
+		var pivot := col
+		for r in range(col + 1, n):
+			if absf(m[r][col]) > absf(m[pivot][col]):
+				pivot = r
+		if absf(m[pivot][col]) < 1e-12:
+			return []
+		var tmp = m[col]
+		m[col] = m[pivot]
+		m[pivot] = tmp
+		for r in range(n):
+			if r == col:
+				continue
+			var factor: float = m[r][col] / m[col][col]
+			for j in range(col, n + 1):
+				m[r][j] -= factor * m[col][j]
+	var result := []
+	for i in range(n):
+		result.append(m[i][n] / m[i][i])
+	return result
+
+
 ## 네 모서리를 정하고 계산식을 다시 만들어요.
 func set_corners(new_corners: PackedVector2Array) -> void:
 	assert(new_corners.size() == 4)
@@ -115,17 +189,12 @@ func set_corners(new_corners: PackedVector2Array) -> void:
 ## 맞춘 모서리를 저장해요. (다음에 켜도 그대로)
 func save() -> void:
 	calibrated = true
-	var cfg := ConfigFile.new()
-	cfg.set_value("mat", "corners", corners)
-	cfg.save(SAVE_PATH)
+	SettingsStore.set_values("mat", {"corners": corners})
 
 
 ## 저장된 모서리가 있으면 불러와요.
 func load_saved() -> bool:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return false
-	var saved = cfg.get_value("mat", "corners", null)
+	var saved = SettingsStore.get_value("mat", "corners", null)
 	if saved is PackedVector2Array and saved.size() == 4:
 		calibrated = true
 		set_corners(saved)

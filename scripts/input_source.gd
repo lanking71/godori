@@ -7,6 +7,9 @@ extends Node
 
 ## 공이 멈췄다는 방송. point = 멈춘 자리 (1번 매트 화면 좌표), source = 누가 알려줬는지
 signal ball_stopped(point: Vector2, source: String)
+## 엔진이 알려준 멈춤 자리 (받든 안 받든 항상). 매트 맞추기 확인용이에요.
+## mm = golf_traker 가 보낸 mm 자리 (마우스면 (-1, -1)), accepted = 게임이 받았는지
+signal stop_seen(point: Vector2, mm: Vector2, accepted: bool)
 ## 공이 매트 밖으로 나갔다는 방송
 signal ball_lost(source: String)
 ## 공이 굴러가기 시작했다는 방송 (궤적을 새로 그려요)
@@ -24,7 +27,8 @@ signal notice(text: String)
 var accepting := true
 
 
-func report_ball_stop(point: Vector2, source: String) -> void:
+func report_ball_stop(point: Vector2, source: String, mm := Vector2(-1, -1)) -> void:
+	stop_seen.emit(point, mm, accepting)
 	if not accepting:
 		return
 	print("[InputSource] %s: 공이 (%d, %d) 에서 멈췄어요" % [source, point.x, point.y])

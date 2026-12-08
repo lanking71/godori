@@ -38,6 +38,9 @@ var display := DisplaySettings.new()
 
 ## 2장을 다 친 사람들 (좌악~ 이 끝나면 매트의 그 사람 패를 흐리게 해요)
 var _done_waiting: Array[int] = []
+## 모니터 아래 접속 상태 글자와 마지막 멈춤 자리 글자
+var _tracker_text := ""
+var _stop_line := ""
 ## 판이 끝났을 때 띄울 축하 글씨 [위, 가운데, 아래]. 마지막 좌악~ 이 끝나면 띄워요.
 var _ending_text: Array = []
 
@@ -66,7 +69,8 @@ func _ready() -> void:
 	input_source.ball_lost.connect(_on_ball_lost)
 	input_source.notice.connect(_on_notice)
 	# 공 궤적 그리기 (golf_traker 가 보내는 실시간 좌표)
-	input_source.ball_track_started.connect(func(_s): ball_trail.start())
+	input_source.ball_track_started.connect(func(_s): ball_trail.start(); mat_view.clear_stop())
+	input_source.stop_seen.connect(_on_stop_seen)
 	input_source.ball_moved.connect(func(point, _s): ball_trail.add_point(point))
 	input_source.ball_path.connect(func(path, _s): ball_trail.finish(path))
 	input_source.ball_track_cancelled.connect(func(_s): ball_trail.clear())
@@ -153,6 +157,9 @@ func _handle_key(event: InputEvent) -> void:
 		info_label.text = "소리 켰어요" if sounds.toggle() else "소리 껐어요"
 		return
 	if calibration.active:
+		if event.keycode == KEY_TAB:
+			calibration.toggle_mode()
+			_show_calibration_help()
 		return
 	if start_menu.visible:
 		# 처음 화면에서는 숫자 키 1 ~ 5 로도 고를 수 있어요.
@@ -175,6 +182,7 @@ func _on_ball_stopped(point: Vector2, source: String) -> void:
 	if source == "마우스":
 		ball_marker.show_at(point)  # 진짜 공은 매트 위에 있으니 마우스일 때만 그려요
 	var card := deck.card_at(point)
+	_note_stop_result("빈 곳" if card == null else ("이미 뒤집힌 패" if card.is_face_up else card.card_name))
 	if card == null or card.is_face_up:
 		info_label.text = "빈 곳이에요!" if card == null else "이미 뒤집힌 패예요!"
 		if game.miss_rule == GameManager.MissRule.RETRY:
@@ -208,7 +216,29 @@ func _on_notice(text: String) -> void:
 
 
 func _on_tracker_connection_changed(_connected: bool, text: String) -> void:
-	tracker_label.text = text
+	_tracker_text = text
+	_update_tracker_label()
+
+
+## 공이 멈춘 자리를 매트에 흰 십자로, 모니터 아래에 mm 숫자로 보여줘요.
+## 흰 십자가 진짜 공 위에 안 그려지면 → C 키로 매트를 다시 맞춰야 해요.
+func _on_stop_seen(point: Vector2, mm: Vector2, accepted: bool) -> void:
+	var mm_text := "" if mm.x < 0 else "%d, %d mm" % [roundi(mm.x), roundi(mm.y)]
+	mat_view.show_stop(point, mm_text)
+	_stop_line = "마지막 멈춤: " + (mm_text if mm_text != "" else "마우스")
+	if not accepted:
+		_stop_line += " → 지금은 공을 받지 않아요"
+	_update_tracker_label()
+
+
+## 공이 멈춘 결과를 모니터 아래 줄에 덧붙여요.
+func _note_stop_result(text: String) -> void:
+	_stop_line += " → " + text
+	_update_tracker_label()
+
+
+func _update_tracker_label() -> void:
+	tracker_label.text = _tracker_text + ("" if _stop_line == "" else "\n" + _stop_line)
 
 
 ## C 키: 매트 좌표 맞추기를 켜고 끄기
@@ -219,7 +249,14 @@ func _toggle_calibration() -> void:
 	calibration.begin(tracker_client.mapping)
 	mouse_simulator.enabled = false
 	input_source.accepting = false
-	info_label.text = "매트 좌표 맞추는 중…\n매트 창의 빨간 점 4개를 매트 모서리에 맞추고 C"
+	_show_calibration_help()
+
+
+func _show_calibration_help() -> void:
+	if calibration.hole_mode:
+		info_label.text = "홀컵 맞추는 중…\n파란 동그라미를 진짜 홀컵 위로 끌고 C (Tab: 모서리)"
+	else:
+		info_label.text = "모서리 맞추는 중…\n빨간 점 4개를 매트 모서리에 맞추고 C (Tab: 홀컵)"
 
 
 func _on_calibration_finished() -> void:
@@ -243,20 +280,15 @@ func _on_card_flipped(card: Card) -> void:
 
 
 func _on_reveal_finished() -> void:
-	# 2장을 다 친 사람의 패는 매트에서 흐리게 해요. (다음 사람이 헷갈리지 않게)
-	for index in _done_waiting:
-		for card in game.players[index]["cards"]:
-			card.set_dimmed(true)
+	# 가져간 패는 매트에서 사라지게 해요. (그 자리에 공이 멈추면 "빈 곳")
+	for player in game.players:
+		for card in player["cards"]:
+			card.remove_from_mat()
 	_done_waiting.clear()
 	if not game.is_finished:
 		input_source.accepting = true
 		sounds.play("turn")  # 좌악~ 이 끝나면 다음 차례 "띵"
 		return
-	# 판이 끝났어요: 우승자 패는 매트에서 다시 밝게, 모니터에는 큰 축하!
-	if not game.last_result.is_empty() and not game.last_result["redeal"]:
-		for index in game.last_result["winners"]:
-			for card in game.players[index]["cards"]:
-				card.set_dimmed(false)
 	await get_tree().create_timer(0.6).timeout
 	if not game.is_finished or _ending_text.is_empty():
 		return  # 그 사이에 R 이나 M 을 눌렀어요
@@ -334,7 +366,7 @@ func _apply_window_mode() -> void:
 	mat_window.apply_mode(display.test_mode, fixed.mat_screen, two_screens)
 	mat_window.set_rotated(display.mat_rotate_180)
 	var portrait := display.main_is_portrait(count)
-	_apply_layout(portrait)
+	_apply_layout(portrait, display.main_rotation(count))
 	if DisplayServer.get_name() == "headless":
 		return
 	var window := get_window()
@@ -356,9 +388,10 @@ func _apply_window_mode() -> void:
 
 
 ## 2번 화면 배치: 가로(1920×1080) 또는 세로(1080×1920)
-func _apply_layout(portrait: bool) -> void:
+## rotation 이 0 이 아니면 세로 그림을 90° 돌려서 가로로 들어오는 화면에 꽉 채워요.
+func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	var screen := Vector2(1080, 1920) if portrait else Vector2(1920, 1080)
-	get_window().content_scale_size = Vector2i(screen)
+	_apply_rotation(screen, rotation)
 	var stage: Rect2
 	if portrait:
 		# 위: 제목 → 큰 패 무대 → 안내 글씨 → 점수판 → 접속 상태 → 도움말
@@ -367,8 +400,8 @@ func _apply_layout(portrait: bool) -> void:
 		turn_label.add_theme_font_size_override("font_size", 54)
 		reveal_spot.position = stage.get_center()
 		_place(info_label, Rect2(40, 945, 1000, 140))
-		_place(scoreboard, Rect2(40, 1095, 1000, 680))
-		_place(tracker_label, Rect2(40, 1790, 1000, 32))
+		_place(scoreboard, Rect2(40, 1095, 1000, 650))
+		_place(tracker_label, Rect2(40, 1755, 1000, 66))
 		_place(help_label, Rect2(40, 1825, 1000, 85))
 	else:
 		stage = Rect2(60, 160, 980, 720)
@@ -376,8 +409,8 @@ func _apply_layout(portrait: bool) -> void:
 		turn_label.add_theme_font_size_override("font_size", 66)
 		reveal_spot.position = Vector2(550, 520)
 		_place(info_label, Rect2(60, 895, 980, 155))
-		_place(scoreboard, Rect2(1100, 165, 780, 715))
-		_place(tracker_label, Rect2(1100, 912, 780, 34))
+		_place(scoreboard, Rect2(1100, 165, 780, 700))
+		_place(tracker_label, Rect2(1100, 878, 780, 66))
 		_place(help_label, Rect2(1100, 950, 780, 112))
 	backdrop.set_layout(screen, stage)
 	celebration.fit_screen(screen)
@@ -387,6 +420,24 @@ func _apply_layout(portrait: bool) -> void:
 	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 400) / 2.0)
 	var dim: ColorRect = $StartMenu/Dim
 	dim.size = Vector2(1920, 1920)
+
+
+## 2번 화면 그림 돌리기. 돌리면 창은 가로(1920×1080)인데 그림은 세로(1080×1920)로 그려요.
+##   1: 시계 방향 (그림의 위쪽이 화면 오른쪽으로)   -1: 반대 방향 (위쪽이 왼쪽으로)
+func _apply_rotation(screen: Vector2, rotation: int) -> void:
+	var transform := Transform2D.IDENTITY
+	if rotation == 0:
+		get_window().content_scale_size = Vector2i(screen)
+	else:
+		get_window().content_scale_size = Vector2i(int(screen.y), int(screen.x))
+		if rotation > 0:
+			transform = Transform2D(PI / 2, Vector2(screen.y, 0))
+		else:
+			transform = Transform2D(-PI / 2, Vector2(0, screen.x))
+	get_window().canvas_transform = transform
+	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
+	for layer in [$StartMenu, settings_menu, celebration]:
+		layer.transform = transform
 
 
 func _place(control: Control, rect: Rect2) -> void:

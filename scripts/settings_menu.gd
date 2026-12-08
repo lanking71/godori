@@ -147,6 +147,7 @@ func _build() -> void:
 	_orientation_choice.add_item("자동 (모니터 모양 보고)", 0)
 	_orientation_choice.add_item("가로", 1)
 	_orientation_choice.add_item("세로", 2)
+	_orientation_choice.add_item("세로 (반대로 돌림)", 3)
 	box.add_child(_row("2번 화면 방향", _orientation_choice))
 
 	_rotate_check = CheckBox.new()
@@ -160,6 +161,11 @@ func _build() -> void:
 	box.add_child(_test_check)
 
 	box.add_child(_label("두 화면을 같은 모니터로 고르면 작은 창으로 나란히 떠요.", 22, Color(0.7, 0.7, 0.7)))
+	var store := "SQLite" if SettingsStore.uses_sqlite() else "파일 (SQLite 플러그인 없음)"
+	var where := _label("설정 저장: %s\n%s" % [store, SettingsStore.location()], 20, Color(0.7, 0.7, 0.7))
+	where.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	where.custom_minimum_size = Vector2(900, 0)
+	box.add_child(where)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 20)

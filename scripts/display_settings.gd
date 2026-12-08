@@ -1,42 +1,83 @@
 class_name DisplaySettings
 extends RefCounted
-## 어느 모니터에 어떤 창을 띄울지 기억하는 상자예요. (user://display.cfg 에 저장)
+## 어느 모니터에 어떤 창을 띄울지 기억하는 상자예요. (SettingsStore 에 저장)
 ##   mat_screen  : 1번 화면(매트 / 프로젝터)을 띄울 모니터 번호 (0 = 첫 번째)
 ##   main_screen : 2번 화면(진행 / 모니터)을 띄울 모니터 번호
 ##   test_mode   : true 면 두 창 모두 작은 창 (시뮬레이터와 같이 시험할 때)
 
-const SAVE_PATH := "user://display.cfg"
+## 2번 화면 방향 번호
+const ORIENT_AUTO := 0
+const ORIENT_LANDSCAPE := 1
+const ORIENT_PORTRAIT := 2
+const ORIENT_PORTRAIT_FLIPPED := 3
 
 var mat_screen := 1
 var main_screen := 0
 var test_mode := false
 ## 1번 화면(매트) 그림을 180도 돌릴지
 var mat_rotate_180 := false
-## 2번 화면 방향: 0 = 자동 (모니터 모양 보고), 1 = 가로, 2 = 세로
+## 2번 화면 방향: 0 = 자동 (모니터 모양 보고), 1 = 가로, 2 = 세로, 3 = 세로 (반대로 돌림)
 var main_orientation := 0
+## 고른 모니터의 자리와 크기 (재부팅하면 Windows 가 모니터 번호를 바꿀 때가 있어서
+## 번호 말고 "어디에 있는 몇×몇 모니터" 인지로 다시 찾아요)
+var mat_screen_rect := Rect2i()
+var main_screen_rect := Rect2i()
 
 
 ## 저장된 값을 불러와요. 없으면 기본값: 진행 = 첫 번째 모니터, 매트 = 두 번째 모니터
 func load_saved() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return
-	mat_screen = int(cfg.get_value("display", "mat_screen", mat_screen))
-	main_screen = int(cfg.get_value("display", "main_screen", main_screen))
-	test_mode = bool(cfg.get_value("display", "test_mode", test_mode))
-	mat_rotate_180 = bool(cfg.get_value("display", "mat_rotate_180", mat_rotate_180))
-	main_orientation = int(cfg.get_value("display", "main_orientation", main_orientation))
+	mat_screen = int(SettingsStore.get_value("display", "mat_screen", mat_screen))
+	main_screen = int(SettingsStore.get_value("display", "main_screen", main_screen))
+	test_mode = bool(SettingsStore.get_value("display", "test_mode", test_mode))
+	mat_rotate_180 = bool(SettingsStore.get_value("display", "mat_rotate_180", mat_rotate_180))
+	main_orientation = int(SettingsStore.get_value("display", "main_orientation", main_orientation))
+	var mat_rect = SettingsStore.get_value("display", "mat_screen_rect", null)
+	var main_rect = SettingsStore.get_value("display", "main_screen_rect", null)
+	mat_screen_rect = mat_rect if mat_rect is Rect2i else Rect2i()
+	main_screen_rect = main_rect if main_rect is Rect2i else Rect2i()
+	# 모니터 번호가 바뀌었으면 같은 모니터를 다시 찾아요
+	var count := DisplayServer.get_screen_count()
+	mat_screen = find_screen(mat_screen, mat_screen_rect, count)
+	main_screen = find_screen(main_screen, main_screen_rect, count)
 
 
 func save() -> void:
-	var cfg := ConfigFile.new()
-	cfg.load(SAVE_PATH)  # 다른 값이 있으면 지우지 않게 먼저 읽어요
-	cfg.set_value("display", "mat_screen", mat_screen)
-	cfg.set_value("display", "main_screen", main_screen)
-	cfg.set_value("display", "test_mode", test_mode)
-	cfg.set_value("display", "mat_rotate_180", mat_rotate_180)
-	cfg.set_value("display", "main_orientation", main_orientation)
-	cfg.save(SAVE_PATH)
+	var count := DisplayServer.get_screen_count()
+	if mat_screen < count:
+		mat_screen_rect = screen_rect(mat_screen)
+	if main_screen < count:
+		main_screen_rect = screen_rect(main_screen)
+	SettingsStore.set_values("display", {
+		"mat_screen": mat_screen,
+		"main_screen": main_screen,
+		"test_mode": test_mode,
+		"mat_rotate_180": mat_rotate_180,
+		"main_orientation": main_orientation,
+		"mat_screen_rect": mat_screen_rect,
+		"main_screen_rect": main_screen_rect,
+	})
+
+
+static func screen_rect(index: int) -> Rect2i:
+	return Rect2i(DisplayServer.screen_get_position(index), DisplayServer.screen_get_size(index))
+
+
+## 저장해 둔 모니터를 찾아요.
+## 1) 자리와 크기가 똑같은 모니터  2) 크기가 같은 모니터가 하나뿐이면 그 모니터
+## 3) 못 찾으면 저장된 번호 그대로
+static func find_screen(saved_index: int, saved_rect: Rect2i, count: int) -> int:
+	if saved_rect.size == Vector2i.ZERO:
+		return saved_index
+	var same_size: Array[int] = []
+	for i in range(count):
+		var rect := screen_rect(i)
+		if rect == saved_rect:
+			return i
+		if rect.size == saved_rect.size:
+			same_size.append(i)
+	if same_size.size() == 1:
+		return same_size[0]
+	return saved_index
 
 
 ## 모니터 개수에 맞게 번호를 고쳐요. (모니터를 뺐을 때 없는 번호를 고르지 않게)
@@ -58,12 +99,24 @@ func uses_two_screens(screen_count: int) -> bool:
 
 ## 2번 화면을 세로 배치로 할지
 func main_is_portrait(screen_count: int) -> bool:
-	if main_orientation == 1:
+	if main_orientation == ORIENT_LANDSCAPE:
 		return false
-	if main_orientation == 2:
+	if main_orientation == ORIENT_PORTRAIT or main_orientation == ORIENT_PORTRAIT_FLIPPED:
 		return true
 	var size := DisplayServer.screen_get_size(fixed_for(screen_count).main_screen)
 	return size.y > size.x
+
+
+## 2번 화면 그림을 게임이 직접 돌려야 하는지: 0 = 안 돌림, 1 = 시계 방향 90°, -1 = 반대 방향 90°
+## 모니터를 세워 놨는데 Windows 는 아직 가로로 보내고 있을 때 (세로 배치인데 모니터가 가로 모양)
+## 게임이 그림을 돌려서 화면을 꽉 채워요.
+func main_rotation(screen_count: int) -> int:
+	if not uses_two_screens(screen_count) or not main_is_portrait(screen_count):
+		return 0
+	var size := DisplayServer.screen_get_size(fixed_for(screen_count).main_screen)
+	if size.y >= size.x:
+		return 0  # Windows 가 이미 세로로 보내고 있어요
+	return -1 if main_orientation == ORIENT_PORTRAIT_FLIPPED else 1
 
 
 ## 모니터 설명 글자 (예: "2번 모니터 · 1920×1080")
