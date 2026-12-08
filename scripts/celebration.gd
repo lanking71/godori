@@ -130,7 +130,7 @@ func _build() -> void:
 	_name.add_theme_constant_override("outline_size", 24)
 	_sub = _make_label(54, Color(1, 0.95, 0.8), Vector2(0, 690), Vector2(SCREEN.x, 90))
 	_hint = _make_label(26, Color(0.8, 0.85, 0.8, 0.8), Vector2(0, 960), Vector2(SCREEN.x, 50))
-	_hint.text = "R: 새 판      M: 인원 다시 고르기"
+	_hint.text = ""  # 다시 하기 버튼이 따로 있어요
 
 	_confetti = Node2D.new()
 	_confetti.draw.connect(_draw_confetti)

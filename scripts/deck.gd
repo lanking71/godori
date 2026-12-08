@@ -124,14 +124,31 @@ func touched_holes() -> Array:
 	return result
 
 
+## 난이도: 0 = 아마(패가 커요), 1 = 프로(보통), 2 = 투어프로(아주 작아요)
+const LEVEL_NAMES := ["아마", "프로", "투어프로"]
+## 난이도마다 패 크기 배율 (자리 크기의 몇 %). + / - 키로 지금 난이도 크기를 바꾸면 저장돼요.
+var level_sizes: Array[float] = [0.8, 0.4, 0.25]
+var level := 1
+## 난이도마다 "조금 빗나가도 인정" 거리 (mm). 어려울수록 정확히 맞혀야 해요.
+const LEVEL_MARGINS := [40.0, 25.0, 10.0]
+
+
 func _ready() -> void:
-	size_factor = clampf(float(SettingsStore.get_value("deck", "card_size", size_factor)), 0.2, 1.0)
+	level_sizes[1] = float(SettingsStore.get_value("deck", "size_pro", level_sizes[1]))
+	level_sizes[0] = float(SettingsStore.get_value("deck", "size_ama", level_sizes[0]))
+	level_sizes[2] = float(SettingsStore.get_value("deck", "size_tour", level_sizes[2]))
+	for i in range(level_sizes.size()):
+		level_sizes[i] = clampf(level_sizes[i], 0.2, 1.0)
+	level = clampi(int(SettingsStore.get_value("deck", "level", level)), 0, 2)
+	size_factor = level_sizes[level]
+	hit_margin_mm = LEVEL_MARGINS[level]
 	spread_factor = clampf(float(SettingsStore.get_value("deck", "card_spread", spread_factor)), 0.4, 1.0)
 
 
 ## 카드 크기 배율을 바꾸고(+ / - 키) 저장해요. 바뀐 배율을 돌려줘요.
 func change_size(step: float) -> float:
 	size_factor = clampf(snappedf(size_factor + step, 0.05), 0.2, 1.0)
+	level_sizes[level] = size_factor
 	_save()
 	relayout()
 	return size_factor
@@ -145,8 +162,22 @@ func change_spread(step: float) -> float:
 	return spread_factor
 
 
+## 난이도를 바꿔요. 매트 위 패 크기가 바로 바뀌어요.
+func set_level(value: int) -> void:
+	level = clampi(value, 0, 2)
+	size_factor = level_sizes[level]
+	hit_margin_mm = LEVEL_MARGINS[level]
+	_save()
+	relayout()
+
+
+func level_name() -> String:
+	return LEVEL_NAMES[level]
+
+
 func _save() -> void:
-	SettingsStore.set_values("deck", {"card_size": size_factor, "card_spread": spread_factor})
+	SettingsStore.set_values("deck", {"size_pro": level_sizes[1], "size_ama": level_sizes[0],
+		"size_tour": level_sizes[2], "level": level, "card_spread": spread_factor})
 
 
 ## 섞지 않고 자리와 크기만 다시 맞춰요. (매트 크기나 좌표 맞추기가 바뀌었을 때)
