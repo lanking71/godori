@@ -1,5 +1,5 @@
 extends Node2D
-## 4단계 시험 화면이에요.
+## 5단계 시험 화면이에요.
 ## 처음에 몇 명이 할지(1 ~ 5명) 고르고 시작해요.
 ## 사람마다 돌아가며 공을 쳐서(지금은 왼쪽 클릭) 한 장씩 가져가요. 모두 2장이 되면 끝나요.
 ## 오른쪽 클릭 또는 R 키: 같은 인원으로 새로 시작
@@ -100,8 +100,24 @@ func _on_turn_changed(player: Dictionary) -> void:
 
 
 func _on_round_finished(_players: Array) -> void:
-	turn_label.text = "모두 2장씩 가졌어요!"
-	info_label.text = "족보 계산은 5단계에서 해요\nR: 새 판   M: 인원 다시 고르기"
+	var result := game.last_result
+	if result["redeal"]:
+		turn_label.text = "다시 해요!"
+		info_label.text = "%s 이(가) 나와서 다시 해요\nR: 새 판" % result["reason"]
+	elif game.players.size() == 1:
+		turn_label.text = "내 족보: %s" % result["results"][0]["name"]
+		info_label.text = "R: 새 판   M: 인원 다시 고르기"
+	else:
+		var winner_names: Array[String] = []
+		for i in result["winners"]:
+			winner_names.append(game.players[i]["name"])
+		if winner_names.size() == 1:
+			var best: Dictionary = result["results"][result["winners"][0]]
+			turn_label.text = "%s 님 승리! (%s)" % [winner_names[0], best["name"]]
+		else:
+			turn_label.text = "무승부! (%s)" % ", ".join(winner_names)
+		info_label.text = "R: 새 판   M: 인원 다시 고르기"
+	_update_players_label()
 
 
 ## 오른쪽에 사람별로 가진 패를 보여줘요.
@@ -113,5 +129,11 @@ func _update_players_label() -> void:
 		for card in player["cards"]:
 			names.append(card.card_name)
 		var marker := "▶ " if i == game.current_index and not game.is_finished else "   "
-		lines.append("%s%s: %s" % [marker, player["name"], ", ".join(names)])
+		var line := "%s%s: %s" % [marker, player["name"], ", ".join(names)]
+		# 한 판이 끝났으면 족보 이름도 붙여요. 이긴 사람은 ★
+		if game.is_finished and not game.last_result.is_empty():
+			var hand: Dictionary = game.last_result["results"][i]
+			var star := " ★" if i in game.last_result["winners"] else ""
+			line = "%s%s: %s → %s%s" % [marker, player["name"], ", ".join(names), hand["name"], star]
+		lines.append(line)
 	players_label.text = "\n".join(lines)

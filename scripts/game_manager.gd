@@ -24,8 +24,13 @@ const MAX_PLAYERS := 5
 ## 빗나갔을 때 규칙 (기본: 다시 치기)
 @export var miss_rule: MissRule = MissRule.RETRY
 
+## 동네 규칙 (13·18광땡 순위, 암행어사, 땡잡이, 구사 등). 인스펙터에서 바꿔요.
+@export var rules: HouseRules = HouseRules.new()
+
 ## 사람 목록. 한 사람 = {"name": "1번", "cards": [카드, 카드]}
 var players: Array[Dictionary] = []
+## 한 판이 끝났을 때 족보 계산 결과 (HandEvaluator.decide 가 돌려준 값)
+var last_result: Dictionary = {}
 ## 지금 차례인 사람의 번호 (0부터 시작)
 var current_index := 0
 ## 한 판이 끝났는지
@@ -40,6 +45,7 @@ func start_round() -> void:
 		players.append({"name": "%d번" % (i + 1), "cards": []})
 	current_index = 0
 	is_finished = false
+	last_result = {}
 	turn_changed.emit(current_player())
 
 
@@ -54,6 +60,7 @@ func give_card(card: Card) -> void:
 	current_player()["cards"].append(card)
 	if _everyone_has_enough():
 		is_finished = true
+		last_result = _decide_winner()
 		round_finished.emit(players)
 	else:
 		_next_turn()
@@ -81,3 +88,13 @@ func _everyone_has_enough() -> bool:
 		if player["cards"].size() < CARDS_PER_PLAYER:
 			return false
 	return true
+
+
+## 모두의 패를 족보 계산기에 넣어서 승자를 정해요.
+func _decide_winner() -> Dictionary:
+	var hands: Array = []
+	var names: Array = []
+	for player in players:
+		hands.append(player["cards"])
+		names.append(player["name"])
+	return HandEvaluator.decide(hands, rules, names)
