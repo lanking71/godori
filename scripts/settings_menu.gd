@@ -11,6 +11,8 @@ signal applied
 signal calibrate_requested
 ## "모서리 표시" 버튼 (K 키와 같아요)
 signal corner_marks_requested
+## "처음 설정으로" 버튼: 화면 설정을 처음으로 되돌리고 바로 적용해요
+signal reset_requested
 
 var _settings: DisplaySettings
 var _mat_choice: OptionButton
@@ -66,6 +68,8 @@ func _refresh() -> void:
 		_mat_choice.add_item(label, i)
 		_main_choice.add_item(label, i)
 	_screens_label.text = "찾은 모니터 %d개\n%s" % [count, "\n".join(lines)]
+	if _settings:
+		_screens_label.text += "\n" + _settings.summary(count)
 	_control_choice.clear()
 	_control_choice.add_item("자동 (남는 모니터에)", DisplaySettings.CONTROL_AUTO)
 	_control_choice.add_item("안 띄움 (메뉴는 2번 화면에)", DisplaySettings.CONTROL_OFF)
@@ -155,7 +159,7 @@ func _build() -> void:
 	margin.add_child(box)
 
 	box.add_child(_label("화면 설정", 52, Color(1, 0.85, 0.4)))
-	_screens_label = _label("", 24, Color(0.8, 0.9, 0.8))
+	_screens_label = _label("", 20, Color(0.8, 0.9, 0.8))
 	box.add_child(_screens_label)
 
 	_mat_choice = OptionButton.new()
@@ -213,6 +217,7 @@ func _build() -> void:
 	_status_label.custom_minimum_size = Vector2(900, 0)
 	box.add_child(_status_label)
 
+	tools.add_child(_button("처음 설정으로", func(): close(); reset_requested.emit()))
 	buttons.add_child(_button("화면 번호 보기", _on_identify))
 	buttons.add_child(_button("적용", _on_apply))
 	buttons.add_child(_button("닫기 (F2)", close))

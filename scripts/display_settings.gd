@@ -54,12 +54,70 @@ func load_saved() -> void:
 	control_screen_rect = control_rect if control_rect is Rect2i else Rect2i()
 	mat_screen_rect = mat_rect if mat_rect is Rect2i else Rect2i()
 	main_screen_rect = main_rect if main_rect is Rect2i else Rect2i()
-	# 모니터 번호가 바뀌었으면 같은 모니터를 다시 찾아요
-	var count := DisplayServer.get_screen_count()
-	mat_screen = find_screen(mat_screen, mat_screen_rect, count)
-	main_screen = find_screen(main_screen, main_screen_rect, count)
+	# 모니터 번호가 바뀌었으면 같은 모니터를 다시 찾아요. 두 창이 한 모니터에 겹치지 않게 나눠요.
+	var rects: Array[Rect2i] = []
+	for i in range(DisplayServer.get_screen_count()):
+		rects.append(screen_rect(i))
+	var wanted: Array = [[mat_screen, mat_screen_rect], [main_screen, main_screen_rect]]
 	if control_screen >= 0:
-		control_screen = find_screen(control_screen, control_screen_rect, count)
+		wanted.append([control_screen, control_screen_rect])
+	var picked := assign_screens(wanted, rects)
+	mat_screen = picked[0]
+	main_screen = picked[1]
+	if control_screen >= 0:
+		control_screen = picked[2] if picked[2] >= 0 else CONTROL_AUTO
+
+
+## 처음 설정으로 되돌려요. (모니터가 이상하게 잡힐 때 F2 "처음 설정으로" 버튼)
+func reset_screens() -> void:
+	mat_screen = 1
+	main_screen = 0
+	control_screen = CONTROL_AUTO
+	test_mode = false
+	main_orientation = ORIENT_PORTRAIT
+	mat_screen_rect = Rect2i()
+	main_screen_rect = Rect2i()
+	control_screen_rect = Rect2i()
+
+
+## 창마다 모니터를 하나씩 정해요. (모니터가 2개 이상이면 서로 겹치지 않게)
+## wanted: [[저장된 번호, 저장된 자리·크기], ...] 순서대로 (매트, 진행, 터치 메뉴)
+## 1) 자리·크기가 똑같은 모니터  2) 크기가 같은 모니터가 하나뿐이면 그 모니터
+## 3) 저장된 번호  4) 아직 안 쓴 아무 모니터. 세 번째(터치 메뉴)는 남는 게 없으면 -1
+static func assign_screens(wanted: Array, rects: Array[Rect2i]) -> Array[int]:
+	var count := rects.size()
+	var result: Array[int] = []
+	var used: Array[int] = []
+	for k in range(wanted.size()):
+		var saved_index: int = wanted[k][0]
+		var saved_rect: Rect2i = wanted[k][1]
+		var pick := -1
+		var free: Array[int] = []
+		for i in range(count):
+			if i not in used:
+				free.append(i)
+		if saved_rect.size != Vector2i.ZERO:
+			for i in free:
+				if rects[i] == saved_rect:
+					pick = i
+					break
+			if pick < 0:
+				var same_size: Array[int] = []
+				for i in free:
+					if rects[i].size == saved_rect.size:
+						same_size.append(i)
+				if same_size.size() == 1:
+					pick = same_size[0]
+		if pick < 0 and saved_index in free:
+			pick = saved_index
+		if pick < 0 and not free.is_empty():
+			pick = free[0]
+		if pick < 0 and k < 2:
+			pick = clampi(saved_index, 0, maxi(count - 1, 0))  # 모니터가 1개뿐: 같이 써요
+		result.append(pick)
+		if pick >= 0:
+			used.append(pick)
+	return result
 
 
 func save() -> void:
@@ -117,8 +175,11 @@ func fixed_for(screen_count: int) -> DisplaySettings:
 	result.main_orientation = main_orientation
 	result.main_screen = main_screen if main_screen < screen_count else 0
 	result.mat_screen = mat_screen if mat_screen < screen_count else (1 if screen_count > 1 else 0)
+	if result.mat_screen == result.main_screen and mat_screen >= screen_count and screen_count > 1:
+		result.mat_screen = 1 if result.main_screen == 0 else 0  # 없는 모니터라서 바꿨는데 겹치면 다른 쪽으로
 	result.control_screen = control_screen
-	if control_screen >= screen_count:
+	# 없는 모니터이거나 매트·진행과 같은 모니터를 고르면 자동으로 (창이 겹쳐서 가리지 않게)
+	if control_screen >= screen_count or control_screen == result.mat_screen or control_screen == result.main_screen:
 		result.control_screen = CONTROL_AUTO
 	if result.control_screen == CONTROL_AUTO:
 		# 매트도 진행도 안 쓰는 첫 번째 모니터 (없으면 안 띄움)
@@ -163,6 +224,16 @@ func main_rotation(screen_count: int) -> int:
 	if size.y >= size.x:
 		return 0  # Windows 가 이미 세로로 보내고 있어요
 	return -1 if main_orientation == ORIENT_PORTRAIT_FLIPPED else 1
+
+
+## 지금 어느 창이 어느 모니터에 뜨는지 (F2 에 보여줘요)
+func summary(screen_count: int) -> String:
+	var fixed := fixed_for(screen_count)
+	var control := "%d번 모니터" % (fixed.control_screen + 1) if fixed.control_screen >= 0 else "안 띄움"
+	if test_mode:
+		return "지금: 시험 모드 (모든 창이 작은 창)"
+	return "지금: 1번 화면 → %d번 모니터 · 2번 화면 → %d번 모니터 · 3번 화면 → %s" % [
+		fixed.mat_screen + 1, fixed.main_screen + 1, control]
 
 
 ## 모니터 설명 글자 (예: "2번 모니터 · 1920×1080")

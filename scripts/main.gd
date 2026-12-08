@@ -79,6 +79,7 @@ func _ready() -> void:
 	settings_menu.applied.connect(_on_display_settings_applied)
 	settings_menu.calibrate_requested.connect(_toggle_calibration)
 	settings_menu.corner_marks_requested.connect(_toggle_corner_marks)
+	settings_menu.reset_requested.connect(_reset_display_settings)
 	settings_button.pressed.connect(settings_menu.open)
 	# 매트 mm → 매트 화면 픽셀 번역기. 저장해 둔 모서리가 있으면 불러와요.
 	var mapping := MatMapping.new(Vector2(mat_window.mat_size))
@@ -488,6 +489,14 @@ func _toggle_test_mode() -> void:
 		info_label.text = "시험 모드: 창을 작게 했어요 (F11: 실전 모드)"
 	else:
 		info_label.text = "실전 모드: 창을 전체화면으로 (F11: 시험 모드)"
+
+
+## 화면 설정 메뉴에서 "처음 설정으로" 를 누르면: 모니터 고르기를 처음으로 되돌리고 바로 적용해요
+func _reset_display_settings() -> void:
+	display.reset_screens()
+	display.save()
+	_apply_window_mode()
+	info_label.text = "화면 설정을 처음으로 되돌렸어요 (F2 에서 다시 고를 수 있어요)"
 
 
 ## 화면 설정 메뉴에서 "적용" 을 누르면
