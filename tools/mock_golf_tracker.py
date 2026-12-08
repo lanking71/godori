@@ -29,8 +29,8 @@ START_ZONE = {"x_mm": 375.2, "y_mm": 956.4, "radius_mm": 150.0}
 HOLES = [{"id": 1, "x_mm": 4257.0, "y_mm": 996.0}]
 
 # Godot 카드 배치 (scripts/deck.gd 의 값과 같아야 해요). 모두 매트 위 mm 예요.
-CARD_MM = (300, 420)
-GAP_MM = (180, 40)
+CARD_MM = (420, 300)
+GAP_MM = (120, 100)
 RIGHT_MARGIN_MM = 120
 ROWS, COLUMNS = 4, 5
 

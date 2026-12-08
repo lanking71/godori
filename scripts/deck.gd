@@ -11,10 +11,12 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 @export var rows: int = 4
 ## 한 줄에 몇 장씩 깔지
 @export var columns: int = 5
-## 매트 위 카드 한 장 크기 (mm)
-@export var card_mm: Vector2 = Vector2(300, 420)
+## 매트 위 카드 한 장 크기 (mm, 가로 × 세로). 매트가 가로로 길어서 카드도 눕혀요.
+@export var card_mm: Vector2 = Vector2(420, 300)
 ## 카드 사이 간격 (mm)
-@export var gap_mm: Vector2 = Vector2(180, 40)
+@export var gap_mm: Vector2 = Vector2(120, 100)
+## 카드를 몇 도 돌려서 놓을지. 90 = 카드 윗부분이 오른쪽(공이 가는 쪽)을 봐요.
+@export var card_rotation_deg: float = 90.0
 ## 매트 오른쪽 끝에서 카드 묶음까지 띄울 거리 (mm)
 @export var right_margin_mm: float = 120.0
 
@@ -39,6 +41,7 @@ func deal() -> void:
 		card.month = info["month"]
 		card.is_special = info["is_special"]
 		card.card_name = info["card_name"]
+		card.image_path = info["image_path"]
 		add_child(card)
 		cards.append(card)
 	relayout()
@@ -60,10 +63,18 @@ func relayout() -> void:
 		var card := cards[i]
 		var center := card_center_mm(i)
 		card.position = mapping.mm_to_pixel(center)
+		card.rotation_degrees = card_rotation_deg
 		var pixel_size := mapping.mm_size_to_pixel(center, card_mm)
+		# 카드를 90도 돌리면 카드의 세로가 화면의 가로가 돼요. 그래서 가로·세로를 바꿔서 맞춰요.
+		if _is_sideways():
+			pixel_size = Vector2(pixel_size.y, pixel_size.x)
 		card.base_scale = pixel_size / Card.CARD_SIZE
 		if not card.is_flipping:
 			card.scale = card.base_scale
+
+
+func _is_sideways() -> bool:
+	return absi(roundi(card_rotation_deg / 90.0)) % 2 == 1
 
 
 ## 이 점(화면 좌표) 위에 있는 카드를 찾아줘요. 없으면 null 이에요.

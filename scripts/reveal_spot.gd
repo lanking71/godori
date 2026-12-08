@@ -22,6 +22,7 @@ func reveal(source: Card, owner_name: String) -> void:
 	card.month = source.month
 	card.is_special = source.is_special
 	card.card_name = source.card_name
+	card.image_path = source.image_path
 	add_child(card)
 	card.show_face_up()
 	card.set_owner_name(owner_name)
