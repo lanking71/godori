@@ -55,6 +55,10 @@ var _ending_text: Array = []
 
 ## 판이 끝났을 때 낼 소리. 마지막 좌악~ 이 끝난 다음에 내요.
 var _ending_sound := ""
+## 처음 화면에서 난이도를 고르는 중인지 (아니면 인원 고르는 중)
+var _choosing_level := true
+var level_buttons: HBoxContainer
+var back_button: Button
 
 
 func _ready() -> void:
@@ -102,15 +106,40 @@ func _ready() -> void:
 	show_start_menu()
 
 
-## 처음 화면(인원 고르기)을 보여줘요. 이때는 공 신호를 받지 않아요.
+## 처음 화면을 보여줘요. 먼저 난이도, 그다음 인원을 골라요. 이때는 공 신호를 받지 않아요.
 func show_start_menu() -> void:
 	start_menu.visible = true
+	_show_level_step()
 	restart_button.visible = false
 	_place_restart_button(false)
 	input_source.accepting = false
 	reveal_spot.clear()
 	celebration.dismiss()
 	deck.deal()  # 매트에는 뒷면 카드가 깔려 있어요
+
+
+## 처음 화면 1단계: 난이도(아마 / 프로 / 투어프로) 고르기
+func _show_level_step() -> void:
+	_choosing_level = true
+	level_buttons.visible = true
+	player_buttons.visible = false
+	back_button.visible = false
+	settings_button.position.x = 400
+	$StartMenu/Panel/Title.text = "난이도를 골라 주세요"
+	$StartMenu/Panel/Hint.text = "패가 작을수록 맞히기 어려워요"
+
+
+## 처음 화면 2단계: 인원 고르기. 고른 난이도로 매트 위 패 크기가 바로 바뀌어요.
+func _choose_level(value: int) -> void:
+	deck.set_level(value)
+	sounds.play("flip")
+	_choosing_level = false
+	level_buttons.visible = false
+	player_buttons.visible = true
+	back_button.visible = true
+	settings_button.position.x = 540
+	$StartMenu/Panel/Title.text = "몇 명이 할까요?"
+	$StartMenu/Panel/Hint.text = "난이도: %s · 함께 칠 인원을 눌러 주세요" % deck.level_name()
 
 
 ## 고른 인원으로 게임을 시작해요.
@@ -166,7 +195,7 @@ func _handle_key(event: InputEvent) -> void:
 	if event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
 		var step := -0.05 if event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT] else 0.05
 		var factor := deck.change_size(step)
-		info_label.text = "패 크기 %d%% (+ / - 키)" % roundi(factor * 100) + _hole_warning()
+		info_label.text = "%s 패 크기 %d%% (+ / - 키)" % [deck.level_name(), roundi(factor * 100)] + _hole_warning()
 		return
 	if event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 		var spread := deck.change_spread(-0.05 if event.keycode == KEY_BRACKETLEFT else 0.05)
@@ -191,9 +220,14 @@ func _handle_key(event: InputEvent) -> void:
 			calibration.remove_last()
 		return
 	if start_menu.visible:
-		# 처음 화면에서는 숫자 키 1 ~ 5 로도 고를 수 있어요.
-		if event.keycode >= KEY_1 and event.keycode <= KEY_5:
+		# 처음 화면에서는 숫자 키로도 골라요. 난이도는 1 ~ 3, 인원은 1 ~ 5
+		if _choosing_level:
+			if event.keycode >= KEY_1 and event.keycode <= KEY_3:
+				_choose_level(event.keycode - KEY_1)
+		elif event.keycode >= KEY_1 and event.keycode <= KEY_5:
 			start_game(event.keycode - KEY_0)
+		elif event.keycode in [KEY_BACKSPACE, KEY_ESCAPE]:
+			_show_level_step()
 		return
 	match event.keycode:
 		KEY_R:
@@ -630,6 +664,47 @@ func _style_button(button: Button, bg: Color, border: Color) -> void:
 	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 
 
+## 난이도 버튼 3개: 아마 / 프로 / 투어프로. 그림 속 패 크기가 난이도를 보여줘요.
+func _build_level_buttons() -> void:
+	level_buttons = HBoxContainer.new()
+	level_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	level_buttons.add_theme_constant_override("separation", 30)
+	level_buttons.position = Vector2(0, 130)
+	level_buttons.size = Vector2(1000, 260)
+	$StartMenu/Panel.add_child(level_buttons)
+	var colors := [Color(0.1, 0.5, 0.3), Color(0.12, 0.35, 0.6), Color(0.55, 0.12, 0.2)]
+	var notes := ["처음 치는 분", "잘 치는 분", "아주 어려워요"]
+	var scales := [1.0, 0.55, 0.33]
+	for i in range(3):
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(300, 260)
+		button.focus_mode = Control.FOCUS_NONE
+		_style_button(button, colors[i], Color(1, 0.85, 0.4))
+		var icon := LevelIcon.new()
+		icon.card_scale = scales[i]
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon.offset_left = 20
+		icon.offset_right = -20
+		icon.offset_top = 14
+		icon.offset_bottom = -104
+		button.add_child(icon)
+		for line in [[Deck.LEVEL_NAMES[i], 48, -108, -48], [notes[i], 26, -50, -10]]:
+			var label := Label.new()
+			label.text = line[0]
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.add_theme_font_size_override("font_size", line[1])
+			label.add_theme_color_override("font_color", Color.WHITE)
+			label.add_theme_constant_override("outline_size", 8)
+			label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+			label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+			label.offset_top = line[2]
+			label.offset_bottom = line[3]
+			button.add_child(label)
+		button.pressed.connect(_choose_level.bind(i))
+		level_buttons.add_child(button)
+
+
 ## 인원 고르기 화면을 예쁘게: 사람 아이콘이 들어간 큰 카드 버튼
 func _style_start_menu() -> void:
 	var title: Label = $StartMenu/Panel/Title
@@ -638,7 +713,6 @@ func _style_start_menu() -> void:
 	title.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0))
 	title.add_theme_font_size_override("font_size", 72)
 	var hint: Label = $StartMenu/Panel/Hint
-	hint.text = "함께 칠 인원을 눌러 주세요"
 	hint.add_theme_font_size_override("font_size", 32)
 	player_buttons.offset_top = 140
 	player_buttons.offset_bottom = 380
@@ -673,6 +747,16 @@ func _style_start_menu() -> void:
 		label.offset_top = -80
 		label.offset_bottom = -10
 		button.add_child(label)
+	_build_level_buttons()
+	# 인원 고르기에서 난이도로 돌아가는 버튼
+	back_button = Button.new()
+	back_button.text = "← 난이도 다시"
+	back_button.focus_mode = Control.FOCUS_NONE
+	back_button.add_theme_font_size_override("font_size", 30)
+	_style_button(back_button, Color(0.15, 0.2, 0.17), Color(0.6, 0.7, 0.6))
+	_place(back_button, Rect2(230, 490, 290, 70))
+	back_button.pressed.connect(_show_level_step)
+	$StartMenu/Panel.add_child(back_button)
 	# 설정 버튼은 작게, 아래에 (터치로 열 수 있어요)
 	settings_button.text = "⚙  설정"
 	settings_button.focus_mode = Control.FOCUS_NONE
