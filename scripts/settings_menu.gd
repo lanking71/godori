@@ -15,6 +15,7 @@ signal corner_marks_requested
 var _settings: DisplaySettings
 var _mat_choice: OptionButton
 var _main_choice: OptionButton
+var _control_choice: OptionButton
 var _test_check: CheckBox
 var _rotate_check: CheckBox
 var _full_check: CheckBox
@@ -65,10 +66,17 @@ func _refresh() -> void:
 		_mat_choice.add_item(label, i)
 		_main_choice.add_item(label, i)
 	_screens_label.text = "찾은 모니터 %d개\n%s" % [count, "\n".join(lines)]
+	_control_choice.clear()
+	_control_choice.add_item("자동 (남는 모니터에)", DisplaySettings.CONTROL_AUTO)
+	_control_choice.add_item("안 띄움 (메뉴는 2번 화면에)", DisplaySettings.CONTROL_OFF)
+	for i in range(count):
+		_control_choice.add_item(DisplaySettings.screen_label(i), i)
 	if _settings:
 		var fixed := _settings.fixed_for(count)
 		_mat_choice.select(fixed.mat_screen)
 		_main_choice.select(fixed.main_screen)
+		var control := _settings.control_screen if _settings.control_screen < count else DisplaySettings.CONTROL_AUTO
+		_control_choice.select(maxi(_control_choice.get_item_index(control), 0))
 		_test_check.button_pressed = _settings.test_mode
 		_rotate_check.button_pressed = _settings.mat_rotate_180
 		_full_check.button_pressed = _settings.mat_full_window
@@ -80,6 +88,7 @@ func _on_apply() -> void:
 	if _settings:
 		_settings.mat_screen = _mat_choice.get_selected_id()
 		_settings.main_screen = _main_choice.get_selected_id()
+		_settings.control_screen = _control_choice.get_selected_id()
 		_settings.test_mode = _test_check.button_pressed
 		_settings.mat_rotate_180 = _rotate_check.button_pressed
 		_settings.mat_full_window = _full_check.button_pressed
@@ -153,6 +162,8 @@ func _build() -> void:
 	box.add_child(_row("1번 화면 (매트 · 프로젝터)", _mat_choice))
 	_main_choice = OptionButton.new()
 	box.add_child(_row("2번 화면 (진행 · 모니터)", _main_choice))
+	_control_choice = OptionButton.new()
+	box.add_child(_row("3번 화면 (터치 메뉴)", _control_choice))
 
 	_orientation_choice = OptionButton.new()
 	_orientation_choice.add_item("세로 (기본)", 2)
@@ -176,11 +187,10 @@ func _build() -> void:
 	box.add_child(_info_check)
 
 	_test_check = CheckBox.new()
-	_test_check.text = "시험 모드 (두 창 모두 작은 창, F11 과 같아요)"
+	_test_check.text = "시험 모드 (모든 창을 작은 창으로, F11 과 같아요)"
 	_test_check.add_theme_font_size_override("font_size", 28)
 	box.add_child(_test_check)
 
-	box.add_child(_label("두 화면을 같은 모니터로 고르면 작은 창으로 나란히 떠요.", 22, Color(0.7, 0.7, 0.7)))
 	var store := "SQLite" if SettingsStore.uses_sqlite() else "파일 (SQLite 플러그인 없음)"
 	var where := _label("설정 저장: %s\n%s" % [store, SettingsStore.location()], 20, Color(0.7, 0.7, 0.7))
 	where.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY

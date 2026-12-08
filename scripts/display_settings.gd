@@ -11,6 +11,10 @@ const ORIENT_LANDSCAPE := 1
 const ORIENT_PORTRAIT := 2
 const ORIENT_PORTRAIT_FLIPPED := 3
 
+## 3번 화면(터치 메뉴) 모니터: CONTROL_AUTO = 남는 모니터가 있으면 자동, CONTROL_OFF = 안 띄움
+const CONTROL_AUTO := -2
+const CONTROL_OFF := -1
+
 var mat_screen := 1
 var main_screen := 0
 var test_mode := false
@@ -27,6 +31,9 @@ var main_orientation := ORIENT_PORTRAIT
 ## 번호 말고 "어디에 있는 몇×몇 모니터" 인지로 다시 찾아요)
 var mat_screen_rect := Rect2i()
 var main_screen_rect := Rect2i()
+## 3번 화면(터치 메뉴)을 띄울 모니터 번호 (CONTROL_AUTO / CONTROL_OFF / 0, 1, 2 ...)
+var control_screen := CONTROL_AUTO
+var control_screen_rect := Rect2i()
 
 
 ## 저장된 값을 불러와요. 없으면 기본값: 진행 = 첫 번째 모니터, 매트 = 두 번째 모니터
@@ -42,12 +49,17 @@ func load_saved() -> void:
 		main_orientation = ORIENT_PORTRAIT  # 우리 매장은 세로 모니터가 기본이에요
 	var mat_rect = SettingsStore.get_value("display", "mat_screen_rect", null)
 	var main_rect = SettingsStore.get_value("display", "main_screen_rect", null)
+	control_screen = int(SettingsStore.get_value("display", "control_screen", control_screen))
+	var control_rect = SettingsStore.get_value("display", "control_screen_rect", null)
+	control_screen_rect = control_rect if control_rect is Rect2i else Rect2i()
 	mat_screen_rect = mat_rect if mat_rect is Rect2i else Rect2i()
 	main_screen_rect = main_rect if main_rect is Rect2i else Rect2i()
 	# 모니터 번호가 바뀌었으면 같은 모니터를 다시 찾아요
 	var count := DisplayServer.get_screen_count()
 	mat_screen = find_screen(mat_screen, mat_screen_rect, count)
 	main_screen = find_screen(main_screen, main_screen_rect, count)
+	if control_screen >= 0:
+		control_screen = find_screen(control_screen, control_screen_rect, count)
 
 
 func save() -> void:
@@ -56,6 +68,8 @@ func save() -> void:
 		mat_screen_rect = screen_rect(mat_screen)
 	if main_screen < count:
 		main_screen_rect = screen_rect(main_screen)
+	if control_screen >= 0 and control_screen < count:
+		control_screen_rect = screen_rect(control_screen)
 	SettingsStore.set_values("display", {
 		"mat_screen": mat_screen,
 		"main_screen": main_screen,
@@ -66,6 +80,8 @@ func save() -> void:
 		"main_orientation": main_orientation,
 		"mat_screen_rect": mat_screen_rect,
 		"main_screen_rect": main_screen_rect,
+		"control_screen": control_screen,
+		"control_screen_rect": control_screen_rect,
 	})
 
 
@@ -101,7 +117,24 @@ func fixed_for(screen_count: int) -> DisplaySettings:
 	result.main_orientation = main_orientation
 	result.main_screen = main_screen if main_screen < screen_count else 0
 	result.mat_screen = mat_screen if mat_screen < screen_count else (1 if screen_count > 1 else 0)
+	result.control_screen = control_screen
+	if control_screen >= screen_count:
+		result.control_screen = CONTROL_AUTO
+	if result.control_screen == CONTROL_AUTO:
+		# 매트도 진행도 안 쓰는 첫 번째 모니터 (없으면 안 띄움)
+		result.control_screen = CONTROL_OFF
+		for i in range(screen_count):
+			if i != result.mat_screen and i != result.main_screen:
+				result.control_screen = i
+				break
 	return result
+
+
+## 3번 화면(터치 메뉴) 창을 따로 띄우는지. 시험 모드에서는 끄지 않았으면 작은 창으로 띄워요.
+func uses_control_window(screen_count: int) -> bool:
+	if control_screen == CONTROL_OFF:
+		return false
+	return test_mode or fixed_for(screen_count).control_screen >= 0
 
 
 ## 두 창이 각각 다른 모니터에 전체화면으로 뜨는지
