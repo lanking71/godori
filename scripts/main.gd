@@ -58,6 +58,7 @@ func _ready() -> void:
 	tracker_client.mapping = mapping
 	deck.mapping = mapping
 	mapping.changed.connect(deck.relayout)
+	deck.layout_changed.connect(_on_deck_layout_changed)
 	mat_view.set_mapping(mapping)
 	tracker_client.connection_changed.connect(_on_tracker_connection_changed)
 	calibration.finished.connect(_on_calibration_finished)
@@ -142,7 +143,11 @@ func _handle_key(event: InputEvent) -> void:
 	if event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
 		var step := -0.05 if event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT] else 0.05
 		var factor := deck.change_size(step)
-		info_label.text = "패 크기 %d%% (+ / - 키)" % roundi(factor * 100)
+		info_label.text = "패 크기 %d%% (+ / - 키)" % roundi(factor * 100) + _hole_warning()
+		return
+	if event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		var spread := deck.change_spread(-0.05 if event.keycode == KEY_BRACKETLEFT else 0.05)
+		info_label.text = "패 간격 %d%% ([ / ] 키)" % roundi(spread * 100) + _hole_warning()
 		return
 	if event.keycode == KEY_S:
 		info_label.text = "소리 켰어요" if sounds.toggle() else "소리 껐어요"
@@ -220,7 +225,7 @@ func _toggle_calibration() -> void:
 func _on_calibration_finished() -> void:
 	mouse_simulator.enabled = true
 	input_source.accepting = not (game.is_finished or start_menu.visible)
-	info_label.text = "매트 좌표를 저장했어요"
+	info_label.text = "매트 좌표를 저장했어요" + _hole_warning()
 
 
 ## 1번 매트에서 카드가 다 뒤집히면 → 2번 모니터에서 좌악~
@@ -387,3 +392,18 @@ func _apply_layout(portrait: bool) -> void:
 func _place(control: Control, rect: Rect2) -> void:
 	control.position = rect.position
 	control.size = rect.size
+
+
+## 패 자리가 바뀌면: 홀컵에 닿는 패가 있는지 확인해서 매트(빨간 동그라미)와 모니터에 알려요.
+func _on_deck_layout_changed() -> void:
+	var touched := deck.touched_holes()
+	mat_view.touched_holes = touched
+	mat_view.queue_redraw()
+
+
+## 홀컵에 닿는 패가 있으면 안내 글씨를 돌려줘요. (없으면 빈 글씨)
+func _hole_warning() -> String:
+	var count := deck.touched_holes().size()
+	if count == 0:
+		return ""
+	return "\n패가 홀컵 %d개에 닿아요! ( [ / ] 간격, + / - 크기 )" % count
