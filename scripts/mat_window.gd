@@ -21,15 +21,19 @@ func _ready() -> void:
 	content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 
+	# 매트 창에서 Alt+F4 를 눌러도 게임 전체가 꺼지게 해요.
+	close_requested.connect(func(): get_tree().quit())
 	visible = true
 
 
-## 실전 모드: 프로젝터 화면에 전체화면 (프로젝터가 없으면 작은 창)
+## 창을 놓아요.
+## 실전 모드: screen 번 모니터에 전체화면 (진행 창과 같은 모니터밖에 없으면 작은 창)
 ## 시험 모드(test = true): 첫 번째 모니터 위쪽 오른쪽에 작은 창. 마우스로 옮기고 크기를 바꿀 수 있어요.
-func apply_mode(test: bool) -> void:
-	var has_projector := DisplayServer.get_screen_count() > projector_screen
-	if has_projector and not test:
-		current_screen = projector_screen
+func apply_mode(test: bool, screen_index: int = projector_screen, fullscreen: bool = true) -> void:
+	projector_screen = screen_index
+	if fullscreen and not test:
+		mode = Window.MODE_WINDOWED  # 다른 모니터로 옮길 때는 잠깐 창으로 바꿨다가
+		current_screen = screen_index
 		mode = Window.MODE_FULLSCREEN
 		return
 	mode = Window.MODE_WINDOWED
