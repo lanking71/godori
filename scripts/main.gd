@@ -219,9 +219,20 @@ func _on_ball_lost(_source: String) -> void:
 	_miss("공이 매트 밖으로 나갔어요!")
 
 
+## 공 궤적, 멈춘 자리 십자, 마우스 공 표시를 모두 지워요.
+func _clear_ball_marks() -> void:
+	ball_trail.clear()
+	mat_view.clear_stop()
+	ball_marker.visible = false
+
+
 ## 빗나갔어요: 기회를 하나 써요. 3번 다 쓰면 이번 패는 못 가져가요.
 func _miss(what: String) -> void:
 	sounds.play("miss")
+	# 어디에 멈췄는지 잠깐 보여 준 다음 궤적을 지워요 (그 사이 다음 공을 치면 그대로 둬요)
+	get_tree().create_timer(1.5).timeout.connect(func():
+		if not ball_trail.rolling:
+			_clear_ball_marks())
 	var who: String = game.current_player()["name"]
 	var result := game.on_miss()
 	if game.is_finished:
@@ -317,6 +328,7 @@ func _on_calibration_finished() -> void:
 func _on_card_flipped(card: Card) -> void:
 	var player := game.current_player()
 	card.set_owner_name(player["name"])
+	_clear_ball_marks()  # 패를 가져갔으니 공 궤적을 지워서 매트를 깔끔하게
 	var first_card: bool = int(player["slots"]) == 0
 	info_label.text = "%s 님이 %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
 	announcer.say_now("%s 님, %s!" % [player["name"], card.card_name])
