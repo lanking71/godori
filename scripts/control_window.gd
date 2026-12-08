@@ -11,6 +11,8 @@ const PREVIEW_SIZE := Vector2i(640, 360)
 
 ## 게임 중에 위쪽에 보여 주는 지금 차례 글씨
 var status_label: Label
+## 맨 아래 볼트래커 연결 상태 (초록 = 연결됨, 빨강 = 안 됨)
+var link_label: Label
 
 
 func _ready() -> void:
@@ -34,6 +36,22 @@ func _ready() -> void:
 	status_label.position = Vector2(60, 80)
 	status_label.size = Vector2(1800, 300)
 	add_child(status_label)
+	link_label = Label.new()
+	link_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	link_label.add_theme_font_size_override("font_size", 30)
+	link_label.position = Vector2(40, 1010)
+	link_label.size = Vector2(1840, 60)
+	var top := CanvasLayer.new()
+	top.layer = 20  # 처음 메뉴(어두운 막) 위에도 보이게
+	add_child(top)
+	top.add_child(link_label)
+	set_link(false, "볼트래커 기다리는 중…")
+
+
+## 볼트래커 연결 상태를 맨 아래에 보여줘요. 처음 메뉴가 떠 있어도 보이게 맨 위 층에 그려요.
+func set_link(connected: bool, text: String) -> void:
+	link_label.text = ("●  " if connected else "○  ") + text
+	link_label.add_theme_color_override("font_color", Color(0.4, 0.95, 0.5) if connected else Color(1, 0.45, 0.4))
 
 
 ## 창을 놓아요. (매트 창과 같은 방법)
