@@ -162,7 +162,7 @@ func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 		push_warning("[golf_traker] 멈춘 자리가 없는 RESULT: %s" % str(msg))
 		return
 	var mm := Vector2(float(stop[0]), float(stop[1]))
-	input_source.report_ball_stop(mapping.mm_to_pixel(mm), "golf_traker")
+	input_source.report_ball_stop(mapping.mm_to_pixel(mm), "golf_traker", mm)
 
 
 ## RESULT 의 points ([x, y, t, dist, speed] 목록)를 매트 화면 좌표 목록으로 바꿔요.

@@ -10,7 +10,6 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 ## 카드 자리를 다시 맞춘 뒤 하는 방송 (홀컵에 닿는지 다시 확인해요)
 signal layout_changed
 ## + / - 키로 고른 크기 배율을 저장하는 파일
-const SAVE_PATH := "user://deck.cfg"
 
 ## 몇 줄로 깔지
 @export var rows: int = 4
@@ -19,6 +18,8 @@ const SAVE_PATH := "user://deck.cfg"
 ## 카드 한 장의 가장 큰 크기 (mm, 가로 × 세로). 매트가 가로로 길어서 카드도 눕혀요.
 ## 매트가 작으면 매트 안에 들어가도록 자동으로 줄여요.
 @export var max_card_mm: Vector2 = Vector2(420, 300)
+## 공이 패 가장자리 밖으로 이만큼(mm)까지 벗어나도 그 패로 쳐줘요 (공 반지름 + 조금)
+@export var hit_margin_mm := 40.0
 ## 카드 사이 간격 (카드 세로 길이에 대한 비율). 가로 간격 0.4, 세로 간격 0.33
 @export var gap_ratio: Vector2 = Vector2(0.4, 1.0 / 3.0)
 ## 매트 위·아래 가장자리에 남길 여백 (매트 세로 길이에 대한 비율)
@@ -124,10 +125,8 @@ func touched_holes() -> Array:
 
 
 func _ready() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) == OK:
-		size_factor = clampf(float(cfg.get_value("deck", "card_size", size_factor)), 0.2, 1.0)
-		spread_factor = clampf(float(cfg.get_value("deck", "card_spread", spread_factor)), 0.4, 1.0)
+	size_factor = clampf(float(SettingsStore.get_value("deck", "card_size", size_factor)), 0.2, 1.0)
+	spread_factor = clampf(float(SettingsStore.get_value("deck", "card_spread", spread_factor)), 0.4, 1.0)
 
 
 ## 카드 크기 배율을 바꾸고(+ / - 키) 저장해요. 바뀐 배율을 돌려줘요.
@@ -147,10 +146,7 @@ func change_spread(step: float) -> float:
 
 
 func _save() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("deck", "card_size", size_factor)
-	cfg.set_value("deck", "card_spread", spread_factor)
-	cfg.save(SAVE_PATH)
+	SettingsStore.set_values("deck", {"card_size": size_factor, "card_spread": spread_factor})
 
 
 ## 섞지 않고 자리와 크기만 다시 맞춰요. (매트 크기나 좌표 맞추기가 바뀌었을 때)
@@ -177,11 +173,21 @@ func _is_sideways() -> bool:
 
 ## 이 점(화면 좌표) 위에 있는 카드를 찾아줘요. 없으면 null 이에요.
 ## 마우스 클릭이든 골프공이든 이 함수 하나로 확인해요.
+## 패에 딱 안 올라가도 가장자리에서 hit_margin_mm 안이면 가장 가까운 패로 쳐줘요.
 func card_at(global_point: Vector2) -> Card:
 	for card in cards:
 		if card.contains_point(global_point):
 			return card
-	return null
+	var margin := hit_margin_mm * Card.CARD_SIZE.y / maxf(card_mm.x, card_mm.y)
+	var best: Card = null
+	var best_dist := INF
+	for card in cards:
+		if card.contains_point(global_point, margin):
+			var dist := card.global_position.distance_to(global_point)
+			if dist < best_dist:
+				best = card
+				best_dist = dist
+	return best
 
 
 ## 앞면이 보이는 카드가 몇 장인지 세어요.

@@ -27,6 +27,8 @@ const BACK_IMAGE_PATH := "res://assets/cards/back.png"
 var base_scale := Vector2.ONE
 ## 지금 앞면이 보이는지
 var is_face_up := false
+## 가져가서 매트에서 사라진 패인지
+var is_removed := false
 ## 지금 뒤집는 중인지 (뒤집는 도중에 또 누르면 무시해요)
 var is_flipping := false
 
@@ -71,11 +73,12 @@ static func _load_texture(path: String) -> Texture2D:
 
 ## 이 점(화면 좌표)이 카드 위에 있는지 알려줘요.
 ## 마우스 클릭이든 골프공이든, 같은 방법으로 "어느 카드 위인지" 확인할 거예요.
-func contains_point(global_point: Vector2) -> bool:
-	if is_flipping:
+## margin = 카드 둘레에 더 넓혀 줄 여유 (카드 그림 크기 단위). 공이 패 가장자리에 걸쳐도 인정해요.
+func contains_point(global_point: Vector2, margin := 0.0) -> bool:
+	if is_flipping or is_removed:
 		return false
 	var local_point := to_local(global_point)
-	return Rect2(-CARD_SIZE / 2, CARD_SIZE).has_point(local_point)
+	return Rect2(-CARD_SIZE / 2, CARD_SIZE).grow(margin).has_point(local_point)
 
 
 ## 카드를 뒤집어요: 가로로 납작해졌다가(1 → 0) 앞면으로 바꾸고 다시 넓어져요(0 → 1).
@@ -109,9 +112,21 @@ func set_dimmed(dimmed: bool) -> void:
 	create_tween().tween_property(self, "modulate", target, 0.6)
 
 
+## 가져간 패를 매트에서 사라지게 해요. 사라진 자리에 공이 멈추면 "빈 곳" 이에요.
+func remove_from_mat() -> void:
+	if is_removed:
+		return
+	is_removed = true
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(hide)
+
+
 ## 시험할 때 쓰려고 만든 기능: 카드를 바로 다시 덮어요.
 func reset() -> void:
 	is_flipping = false
+	is_removed = false
+	visible = true
 	modulate = Color.WHITE
 	scale = base_scale
 	_show_back()
