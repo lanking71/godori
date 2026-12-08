@@ -21,7 +21,8 @@ extends Node2D
 @onready var reveal_spot: RevealSpot = $RevealSpot
 @onready var turn_label: Label = $TurnLabel
 @onready var info_label: Label = $InfoLabel
-@onready var players_label: Label = $PlayersLabel
+@onready var scoreboard: Scoreboard = $Scoreboard
+@onready var celebration: Celebration = $Celebration
 @onready var start_menu: CanvasLayer = $StartMenu
 @onready var player_buttons: HBoxContainer = $StartMenu/Panel/PlayerButtons
 @onready var sounds: SoundBoard = $SoundBoard
@@ -32,6 +33,11 @@ extends Node2D
 ## 시험 모드: 두 창 모두 작게 띄워서 시뮬레이터 등 다른 프로그램을 같이 쓸 수 있어요.
 ## 실전 모드: 매트 창은 프로젝터에 전체화면, 이 창은 모니터에 전체화면.
 var display := DisplaySettings.new()
+
+## 2장을 다 친 사람들 (좌악~ 이 끝나면 매트의 그 사람 패를 흐리게 해요)
+var _done_waiting: Array[int] = []
+## 판이 끝났을 때 띄울 축하 글씨 [위, 가운데, 아래]. 마지막 좌악~ 이 끝나면 띄워요.
+var _ending_text: Array = []
 
 ## 판이 끝났을 때 낼 소리. 마지막 좌악~ 이 끝난 다음에 내요.
 var _ending_sound := ""
@@ -64,6 +70,7 @@ func _ready() -> void:
 	reveal_spot.reveal_finished.connect(_on_reveal_finished)
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
+	game.player_done.connect(func(index): _done_waiting.append(index))
 	# 매트 창에서 누른 키도 여기로 보내요.
 	mat_window.window_input.connect(_on_mat_window_input)
 	# 1명 ~ 5명 버튼을 누르면 그 인원으로 시작해요.
@@ -78,6 +85,7 @@ func show_start_menu() -> void:
 	start_menu.visible = true
 	input_source.accepting = false
 	reveal_spot.clear()
+	celebration.dismiss()
 	deck.deal()  # 매트에는 뒷면 카드가 깔려 있어요
 
 
@@ -94,6 +102,9 @@ func new_round() -> void:
 	ball_trail.clear()
 	sounds.play("shuffle")
 	_ending_sound = ""
+	_ending_text = []
+	_done_waiting.clear()
+	celebration.dismiss()
 	for card in deck.cards:
 		card.flipped.connect(_on_card_flipped)
 	reveal_spot.clear()
@@ -214,7 +225,10 @@ func _on_calibration_finished() -> void:
 func _on_card_flipped(card: Card) -> void:
 	var player := game.current_player()
 	card.set_owner_name(player["name"])
+	var first_card: bool = player["cards"].size() == 0
 	info_label.text = "%s 님이 %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
+	if first_card:
+		info_label.text += "\n한 장 더 쳐 주세요!"
 	reveal_spot.reveal(card, player["name"])
 	sounds.play("slide")
 	game.give_card(card)  # 여기서 다음 사람 차례로 넘어가요
@@ -222,16 +236,34 @@ func _on_card_flipped(card: Card) -> void:
 
 
 func _on_reveal_finished() -> void:
+	# 2장을 다 친 사람의 패는 매트에서 흐리게 해요. (다음 사람이 헷갈리지 않게)
+	for index in _done_waiting:
+		for card in game.players[index]["cards"]:
+			card.set_dimmed(true)
+	_done_waiting.clear()
 	if not game.is_finished:
 		input_source.accepting = true
-		sounds.play("turn")  # 좌악~ 이 끝나면 다음 사람에게 "띵"
-	elif _ending_sound != "":
-		sounds.play(_ending_sound)  # 마지막 패가 다 나온 뒤에 승리 팡파레!
+		sounds.play("turn")  # 좌악~ 이 끝나면 다음 차례 "띵"
+		return
+	# 판이 끝났어요: 우승자 패는 매트에서 다시 밝게, 모니터에는 큰 축하!
+	if not game.last_result.is_empty() and not game.last_result["redeal"]:
+		for index in game.last_result["winners"]:
+			for card in game.players[index]["cards"]:
+				card.set_dimmed(false)
+	await get_tree().create_timer(0.6).timeout
+	if not game.is_finished or _ending_text.is_empty():
+		return  # 그 사이에 R 이나 M 을 눌렀어요
+	if _ending_sound != "":
+		sounds.play(_ending_sound)  # 승리 팡파레!
 		_ending_sound = ""
+	celebration.celebrate(_ending_text[0], _ending_text[1], _ending_text[2])
+	_ending_text = []
 
 
 func _on_turn_changed(player: Dictionary) -> void:
-	turn_label.text = "%s 님 차례예요 (%d장째)" % [player["name"], player["cards"].size() + 1]
+	var which := "첫 번째 패" if player["cards"].size() == 0 else "두 번째 패"
+	turn_label.text = "%s 님 차례예요  ·  %s" % [player["name"], which]
+	_update_players_label()
 
 
 func _on_round_finished(_players: Array) -> void:
@@ -239,43 +271,34 @@ func _on_round_finished(_players: Array) -> void:
 	if result["redeal"]:
 		turn_label.text = "다시 해요!"
 		_ending_sound = "draw"
+		_ending_text = ["다시 해요!", result["reason"], "R 을 눌러 새 판을 시작해요"]
 		info_label.text = "%s 이(가) 나와서 다시 해요\nR: 새 판" % result["reason"]
 	elif game.players.size() == 1:
-		turn_label.text = "내 족보: %s" % result["results"][0]["name"]
+		var hand: Dictionary = result["results"][0]
+		turn_label.text = "내 족보: %s" % hand["name"]
 		_ending_sound = "win"
+		_ending_text = ["축하합니다!", hand["name"], "족보 점수 %d" % hand["score"]]
 		info_label.text = "R: 새 판   M: 인원 다시 고르기"
 	else:
 		var winner_names: Array[String] = []
 		for i in result["winners"]:
 			winner_names.append(game.players[i]["name"])
+		var best: Dictionary = result["results"][result["winners"][0]]
 		if winner_names.size() == 1:
-			var best: Dictionary = result["results"][result["winners"][0]]
 			turn_label.text = "%s 님 승리! (%s)" % [winner_names[0], best["name"]]
 			_ending_sound = "win"
+			_ending_text = ["최종 우승자를 축하합니다!", "%s 님" % winner_names[0], best["name"]]
 		else:
 			turn_label.text = "무승부! (%s)" % ", ".join(winner_names)
-			_ending_sound = "draw"
+			_ending_sound = "win"
+			_ending_text = ["공동 우승을 축하합니다!", " · ".join(winner_names), best["name"]]
 		info_label.text = "R: 새 판   M: 인원 다시 고르기"
 	_update_players_label()
 
 
-## 오른쪽에 사람별로 가진 패를 보여줘요.
+## 오른쪽 점수판을 다시 그려요.
 func _update_players_label() -> void:
-	var lines: Array[String] = []
-	for i in range(game.players.size()):
-		var player: Dictionary = game.players[i]
-		var names: Array[String] = []
-		for card in player["cards"]:
-			names.append(card.card_name)
-		var marker := "▶ " if i == game.current_index and not game.is_finished else "   "
-		var line := "%s%s: %s" % [marker, player["name"], ", ".join(names)]
-		# 한 판이 끝났으면 족보 이름도 붙여요. 이긴 사람은 ★
-		if game.is_finished and not game.last_result.is_empty():
-			var hand: Dictionary = game.last_result["results"][i]
-			var star := " ★" if i in game.last_result["winners"] else ""
-			line = "%s%s: %s → %s%s" % [marker, player["name"], ", ".join(names), hand["name"], star]
-		lines.append(line)
-	players_label.text = "\n".join(lines)
+	scoreboard.refresh(game, game.last_result if game.is_finished else {})
 
 
 ## F11: 시험 모드 ↔ 실전 모드. 고른 모드는 저장돼서 다음에 켜도 그대로예요.

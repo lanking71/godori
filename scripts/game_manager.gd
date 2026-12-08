@@ -1,10 +1,12 @@
 class_name GameManager
 extends Node
 ## 게임 규칙 담당이에요. 화면은 모르고, "누구 차례인지, 누가 무슨 패를 가졌는지"만 기억해요.
-## 사람마다 돌아가며 한 장씩 가져가서, 모두 2장이 되면 한 판이 끝나요.
+## 한 사람이 2장을 연달아 친 다음, 다음 사람 차례로 넘어가요. 모두 2장이 되면 한 판이 끝나요.
 
 ## 차례가 바뀌면 하는 방송
 signal turn_changed(player: Dictionary)
+## 한 사람이 2장을 다 가지면 하는 방송 (index = 그 사람 번호, 0부터)
+signal player_done(index: int)
 ## 모두 2장씩 가지면 하는 방송
 signal round_finished(players: Array)
 
@@ -53,11 +55,15 @@ func current_player() -> Dictionary:
 	return players[current_index]
 
 
-## 지금 차례인 사람에게 카드를 주고, 다음 사람으로 넘겨요.
+## 지금 차례인 사람에게 카드를 줘요. 2장이 되면 다음 사람으로 넘겨요.
 func give_card(card: Card) -> void:
 	if is_finished:
 		return
 	current_player()["cards"].append(card)
+	if current_player()["cards"].size() < CARDS_PER_PLAYER:
+		turn_changed.emit(current_player())  # 같은 사람이 한 장 더 쳐요
+		return
+	player_done.emit(current_index)
 	if _everyone_has_enough():
 		is_finished = true
 		last_result = _decide_winner()
@@ -88,6 +94,15 @@ func _everyone_has_enough() -> bool:
 		if player["cards"].size() < CARDS_PER_PLAYER:
 			return false
 	return true
+
+
+## 이 사람 혼자의 족보 (2장을 다 가졌을 때만). 점수판에 보여줘요.
+## 암행어사·땡잡이처럼 남의 패를 봐야 하는 규칙은 마지막에 decide 에서 따져요.
+func hand_of(index: int) -> Dictionary:
+	var cards: Array = players[index]["cards"]
+	if cards.size() < CARDS_PER_PLAYER:
+		return {}
+	return HandEvaluator.evaluate(cards[0], cards[1], rules)
 
 
 ## 모두의 패를 족보 계산기에 넣어서 승자를 정해요.

@@ -102,9 +102,17 @@ func show_face_up() -> void:
 	_show_front()
 
 
+## 다 쓴 패를 흐리게 해요 (true) / 다시 밝게 해요 (false).
+## 흐린 패에 공이 멈추면 "이미 뒤집힌 패" 로 다시 쳐요.
+func set_dimmed(dimmed: bool) -> void:
+	var target := Color(0.35, 0.35, 0.35, 0.35) if dimmed else Color.WHITE
+	create_tween().tween_property(self, "modulate", target, 0.6)
+
+
 ## 시험할 때 쓰려고 만든 기능: 카드를 바로 다시 덮어요.
 func reset() -> void:
 	is_flipping = false
+	modulate = Color.WHITE
 	scale = base_scale
 	_show_back()
 
