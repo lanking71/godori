@@ -63,6 +63,13 @@ func set_owner_name(owner_name: String) -> void:
 	owner_label.text = owner_name
 
 
+## 연출 없이 바로 앞면을 보여줘요. (2번 모니터의 큰 카드에서 써요)
+func show_face_up() -> void:
+	is_flipping = false
+	scale.x = absf(scale.x) if scale.x != 0.0 else 1.0
+	_show_front()
+
+
 ## 시험할 때 쓰려고 만든 기능: 카드를 바로 다시 덮어요.
 func reset() -> void:
 	is_flipping = false

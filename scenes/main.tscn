@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/deck.gd" id="2_deck"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/mouse_simulator.gd" id="4_mouse"]
 [ext_resource type="Script" path="res://scripts/ball_marker.gd" id="5_ball"]
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="6_game"]
+[ext_resource type="Script" path="res://scripts/mat_window.gd" id="7_mat"]
+[ext_resource type="Script" path="res://scripts/reveal_spot.gd" id="8_reveal"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -16,64 +18,77 @@ offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.1, 0.35, 0.2, 1)
 
-[node name="Deck" type="Node2D" parent="."]
-position = Vector2(700, 540)
-script = ExtResource("2_deck")
-
-[node name="BallMarker" type="Node2D" parent="."]
-z_index = 10
-script = ExtResource("5_ball")
-
-[node name="GameManager" type="Node" parent="."]
-script = ExtResource("6_game")
-
-[node name="InputSource" type="Node" parent="."]
-script = ExtResource("3_input")
-
-[node name="MouseSimulator" type="Node2D" parent="InputSource"]
-script = ExtResource("4_mouse")
-
 [node name="TurnLabel" type="Label" parent="."]
-offset_left = 1170.0
-offset_top = 120.0
-offset_right = 1900.0
-offset_bottom = 200.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = 1860.0
+offset_bottom = 140.0
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 60
 text = "1번 님 차례예요"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="RevealSpot" type="Node2D" parent="."]
+position = Vector2(600, 540)
+script = ExtResource("8_reveal")
+
 [node name="InfoLabel" type="Label" parent="."]
-offset_left = 1260.0
-offset_top = 220.0
-offset_right = 1860.0
-offset_bottom = 340.0
-theme_override_font_sizes/font_size = 32
+offset_left = 60.0
+offset_top = 860.0
+offset_right = 1140.0
+offset_bottom = 1020.0
+theme_override_font_sizes/font_size = 38
 text = "공을 쳐 주세요"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PlayersLabel" type="Label" parent="."]
 offset_left = 1170.0
-offset_top = 380.0
+offset_top = 260.0
 offset_right = 1900.0
-offset_bottom = 760.0
-theme_override_font_sizes/font_size = 28
+offset_bottom = 820.0
+theme_override_font_sizes/font_size = 34
 text = "1번:"
 
 [node name="HelpLabel" type="Label" parent="."]
-offset_left = 1260.0
-offset_top = 860.0
-offset_right = 1860.0
-offset_bottom = 980.0
+offset_left = 1170.0
+offset_top = 900.0
+offset_right = 1900.0
+offset_bottom = 1040.0
 theme_override_colors/font_color = Color(0.8, 0.9, 0.8, 1)
-theme_override_font_sizes/font_size = 24
-text = "왼쪽 클릭: 공이 그 자리에 멈춤
-M 키: 인원 다시 고르기
-오른쪽 클릭 또는 R: 새로 섞기"
+theme_override_font_sizes/font_size = 22
+text = "매트 창 왼쪽 클릭: 공이 그 자리에 멈춤
+R: 새로 섞기   M: 인원 다시 고르기"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("6_game")
+
+[node name="MatWindow" type="Window" parent="."]
+size = Vector2i(960, 540)
+script = ExtResource("7_mat")
+
+[node name="MatBackground" type="ColorRect" parent="MatWindow"]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Deck" type="Node2D" parent="MatWindow"]
+position = Vector2(960, 540)
+script = ExtResource("2_deck")
+
+[node name="BallMarker" type="Node2D" parent="MatWindow"]
+z_index = 10
+script = ExtResource("5_ball")
+
+[node name="InputSource" type="Node" parent="MatWindow"]
+script = ExtResource("3_input")
+
+[node name="MouseSimulator" type="Node2D" parent="MatWindow/InputSource"]
+script = ExtResource("4_mouse")
 
 [node name="StartMenu" type="CanvasLayer" parent="."]
 layer = 5
