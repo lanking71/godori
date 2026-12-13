@@ -59,7 +59,7 @@ func _test() -> void:
 	await create_timer(0.5).timeout
 	check(picker.is_complete() and picker._picks == ["tiger_f", "dog_m"], "2명 다 고르면 완료")
 	var sent: Array = []
-	picker.finished.connect(func(list): sent.append_array(list))
+	picker.finished.connect(func(list, _used): sent.append_array(list))
 	picker.start()
 	check(sent == ["tiger_f", "dog_m"], "시작! → 고른 목록을 넘겨 줘요")
 

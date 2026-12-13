@@ -14,23 +14,25 @@ const SLIDE_TIME := 0.45
 var _current: Card
 var _tween: Tween
 ## 큰 카드 위에 "누구 패인지" 보여 주는 얼굴 + 이름
-var _who := HBoxContainer.new()
+var _who := VBoxContainer.new()
 var _who_face := TextureRect.new()
 var _who_name := Label.new()
 var _who_tween: Tween
 
 
 func _ready() -> void:
+	# 큰 카드의 왼쪽에: 위에 얼굴, 아래에 이름
 	_who.alignment = BoxContainer.ALIGNMENT_CENTER
-	_who.add_theme_constant_override("separation", 20)
-	_who.size = Vector2(700, 120)
-	_who.position = Vector2(-350, -390)
-	_who.pivot_offset = Vector2(350, 60)
-	_who_face.custom_minimum_size = Vector2(120, 120)
+	_who.add_theme_constant_override("separation", 6)
+	_who.size = Vector2(290, 240)
+	_who.position = Vector2(-470, -120)
+	_who.pivot_offset = Vector2(145, 120)
+	_who_face.custom_minimum_size = Vector2(130, 130)
 	_who_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_who_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_who.add_child(_who_face)
-	_who_name.add_theme_font_size_override("font_size", 72)
+	_who_name.add_theme_font_size_override("font_size", 60)
+	_who_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_who_name.add_theme_color_override("font_color", Color.WHITE)
 	_who_name.add_theme_constant_override("outline_size", 14)
 	_who_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

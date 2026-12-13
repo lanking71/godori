@@ -72,7 +72,10 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
 | `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
 | `settings_store.gd` | 설정 저장 상자 |
-| `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸) |
+| `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
+| `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
+| `tournament.gd` | 라운드 게임 점수 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
+| `score_card.gd`, `hole_overlay.gd` | 위쪽 스코어카드(9홀 한 줄 / 18홀 두 줄 + 왕관), 홀이 끝나면 5초 크게 보여 주기 |
 | `scoreboard.gd`, `celebration.gd`, `reveal_spot.gd`, `monitor_backdrop.gd` | 메인 창 그림들 |
 | `sound_board.gd`, `announcer.gd` | 효과음, 음성 안내 (Windows 한국어 음성) |
 
@@ -90,6 +93,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_mat_mapping.gd
    godot --headless -s res://tests/test_display_settings.gd
    godot --headless -s res://tests/test_character_picker.gd
+   godot --headless -s res://tests/test_tournament.gd
    ```
    "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
@@ -109,7 +113,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | 1~4 | (시작 화면) 인원 고르고 캐릭터 고르기로 |
 | Backspace / Enter | (캐릭터 고르기) 되돌리기 / 시작 |
 | Q / W / E | (시작 화면) 난이도 아마 / 프로 / 투어 |
-| R / M | 새 판 / 시작 화면으로 |
+| R / M / X | 지금 홀 다시 섞기 / 시작 화면으로 / 그만두기(확인 창) |
 
 ## 7. 코드 쓰는 약속
 

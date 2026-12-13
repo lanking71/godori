@@ -30,6 +30,31 @@ extends Node2D
 var picker := CharacterPicker.new()
 ## 지금 차례인 캐릭터의 큰 얼굴 (위쪽 차례 글씨 옆)
 var turn_banner := TurnBanner.new()
+## 홀 수(9 / 18) 고르기 화면 (캐릭터를 다 고른 다음에 나와요)
+var hole_picker := HolePicker.new()
+## 라운드 게임: 점수 장부, 위쪽 스코어카드, 홀이 끝났을 때 크게 보여 주는 화면
+var tournament := Tournament.new()
+var scorecard := ScoreCard.new()
+var hole_overlay := HoleOverlay.new()
+## 그만두기 버튼과 "정말 그만둘까요?" 확인 창 (터치 층에 있어요)
+var quit_button := Button.new()
+var quit_dialog := Control.new()
+var _quit_dim := ColorRect.new()
+var _quit_panel := Control.new()
+## 지금 라운드 게임 중인지 / 라운드가 다 끝났는지 (우승 화면)
+var _match_active := false
+var _match_over := false
+## 홀이 끝난 뒤 흐름을 끊어야 할 때(R, 그만두기, 처음으로) 올려서 기다리던 일을 그만두게 해요
+var _flow_id := 0
+var _hole_ending := false
+## 홀 시작 때 "3홀" 하고 말해 줄지
+var _hole_speech := false
+## 홀 결과 설명 (스코어카드 화면 부제) / 스코어카드 화면이 끝나면 할 일: "hole" = 다음 홀, "final" = 우승 발표
+var _hole_summary := ""
+var _overlay_mode := "hole"
+var _overlay_quit := false
+## 캐릭터는 골랐고 홀 수를 아직 안 골랐을 때 기억해 두는 캐릭터 목록
+var _pending_ids: Array = []
 ## 음성 안내 (V 키로 켜고 끄기)
 var announcer := Announcer.new()
 ## 터치 모니터용 큰 버튼 층 (다시 하기). 축하 화면보다 위에 있어요.
@@ -76,6 +101,10 @@ const LEVEL_COLORS := [Color(0.1, 0.5, 0.3), Color(0.12, 0.35, 0.6), Color(0.55,
 func _ready() -> void:
 	add_child(announcer)
 	add_child(turn_banner)
+	scorecard.visible = false
+	add_child(scorecard)
+	add_child(hole_overlay)
+	hole_overlay.finished.connect(_on_hole_overlay_finished)
 	control_window.visible = false
 	add_child(control_window)
 	control_window.window_input.connect(_on_mat_window_input)  # 터치 창에서 누른 키도 받아요
@@ -127,6 +156,13 @@ func _ready() -> void:
 	start_menu.add_child(picker)
 	picker.finished.connect(_on_characters_chosen)
 	picker.cancelled.connect(_show_count_panel)
+	# 홀 수 고르기 화면: 9홀 / 18홀을 누르면 시작해요.
+	hole_picker.sounds = sounds
+	hole_picker.visible = false
+	start_menu.add_child(hole_picker)
+	hole_picker.chosen.connect(_on_holes_chosen)
+	hole_picker.back.connect(_on_holes_back)
+	hole_picker.cancelled.connect(_show_count_panel)
 	# 1명 ~ 4명 버튼을 (5명 버튼은 숨겨요) 누르면 캐릭터 고르기로 넘어가요.
 	for i in range(player_buttons.get_child_count()):
 		var button: Button = player_buttons.get_child(i)
@@ -136,6 +172,12 @@ func _ready() -> void:
 
 ## 처음 화면을 보여줘요. 인원 버튼 아래에 난이도 버튼이 있어요. 이때는 공 신호를 받지 않아요.
 func show_start_menu() -> void:
+	_flow_id += 1  # 기다리던 홀 끝 흐름은 모두 그만둬요
+	_match_active = false
+	_match_over = false
+	hole_overlay.dismiss()
+	quit_dialog.visible = false
+	scorecard.visible = false
 	start_menu.visible = true
 	_show_count_panel()
 	restart_button.visible = false
@@ -174,6 +216,7 @@ func _choose_level(value: int, with_sound := true) -> void:
 ## 인원 고르기 화면(Panel)을 보여 주고 캐릭터 고르기 화면은 숨겨요.
 func _show_count_panel() -> void:
 	picker.visible = false
+	hole_picker.visible = false
 	start_menu.get_node("Panel").visible = true
 
 
@@ -181,29 +224,61 @@ func _show_count_panel() -> void:
 func _pick_characters(count: int) -> void:
 	sounds.play("flip")
 	start_menu.get_node("Panel").visible = false
-	picker.open(count, SettingsStore.get_value(CHARACTER_SECTION, "last", []))
+	picker.open(count, SettingsStore.get_value(CHARACTER_SECTION, "last", []),
+		int(SettingsStore.get_value(CHARACTER_SECTION, "holes", 0)))
 
 
-## 캐릭터를 다 골랐어요. 지난 선택으로 저장해 두고 게임을 시작해요.
-func _on_characters_chosen(ids: Array) -> void:
-	SettingsStore.set_values(CHARACTER_SECTION, {"last": ids})
+## 캐릭터를 다 골랐어요. "지난번 그대로" 로 골랐으면 홀 수도 지난번대로 바로 시작하고,
+## 아니면 9홀 / 18홀 고르기 화면으로 가요.
+func _on_characters_chosen(ids: Array, used_last: bool) -> void:
+	_pending_ids = ids
+	var last_holes := int(SettingsStore.get_value(CHARACTER_SECTION, "holes", 0))
+	if used_last and last_holes in Tournament.OPTIONS:
+		_start_match(ids, last_holes)
+		return
+	picker.visible = false
+	hole_picker.open(ids, last_holes)
+
+
+func _on_holes_chosen(holes: int) -> void:
+	_start_match(_pending_ids, holes)
+
+
+## 홀 수 고르기에서 "뒤로": 캐릭터 확인 화면으로 돌아가요.
+func _on_holes_back() -> void:
+	hole_picker.visible = false
+	picker.visible = true
+
+
+## 캐릭터와 홀 수가 정해졌어요. 지난 선택으로 저장해 두고 라운드 게임을 시작해요.
+func _start_match(ids: Array, holes: int) -> void:
+	SettingsStore.set_values(CHARACTER_SECTION, {"last": ids, "holes": holes})
 	game.character_ids.clear()
 	for id in ids:
 		game.character_ids.append(str(id))
+	tournament.setup(ids.size(), holes)
 	start_game(ids.size())
 
 
-## 고른 인원으로 게임을 시작해요.
+## 고른 인원으로 게임을 시작해요. (1홀부터)
 func start_game(count: int) -> void:
 	game.player_count = count
 	picker.visible = false
+	hole_picker.visible = false
 	start_menu.visible = false
 	restart_button.visible = true
-	new_round()
+	_match_active = true
+	_match_over = false
+	scorecard.visible = true
+	new_round(0)
 
 
-## 새로 섞어서 깔고, 새 판을 시작해요.
-func new_round() -> void:
+## 새로 섞어서 깔고, 새 홀(섯다 한 판)을 시작해요. first = 먼저 치는 사람 번호
+func new_round(first := 0) -> void:
+	_flow_id += 1
+	_hole_ending = false
+	_hole_speech = true
+	hole_overlay.dismiss()
 	deck.deal_animated()  # 사람이 돌리듯이 한 장씩 쫘악 → 2초 보여주고 → 엎어요
 	ball_trail.clear()
 	sounds.play("shuffle")
@@ -217,9 +292,11 @@ func new_round() -> void:
 		card.flipped.connect(_on_card_flipped)
 	reveal_spot.clear()
 	input_source.accepting = false  # 패를 다 돌리고 엎을 때까지 기다려요 (_on_deal_finished)
-	info_label.text = "패를 돌리고 있어요..."
-	game.start_round()
+	info_label.text = "%d홀 · 패를 돌리고 있어요..." % tournament.hole
+	game.start_round(first)
+	_refresh_scorecard()
 	_update_players_label()
+	_place_restart_button(false)
 
 
 ## 패 돌리기 연출이 끝났어요 → 이제 공을 받아요.
@@ -227,7 +304,7 @@ func _on_deal_finished() -> void:
 	if start_menu.visible or game.is_finished:
 		return
 	input_source.accepting = true
-	info_label.text = "공을 쳐 주세요"
+	info_label.text = "%d홀 · 공을 쳐 주세요" % tournament.hole
 	sounds.play("turn")
 
 
@@ -248,6 +325,13 @@ func _handle_key(event: InputEvent) -> void:
 		return
 	if settings_menu.visible:
 		return  # 설정 메뉴가 열려 있을 때는 다른 키를 무시해요
+	if quit_dialog.visible:
+		# 그만둘까요? 창: Esc = 계속하기, Enter = 그만두기
+		if event.keycode == KEY_ESCAPE:
+			quit_dialog.visible = false
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			_quit_match()
+		return
 	if event.keycode == KEY_F11:
 		_toggle_test_mode()
 		return
@@ -282,6 +366,11 @@ func _handle_key(event: InputEvent) -> void:
 			calibration.remove_last()
 		return
 	if start_menu.visible:
+		# 홀 수 고르는 중: 백스페이스 = 뒤로
+		if hole_picker.visible:
+			if event.keycode == KEY_BACKSPACE:
+				_on_holes_back()
+			return
 		# 캐릭터 고르는 중: 백스페이스 = 되돌리기, 엔터 = 시작
 		if picker.visible:
 			if event.keycode == KEY_BACKSPACE:
@@ -297,9 +386,12 @@ func _handle_key(event: InputEvent) -> void:
 		return
 	match event.keycode:
 		KEY_R:
-			new_round()
+			if not _match_over:
+				new_round(tournament.first_player())  # 지금 홀을 다시 섞어서
 		KEY_M:
 			show_start_menu()
+		KEY_X:
+			_ask_quit()
 
 
 ## "공이 여기서 멈췄어요" 방송을 받으면 하는 일이에요.
@@ -352,7 +444,10 @@ func _miss(what: String) -> void:
 	var who: String = game.current_player()["name"]
 	var result := game.on_miss()
 	if game.is_finished:
-		return  # 마지막 사람이 기회를 다 써서 판이 끝났어요 (결과 글자가 나와요)
+		# 마지막 사람이 기회를 다 써서 홀이 끝났어요 (결과 글자가 나와요)
+		_remove_taken_cards()
+		_hole_over()
+		return
 	if result["forfeit"]:
 		info_label.text = "%s\n%s 차례는 기회 3번을 다 써서 끝났어요" % [what, who]
 	elif result["left"] > 0:
@@ -458,25 +553,130 @@ func _on_card_flipped(card: Card) -> void:
 	_update_players_label()
 
 
-func _on_reveal_finished() -> void:
-	# 가져간 패는 매트에서 사라지게 해요. (그 자리에 공이 멈추면 "빈 곳")
+## 가져간 패는 매트에서 사라지게 해요. (그 자리에 공이 멈추면 "빈 곳")
+func _remove_taken_cards() -> void:
 	for player in game.players:
 		for card in player["cards"]:
 			card.remove_from_mat()
 	_done_waiting.clear()
+
+
+func _on_reveal_finished() -> void:
+	_remove_taken_cards()
 	if not game.is_finished:
 		input_source.accepting = true
 		sounds.play("turn")  # 좌악~ 이 끝나면 다음 차례 "띵"
 		return
+	_hole_over()
+
+
+## 한 홀(섯다 한 판)이 끝난 뒤의 흐름이에요:
+##   결과 잠깐 보기 → 스코어카드 크게 5초 → 자동으로 다음 홀 (마지막 홀이면 우승 발표)
+##   비겨서 "다시 해요" 가 나오면 점수 없이 같은 홀을 다시 해요.
+func _hole_over() -> void:
+	if _hole_ending:
+		return
+	_hole_ending = true
+	var flow := _flow_id
 	await get_tree().create_timer(0.6).timeout
-	if not game.is_finished or _ending_text.is_empty():
-		return  # 그 사이에 R 이나 M 을 눌렀어요
+	if flow != _flow_id or not game.is_finished:
+		return  # 그 사이에 R, M, 그만두기를 눌렀어요
 	if _ending_sound != "":
 		sounds.play(_ending_sound)  # 승리 팡파레!
 		_ending_sound = ""
-	celebration.celebrate(_ending_text[0], _ending_text[1], _ending_text[2], _ending_ids)
+	if game.last_result.get("redeal", false):
+		await get_tree().create_timer(2.5).timeout
+		if flow == _flow_id:
+			new_round(tournament.first_player())  # 같은 홀을 다시
+		return
+	await get_tree().create_timer(2.4).timeout  # 이긴 줄을 잠깐 보여 줘요
+	if flow != _flow_id:
+		return
+	_overlay_quit = false
+	if tournament.is_last_hole():
+		_overlay_mode = "final"
+		hole_overlay.show_result("최종 결과", _hole_summary, tournament, game.players, 5.0, "우승 발표까지", false)
+	else:
+		_overlay_mode = "hole"
+		hole_overlay.show_result("%d홀 결과" % tournament.hole, _hole_summary, tournament, game.players, 5.0, "다음 홀까지")
+
+
+## 스코어카드 화면이 끝났어요 → 다음 홀 / 우승 발표
+func _on_hole_overlay_finished() -> void:
+	if _overlay_mode == "final":
+		_celebrate_final()
+	elif tournament.advance():
+		new_round(tournament.first_player())  # 지난 홀 1등부터 (아너)
+
+
+## 라운드 최종 우승 축하
+func _celebrate_final() -> void:
+	var winners := tournament.final_winners()
+	var ids: Array = []
+	var names: Array[String] = []
+	for i in winners:
+		ids.append(game.players[i].get("character", ""))
+		names.append(game.players[i]["name"])
+	var best: int = tournament.totals().max() if not winners.is_empty() else 0
+	var sub := "합계 %d점" % best
+	if _overlay_quit:
+		sub = "%d홀까지 · 합계 %d점" % [tournament.played_holes(), best]
+	var title := "최종 우승자를 축하합니다!" if names.size() == 1 else "공동 우승을 축하합니다!"
+	var big := "%s 우승!" % names[0] if names.size() == 1 else "공동 우승!"
+	_ending_ids = ids
+	_match_over = true
+	input_source.accepting = false
+	sounds.play("win")
+	celebration.celebrate(title, big, sub, ids)
 	_place_restart_button(true)  # 축하 화면에서는 다시 하기 버튼을 크게, 가운데 아래에
-	_ending_text = []
+	announcer.say("%s %s. %s" % [title, big, sub])
+
+
+## 스코어카드를 다시 그려요 (점수가 바뀌었거나 새 홀이 시작될 때)
+func _refresh_scorecard() -> void:
+	if not _match_active:
+		return
+	scorecard.show_current = true
+	_layout_scorecard()
+
+
+## 위쪽 스코어카드 자리와 크기. 가로 화면에서는 아래 점수판을 그만큼 내려요.
+func _layout_scorecard() -> void:
+	var two_lines := tournament.holes_total > ScoreCard.COLUMNS
+	if _portrait:
+		scorecard.position = Vector2(40, 142)
+		scorecard.setup(tournament, game.players, 1000.0, 30.0 if two_lines else 50.0)
+	else:
+		scorecard.position = Vector2(1100, 118)
+		scorecard.setup(tournament, game.players, 780.0, 30.0 if two_lines else 44.0)
+		_place(scoreboard, Rect2(1100, scorecard.position.y + scorecard.size.y + 12.0, 780, 540))
+
+
+## 그만두기: 먼저 확인 창을 보여 줘요
+func _ask_quit() -> void:
+	if not _match_active or _match_over or start_menu.visible:
+		return
+	sounds.play("flip")
+	quit_dialog.visible = true
+
+
+## 확인: 지금까지 점수로 결과 화면을 보여 줘요. (끝난 홀이 하나도 없으면 처음 화면으로)
+func _quit_match() -> void:
+	quit_dialog.visible = false
+	_flow_id += 1
+	input_source.accepting = false
+	reveal_spot.clear()
+	hole_overlay.dismiss()
+	if tournament.played_holes() == 0:
+		show_start_menu()
+		return
+	_overlay_mode = "final"
+	_overlay_quit = true
+	_hole_ending = true
+	turn_label.text = "그만뒀어요"
+	_set_turn_face("")
+	hole_overlay.show_result("지금까지 결과", "%d홀까지 했어요" % tournament.played_holes(),
+		tournament, game.players, 5.0, "우승 발표까지", false)
 
 
 func _on_turn_changed(_player: Dictionary) -> void:
@@ -491,9 +691,13 @@ func _turn_speech() -> String:
 	if game.is_finished or game.players.is_empty():
 		return ""
 	var player := game.current_player()
+	var prefix := ""
+	if _hole_speech and _match_active:
+		prefix = "%d홀. " % tournament.hole
+		_hole_speech = false
 	if int(player["slots"]) == 0:
-		return "%s 차례예요." % player["name"]
-	return "%s, 두 번째 패를 쳐 주세요." % player["name"]
+		return prefix + "%s 차례예요." % player["name"]
+	return prefix + "%s, 두 번째 패를 쳐 주세요." % player["name"]
 
 
 ## 위쪽 큰 글자: 누구 차례 · 몇 번째 패 · 남은 기회
@@ -516,43 +720,46 @@ func _set_turn_face(id: String) -> void:
 
 func _on_round_finished(_players: Array) -> void:
 	var result := game.last_result
-	_ending_ids = []
 	_set_turn_face("")
+	var speech := ""
 	if result["redeal"]:
 		turn_label.text = "다시 해요!"
 		_ending_sound = "draw"
-		_ending_text = ["다시 해요!", result["reason"], _restart_hint()]
+		_hole_summary = "다시 해요!"
 		info_label.text = ("%s 다시 해요" if result["reason"].ends_with("서")
 			else "%s 이(가) 나와서 다시 해요") % result["reason"]
-	elif game.players.size() == 1:
-		var hand: Dictionary = result["results"][0]
-		turn_label.text = "내 족보: %s" % hand["name"]
-		_ending_ids = [game.players[0].get("character", "")]
-		_set_turn_face(_ending_ids[0])
-		turn_banner.pop()
-		_ending_sound = "win"
-		_ending_text = ["축하합니다!", hand["name"], "족보 점수 %d" % hand["score"]]
-		info_label.text = _restart_hint()
+		speech = "다시 해요."
 	else:
+		# 이긴 사람 +1점 (비기면 비긴 사람 모두 +1점). 점수 장부에 적어요.
+		var winners: Array[int] = []
 		var winner_names: Array[String] = []
+		var winner_ids: Array[String] = []
 		for i in result["winners"]:
+			winners.append(i)
 			winner_names.append(game.players[i]["name"])
-			_ending_ids.append(game.players[i].get("character", ""))
+			winner_ids.append(game.players[i].get("character", ""))
+		tournament.record_hole(winners)
 		var best: Dictionary = result["results"][result["winners"][0]]
-		if winner_names.size() == 1:
-			turn_label.text = "%s 우승! (%s)" % [winner_names[0], best["name"]]
-			_set_turn_face(_ending_ids[0])
-			turn_banner.pop()
-			_ending_sound = "win"
-			_ending_text = ["최종 우승자를 축하합니다!", "%s 우승!" % winner_names[0], best["name"]]
+		_ending_sound = "win"
+		if game.players.size() == 1:
+			turn_label.text = "내 족보: %s" % best["name"]
+			_hole_summary = "내 족보: %s · +1점" % best["name"]
+			speech = "내 족보는 %s." % best["name"]
+		elif winner_names.size() == 1:
+			turn_label.text = "%s 이(가) 이겼어요! (%s)" % [winner_names[0], best["name"]]
+			_hole_summary = "%s 승리! (%s) · +1점" % [winner_names[0], best["name"]]
+			speech = "%s 이겼어요. %s." % [winner_names[0], best["name"]]
 		else:
-			turn_label.text = "무승부! (%s)" % ", ".join(winner_names)
-			_ending_sound = "win"
-			_ending_text = ["공동 우승을 축하합니다!", "공동 우승!", best["name"]]
-		info_label.text = _restart_hint()
+			turn_label.text = "비겼어요! (%s)" % ", ".join(winner_names)
+			_hole_summary = "비겼어요! %s 모두 +1점" % " · ".join(winner_names)
+			speech = "비겼어요. %s." % ", ".join(winner_names)
+		if winner_ids.size() == 1:
+			_set_turn_face(winner_ids[0])
+			turn_banner.pop()
+		info_label.text = "잠시 뒤 스코어카드를 보여 드려요"
+	_refresh_scorecard()
 	_update_players_label()
-	if not _ending_text.is_empty():
-		announcer.say("%s %s. %s" % [_ending_text[0], _ending_text[1], _ending_text[2]])
+	announcer.say(speech)
 
 
 ## 오른쪽 점수판을 다시 그려요.
@@ -631,28 +838,33 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	_apply_rotation(screen, rotation)
 	var stage: Rect2
 	if portrait:
-		# 위: 제목 → 큰 패 무대 → 안내 글씨 → 점수판 → 접속 상태 → 도움말
-		stage = Rect2(40, 170, 1000, 760)
+		# 위: 제목 → 스코어카드 → 안내 글씨 → 큰 패 무대 → 점수판 → 접속 상태 → 도움말
+		stage = Rect2(40, 580, 1000, 510)
 		turn_label.add_theme_font_size_override("font_size", 44)
 		turn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		reveal_spot.position = stage.get_center()
-		_place(info_label, Rect2(40, 945, 1000, 140))
-		_place(scoreboard, Rect2(40, 1095, 1000, 650))
+		info_label.add_theme_font_size_override("font_size", 34)
+		_place(info_label, Rect2(40, 478, 1000, 96))
+		_place(scoreboard, Rect2(40, 1100, 1000, 640))
 		_place(tracker_label, Rect2(40, 1755, 1000, 66))
 		_place(help_label, Rect2(40, 1825, 1000, 85))
 
 	else:
-		stage = Rect2(60, 160, 980, 720)
+		# 왼쪽: 큰 패 무대 / 오른쪽: 스코어카드 + 점수판 (점수판 자리는 _layout_scorecard 가 정해요)
+		stage = Rect2(60, 125, 980, 770)
 		turn_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-		reveal_spot.position = Vector2(550, 520)
-		_place(info_label, Rect2(60, 895, 980, 155))
-		_place(scoreboard, Rect2(1100, 165, 780, 700))
-		_place(tracker_label, Rect2(1100, 878, 780, 66))
-		_place(help_label, Rect2(1100, 950, 780, 112))
+		reveal_spot.position = Vector2(550, 510)
+		info_label.add_theme_font_size_override("font_size", 36)
+		_place(info_label, Rect2(60, 897, 980, 90))
+		_place(scoreboard, Rect2(1100, 460, 780, 540))
+		_place(tracker_label, Rect2(1100, 1002, 780, 30))
+		_place(help_label, Rect2(1100, 1032, 780, 46))
 
 	_screen_size = screen
 	_portrait = portrait
 	_layout_turn()
+	_layout_scorecard()
+	hole_overlay.fit_screen(screen)
 	_place_restart_button(celebration.visible)
 	# 아래 안내 글씨(연결 상태, 키)는 F2 에서 켤 때만 보여요
 	tracker_label.visible = display.show_info
@@ -682,7 +894,7 @@ func _apply_rotation(screen: Vector2, rotation: int) -> void:
 			transform = Transform2D(-PI / 2, Vector2(0, screen.x))
 	get_window().canvas_transform = transform
 	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
-	for layer in [start_menu, settings_menu, celebration, touch_layer]:
+	for layer in [start_menu, settings_menu, celebration, touch_layer, hole_overlay]:
 		layer.transform = transform
 
 
@@ -703,6 +915,7 @@ func _center_menu(screen: Vector2) -> void:
 	var pos := Vector2((screen.x - 1000) / 2.0, (screen.y - 877) / 2.0)
 	start_menu.get_node("Panel").position = pos
 	picker.position = pos
+	hole_picker.position = pos
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -729,20 +942,37 @@ func _hole_warning() -> String:
 
 ## 다시 하기 버튼 자리. big = 축하 화면 위 (가운데 아래, 더 크게)
 func _place_restart_button(big: bool) -> void:
+	# 그만두기 버튼은 라운드 게임 중에만 (축하 화면에서는 숨겨요)
+	quit_button.visible = restart_button.visible and _match_active and not big and not _match_over
 	if _control_on:
-		# 터치 창: 가운데에 아주 크게
-		_place(restart_button, Rect2(510, 520, 900, 300))
+		# 터치 창: 가운데에 아주 크게, 그 아래에 그만두기
+		_place(restart_button, Rect2(510, 480, 900, 280))
 		restart_button.add_theme_font_size_override("font_size", 96)
+		_place(quit_button, Rect2(560, 810, 800, 120))
+		quit_button.add_theme_font_size_override("font_size", 56)
 	elif big:
 		var w := 620.0
 		_place(restart_button, Rect2((_screen_size.x - w) / 2.0, _screen_size.y * (0.8 if _portrait else 0.78), w, 150))
 		restart_button.add_theme_font_size_override("font_size", 58)
 	elif _portrait:
-		_place(restart_button, Rect2(290, 1765, 500, 130))
-		restart_button.add_theme_font_size_override("font_size", 50)
-	else:
-		_place(restart_button, Rect2(1290, 900, 400, 130))
+		_place(restart_button, Rect2(40, 1765, 480, 130))
 		restart_button.add_theme_font_size_override("font_size", 46)
+		_place(quit_button, Rect2(560, 1765, 480, 130))
+		quit_button.add_theme_font_size_override("font_size", 46)
+	else:
+		_place(restart_button, Rect2(60, 992, 420, 80))
+		restart_button.add_theme_font_size_override("font_size", 38)
+		_place(quit_button, Rect2(500, 992, 420, 80))
+		quit_button.add_theme_font_size_override("font_size", 38)
+	_place_quit_dialog()
+
+
+## "그만둘까요?" 창을 화면 가운데에 놓아요
+func _place_quit_dialog() -> void:
+	var screen := Vector2(ControlWindow.DESIGN_SIZE) if _control_on else _screen_size
+	_quit_dim.size = Vector2(maxf(screen.x, screen.y), maxf(screen.x, screen.y)) + Vector2(400, 400)
+	_quit_dim.position = Vector2(-200, -200)
+	_quit_panel.position = (screen - _quit_panel.size) / 2.0
 
 
 ## 3번 화면(터치 메뉴)을 켜거나 꺼요. 켜면 처음 메뉴·설정 메뉴·다시 하기 버튼을 그 창으로 옮겨요.
@@ -796,6 +1026,68 @@ func _build_touch_layer() -> void:
 		show_start_menu())
 	restart_button.visible = false
 	touch_layer.add_child(restart_button)
+	# 그만두기 버튼 + 확인 창
+	quit_button.text = "■  그만두기"
+	quit_button.focus_mode = Control.FOCUS_NONE
+	_style_button(quit_button, Color(0.25, 0.28, 0.32), Color(0.75, 0.8, 0.85))
+	quit_button.pressed.connect(_ask_quit)
+	quit_button.visible = false
+	touch_layer.add_child(quit_button)
+	_build_quit_dialog()
+
+
+## "그만둘까요?" 확인 창: [계속하기] [그만두기]
+func _build_quit_dialog() -> void:
+	quit_dialog.visible = false
+	quit_dialog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quit_dim.color = Color(0, 0, 0, 0.75)
+	_quit_dim.mouse_filter = Control.MOUSE_FILTER_STOP  # 뒤의 버튼이 눌리지 않게 막아요
+	quit_dialog.add_child(_quit_dim)
+	_quit_panel.size = Vector2(860, 440)
+	var back := Panel.new()
+	back.size = _quit_panel.size
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.16, 0.12)
+	style.border_color = Color(1, 0.85, 0.4)
+	style.set_border_width_all(6)
+	style.set_corner_radius_all(36)
+	back.add_theme_stylebox_override("panel", style)
+	_quit_panel.add_child(back)
+	var title := Label.new()
+	title.text = "그만할까요?"
+	title.add_theme_font_size_override("font_size", 72)
+	title.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.position = Vector2(0, 40)
+	title.size = Vector2(860, 100)
+	_quit_panel.add_child(title)
+	var note := Label.new()
+	note.text = "지금까지 점수로 결과를 보여 줄게요."
+	note.add_theme_font_size_override("font_size", 38)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.position = Vector2(0, 150)
+	note.size = Vector2(860, 70)
+	_quit_panel.add_child(note)
+	var keep := Button.new()
+	keep.text = "계속하기"
+	keep.position = Vector2(50, 270)
+	keep.size = Vector2(360, 130)
+	var leave := Button.new()
+	leave.text = "그만두기"
+	leave.position = Vector2(450, 270)
+	leave.size = Vector2(360, 130)
+	for button in [keep, leave]:
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 56)
+		_quit_panel.add_child(button)
+	_style_button(keep, Color(0.12, 0.5, 0.25), Color(1, 0.85, 0.4))
+	_style_button(leave, Color(0.7, 0.2, 0.15), Color(1, 0.85, 0.4))
+	keep.pressed.connect(func():
+		sounds.play("flip", 0.8)
+		quit_dialog.visible = false)
+	leave.pressed.connect(_quit_match)
+	quit_dialog.add_child(_quit_panel)
+	touch_layer.add_child(quit_dialog)
 
 
 ## 버튼 모양: 둥근 모서리, 금색 테두리, 누르면 조금 밝게

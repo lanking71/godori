@@ -8,8 +8,9 @@ extends Control
 ## 이 화면은 "누가 어떤 캐릭터인지" 만 정해서 알려 줘요. (finished 방송)
 ## 게임 이름 바꾸기 등은 다른 곳에서 해요.
 
-## "시작!" 을 눌렀어요. ids = 1번 자리부터 캐릭터 id 목록
-signal finished(ids: Array)
+## "시작!" 을 눌렀어요. ids = 1번 자리부터 캐릭터 id 목록,
+## used_last = "지난번 캐릭터 그대로" 로 정한 것인지 (그러면 홀 수도 지난번 그대로 써요)
+signal finished(ids: Array, used_last: bool)
 ## "처음으로" 를 눌렀어요 (인원 다시 고르기)
 signal cancelled
 
@@ -29,6 +30,10 @@ var _picks: Array[String] = []
 ## "지난번 캐릭터 그대로" 에 쓸 지난 선택
 var _last: Array[String] = []
 var _busy := false  # 카드가 통통 튀는 동안은 다른 카드를 못 눌러요
+## 지난번 홀 수 (9 / 18, 없으면 0). "지난번 그대로" 로 정했을 때 확인 화면에 보여 줘요.
+var _last_holes := 0
+var _used_last := false
+var _holes_note: Label
 
 var _header: Label
 var _pick_box: Control
@@ -49,8 +54,10 @@ func _ready() -> void:
 
 
 ## 화면을 열어요. count = 인원, last = 지난번에 고른 캐릭터 id 목록 (없으면 빈 목록)
-func open(count: int, last: Array = []) -> void:
+func open(count: int, last: Array = [], last_holes := 0) -> void:
 	_count = clampi(count, GameManager.MIN_PLAYERS, GameManager.MAX_PLAYERS)
+	_last_holes = last_holes
+	_used_last = false
 	_picks.clear()
 	_last.clear()
 	for id in last:
@@ -81,6 +88,7 @@ func undo() -> void:
 	if _busy or _picks.is_empty():
 		return
 	_picks.pop_back()
+	_used_last = false
 	_play("flip", 0.8)
 	_refresh()
 
@@ -89,7 +97,7 @@ func start() -> void:
 	if _busy or not is_complete():
 		return
 	_play("turn")
-	finished.emit(_picks.duplicate())
+	finished.emit(_picks.duplicate(), _used_last)
 
 
 ## 카드를 눌렀어요: 살짝 커졌다 작아진 뒤 그 자리에 정해져요.
@@ -105,6 +113,7 @@ func pick(id: String) -> void:
 	tween.tween_property(card, "scale", Vector2.ONE, POP_TIME).set_trans(Tween.TRANS_SINE)
 	await tween.finished
 	_picks.append(id)
+	_used_last = false
 	_busy = false
 	_refresh()
 
@@ -115,6 +124,7 @@ func _use_last() -> void:
 	_picks.clear()
 	for id in _last:
 		_picks.append(id)
+	_used_last = true
 	_play("deal")
 	_refresh()
 
@@ -154,7 +164,9 @@ func _build() -> void:
 	_confirm_row.position = Vector2(0, 125)
 	_confirm_row.size = Vector2(1000, 400)
 	_confirm_box.add_child(_confirm_row)
-	_start_button = _make_button("시작!", 84, Color(0.12, 0.5, 0.25), Rect2(250, 570, 500, 190))
+	_holes_note = _make_label("", 32, Rect2(0, 525, 1000, 44), Color(1, 0.8, 0.5))
+	_confirm_box.add_child(_holes_note)
+	_start_button = _make_button("시작!", 84, Color(0.12, 0.5, 0.25), Rect2(250, 580, 500, 190))
 	_start_button.pressed.connect(start)
 	_confirm_box.add_child(_start_button)
 
@@ -260,6 +272,7 @@ func _refresh() -> void:
 	_last_button.visible = _picks.is_empty() and has_usable_last()
 	if done:
 		_header.text = "모두 정했어요! 이대로 시작할까요?"
+		_holes_note.text = "지난번처럼 %d홀로 시작해요" % _last_holes if _used_last and _last_holes in Tournament.OPTIONS else ""
 		_fill_confirm()
 		return
 	_header.text = "%d번 플레이어, 캐릭터를 골라 주세요!" % (_picks.size() + 1)

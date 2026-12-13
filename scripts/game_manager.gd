@@ -45,8 +45,8 @@ var current_index := 0
 var is_finished := false
 
 
-## 새 판을 시작해요.
-func start_round() -> void:
+## 새 판을 시작해요. first_index = 먼저 치는 사람 번호 (0부터. 라운드 게임에서 지난 홀 1등부터 칠 때 써요)
+func start_round(first_index := 0) -> void:
 	player_count = clampi(player_count, MIN_PLAYERS, MAX_PLAYERS)
 	players.clear()
 	# 캐릭터를 골랐으면 캐릭터 이름, 아니면 "1번"
@@ -55,7 +55,7 @@ func start_round() -> void:
 		var id := character_ids[i] if use_characters else ""
 		players.append({"name": Characters.name_of(id) if use_characters else "%d번" % (i + 1),
 			"character": id, "cards": [], "slots": 0, "misses": 0})
-	current_index = 0
+	current_index = clampi(first_index, 0, player_count - 1)
 	is_finished = false
 	last_result = {}
 	turn_changed.emit(current_player())

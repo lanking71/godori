@@ -37,7 +37,7 @@ func refresh(game: GameManager, result: Dictionary = {}) -> void:
 			hand_text = hand["name"]
 			detail = "족보 점수 %d" % hand["score"] if hand["score"] >= 0 else "패가 모자라요"
 			if is_winner:
-				detail = "★ 우승 ★"
+				detail = "★ 이겼어요 ★"
 		elif cards.size() >= 2:
 			var hand := game.hand_of(i)
 			hand_text = hand.get("name", "")
