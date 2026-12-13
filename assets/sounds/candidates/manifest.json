@@ -1,0 +1,419 @@
+{
+ "items": [
+  {
+   "name": "flip",
+   "letter": "a",
+   "file": "flip_a.mp3",
+   "prompt": "a single hanafuda card slapped down hard on a wooden table, crisp snap",
+   "seconds": 0.6,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "flip",
+   "letter": "b",
+   "file": "flip_b.mp3",
+   "prompt": "a single hanafuda card slapped down hard on a wooden table, crisp snap",
+   "seconds": 0.6,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "flip",
+   "letter": "c",
+   "file": "flip_c.mp3",
+   "prompt": "a single hanafuda card slapped down hard on a wooden table, crisp snap",
+   "seconds": 0.6,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "slide",
+   "letter": "a",
+   "file": "slide_a.mp3",
+   "prompt": "a hand sweeping a playing card smoothly across a felt table, long soft whoosh ending with a gentle tap",
+   "seconds": 0.8,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "slide",
+   "letter": "b",
+   "file": "slide_b.mp3",
+   "prompt": "a hand sweeping a playing card smoothly across a felt table, long soft whoosh ending with a gentle tap",
+   "seconds": 0.8,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "slide",
+   "letter": "c",
+   "file": "slide_c.mp3",
+   "prompt": "a hand sweeping a playing card smoothly across a felt table, long soft whoosh ending with a gentle tap",
+   "seconds": 0.8,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "deal",
+   "letter": "a",
+   "file": "deal_a.mp3",
+   "prompt": "playing card swiftly sliding across felt table, whoosh",
+   "seconds": 0.5,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "deal",
+   "letter": "b",
+   "file": "deal_b.mp3",
+   "prompt": "playing card swiftly sliding across felt table, whoosh",
+   "seconds": 0.5,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "deal",
+   "letter": "c",
+   "file": "deal_c.mp3",
+   "prompt": "playing card swiftly sliding across felt table, whoosh",
+   "seconds": 0.5,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "shuffle",
+   "letter": "a",
+   "file": "shuffle_a.mp3",
+   "prompt": "deck of thick paper cards being shuffled quickly",
+   "seconds": 1.2,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "shuffle",
+   "letter": "b",
+   "file": "shuffle_b.mp3",
+   "prompt": "deck of thick paper cards being shuffled quickly",
+   "seconds": 1.2,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "shuffle",
+   "letter": "c",
+   "file": "shuffle_c.mp3",
+   "prompt": "deck of thick paper cards being shuffled quickly",
+   "seconds": 1.2,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "turn",
+   "letter": "a",
+   "file": "turn_a.mp3",
+   "prompt": "a single short bright bell ding, clean notification chime",
+   "seconds": 0.8,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "turn",
+   "letter": "b",
+   "file": "turn_b.mp3",
+   "prompt": "a single short bright bell ding, clean notification chime",
+   "seconds": 0.8,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "turn",
+   "letter": "c",
+   "file": "turn_c.mp3",
+   "prompt": "a single short bright bell ding, clean notification chime",
+   "seconds": 0.8,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "miss",
+   "letter": "a",
+   "file": "miss_a.mp3",
+   "prompt": "a short sad descending wah wah trombone, light-hearted fail sound",
+   "seconds": 1.2,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "miss",
+   "letter": "b",
+   "file": "miss_b.mp3",
+   "prompt": "a short sad descending wah wah trombone, light-hearted fail sound",
+   "seconds": 1.2,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "miss",
+   "letter": "c",
+   "file": "miss_c.mp3",
+   "prompt": "a short sad descending wah wah trombone, light-hearted fail sound",
+   "seconds": 1.2,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "win",
+   "letter": "a",
+   "file": "win_a.mp3",
+   "prompt": "triumphant short fanfare with bright trumpets and a cymbal shimmer, celebration victory",
+   "seconds": 2.5,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "win",
+   "letter": "b",
+   "file": "win_b.mp3",
+   "prompt": "triumphant short fanfare with bright trumpets and a cymbal shimmer, celebration victory",
+   "seconds": 2.5,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "win",
+   "letter": "c",
+   "file": "win_c.mp3",
+   "prompt": "triumphant short fanfare with bright trumpets and a cymbal shimmer, celebration victory",
+   "seconds": 2.5,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "draw",
+   "letter": "a",
+   "file": "draw_a.mp3",
+   "prompt": "two soft neutral chime notes, ding dong, gentle tie game sound",
+   "seconds": 1.2,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "draw",
+   "letter": "b",
+   "file": "draw_b.mp3",
+   "prompt": "two soft neutral chime notes, ding dong, gentle tie game sound",
+   "seconds": 1.2,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "draw",
+   "letter": "c",
+   "file": "draw_c.mp3",
+   "prompt": "two soft neutral chime notes, ding dong, gentle tie game sound",
+   "seconds": 1.2,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "hand_kkeut",
+   "letter": "a",
+   "file": "hand_kkeut_a.mp3",
+   "prompt": "a light cute pop with a soft card tap, small reveal sound",
+   "seconds": 0.6,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "hand_kkeut",
+   "letter": "b",
+   "file": "hand_kkeut_b.mp3",
+   "prompt": "a light cute pop with a soft card tap, small reveal sound",
+   "seconds": 0.6,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "hand_kkeut",
+   "letter": "c",
+   "file": "hand_kkeut_c.mp3",
+   "prompt": "a light cute pop with a soft card tap, small reveal sound",
+   "seconds": 0.6,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "hand_good",
+   "letter": "a",
+   "file": "hand_good_a.mp3",
+   "prompt": "sparkling magical chime glissando with twinkling bells, happy reveal",
+   "seconds": 1.2,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "hand_good",
+   "letter": "b",
+   "file": "hand_good_b.mp3",
+   "prompt": "sparkling magical chime glissando with twinkling bells, happy reveal",
+   "seconds": 1.2,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "hand_good",
+   "letter": "c",
+   "file": "hand_good_c.mp3",
+   "prompt": "sparkling magical chime glissando with twinkling bells, happy reveal",
+   "seconds": 1.2,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "hand_ddaeng",
+   "letter": "a",
+   "file": "hand_ddaeng_a.mp3",
+   "prompt": "powerful deep impact boom followed by a golden shimmering chord, dramatic hit",
+   "seconds": 1.8,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "hand_ddaeng",
+   "letter": "b",
+   "file": "hand_ddaeng_b.mp3",
+   "prompt": "powerful deep impact boom followed by a golden shimmering chord, dramatic hit",
+   "seconds": 1.8,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "hand_ddaeng",
+   "letter": "c",
+   "file": "hand_ddaeng_c.mp3",
+   "prompt": "powerful deep impact boom followed by a golden shimmering chord, dramatic hit",
+   "seconds": 1.8,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "hand_gwang",
+   "letter": "a",
+   "file": "hand_gwang_a.mp3",
+   "prompt": "epic golden fanfare with sparkling chime and firework burst",
+   "seconds": 3.0,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "hand_gwang",
+   "letter": "b",
+   "file": "hand_gwang_b.mp3",
+   "prompt": "epic golden fanfare with sparkling chime and firework burst",
+   "seconds": 3.0,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "hand_gwang",
+   "letter": "c",
+   "file": "hand_gwang_c.mp3",
+   "prompt": "epic golden fanfare with sparkling chime and firework burst",
+   "seconds": 3.0,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "select",
+   "letter": "a",
+   "file": "select_a.mp3",
+   "prompt": "a cheerful soft pop click, cute button select sound",
+   "seconds": 0.5,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "select",
+   "letter": "b",
+   "file": "select_b.mp3",
+   "prompt": "a cheerful soft pop click, cute button select sound",
+   "seconds": 0.5,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "select",
+   "letter": "c",
+   "file": "select_c.mp3",
+   "prompt": "a cheerful soft pop click, cute button select sound",
+   "seconds": 0.5,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "cancel",
+   "letter": "a",
+   "file": "cancel_a.mp3",
+   "prompt": "a soft low click, gentle back button sound",
+   "seconds": 0.5,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "cancel",
+   "letter": "b",
+   "file": "cancel_b.mp3",
+   "prompt": "a soft low click, gentle back button sound",
+   "seconds": 0.5,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "cancel",
+   "letter": "c",
+   "file": "cancel_c.mp3",
+   "prompt": "a soft low click, gentle back button sound",
+   "seconds": 0.5,
+   "influence": 0.7,
+   "dry": false
+  },
+  {
+   "name": "start",
+   "letter": "a",
+   "file": "start_a.mp3",
+   "prompt": "a bright upbeat whoosh with a rising chime, game start sound",
+   "seconds": 1.5,
+   "influence": 0.3,
+   "dry": false
+  },
+  {
+   "name": "start",
+   "letter": "b",
+   "file": "start_b.mp3",
+   "prompt": "a bright upbeat whoosh with a rising chime, game start sound",
+   "seconds": 1.5,
+   "influence": 0.5,
+   "dry": false
+  },
+  {
+   "name": "start",
+   "letter": "c",
+   "file": "start_c.mp3",
+   "prompt": "a bright upbeat whoosh with a rising chime, game start sound",
+   "seconds": 1.5,
+   "influence": 0.7,
+   "dry": false
+  }
+ ],
+ "picked": {
+  "miss": "c",
+  "win": "a",
+  "hand_ddaeng": "a",
+  "hand_gwang": "a",
+  "select": "c",
+  "cancel": "c",
+  "start": "c"
+ },
+ "version": 1
+}

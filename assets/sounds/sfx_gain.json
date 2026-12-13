@@ -9,13 +9,16 @@
   "deal": -3.1,
   "shuffle": -3.6,
   "turn": -4.5,
-  "miss": -14.8,
-  "win": -6.7,
+  "miss": -12.2,
+  "win": -7.6,
   "draw": -6.5,
   "hand_kkeut": -2.7,
   "hand_good": -6.6,
-  "hand_ddaeng": -3.8,
-  "hand_gwang": -4.6
+  "hand_ddaeng": -10.9,
+  "hand_gwang": -3.6,
+  "select": -8.6,
+  "cancel": -0.6,
+  "start": -11.3
  },
  "measured": {
   "voice_median_db": -17.8,
@@ -25,13 +28,16 @@
    "deal": -19.9,
    "shuffle": -19.4,
    "turn": -18.5,
-   "miss": -8.2,
-   "win": -16.3,
+   "miss": -10.8,
+   "win": -15.4,
    "draw": -16.5,
    "hand_kkeut": -20.3,
    "hand_good": -16.4,
-   "hand_ddaeng": -19.2,
-   "hand_gwang": -18.4
+   "hand_ddaeng": -12.1,
+   "hand_gwang": -19.4,
+   "select": -14.4,
+   "cancel": -22.4,
+   "start": -11.7
   }
  }
 }
