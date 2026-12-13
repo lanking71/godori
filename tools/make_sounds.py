@@ -1,11 +1,13 @@
 """섯다 게임 효과음을 직접 만들어요. (저작권 걱정 없는, 우리가 만든 소리)
 
 실행: python tools/make_sounds.py   (numpy 가 필요해요: pip install numpy)
+      python tools/make_sounds.py hand   (족보 등급 소리 4개만 다시 만들기)
 결과: assets/sounds/*.wav
 
 소리는 "숫자로 그린 파도"예요. 1초에 44100개 숫자를 만들어서 스피커를 흔들어요.
 """
 import os
+import sys
 import wave
 
 import numpy as np
@@ -147,8 +149,84 @@ def draw() -> np.ndarray:
     return mix(1.0, (0.0, tone(659.25, 0.5)), (0.25, tone(523.25, 0.7)))
 
 
+# ---- 족보 등급별 패 공개 소리 (끗 / 좋은 끗 / 땡 / 광땡) ----
+
+def highpass(x: np.ndarray, amount: float) -> np.ndarray:
+    """낮은 소리를 깎아서 '치지직' 같은 높은 소리만 남겨요"""
+    return x - lowpass(x, amount)
+
+
+def rising(seconds: float, f0: float, f1: float) -> np.ndarray:
+    """위이잉~ 점점 높아지는 소리 (기대감을 키워요)"""
+    x = t(seconds)
+    freq = np.linspace(f0, f1, len(x))
+    phase = 2 * np.pi * np.cumsum(freq) / RATE
+    s = np.sin(phase) + 0.3 * np.sin(2 * phase)
+    return s * envelope(len(x), 0.05, 0.05) * np.linspace(0.2, 1.0, len(x))
+
+
+def boom(seconds: float, freq: float) -> np.ndarray:
+    """쿵! 하고 울리는 낮은 소리 (처음엔 높았다가 쑥 내려가요)"""
+    x = t(seconds)
+    sweep = freq * (1 + 2 * np.exp(-12 * x))
+    thump = np.sin(2 * np.pi * np.cumsum(sweep) / RATE) * np.exp(-5 * x)
+    rumble = lowpass(noise(seconds), 0.08) * np.exp(-9 * x) * 2.0
+    return thump + rumble
+
+
+def crackle(seconds: float = 0.25) -> np.ndarray:
+    """불꽃놀이 '파바박'"""
+    return highpass(noise(seconds), 0.4) * np.exp(-18 * t(seconds))
+
+
+def hand_kkeut() -> np.ndarray:
+    # 끗: 가볍게 '퐁' + 카드 탁
+    x = t(0.3)
+    pop = np.sin(2 * np.pi * np.cumsum(np.linspace(520, 300, len(x))) / RATE) * np.exp(-14 * x)
+    return mix(0.35, (0.0, pop), (0.0, card_snap(0.05) * 0.8))
+
+
+def hand_good() -> np.ndarray:
+    # 좋은 끗: 반짝반짝 '띠리링~'
+    notes = [1046.5, 1318.5, 1568.0, 2093.0]
+    parts = [(i * 0.09, tone(f, 0.7, harmonics=(1.0, 0.35, 0.15), decay=5.0)) for i, f in enumerate(notes)]
+    shimmer = highpass(noise(0.6), 0.3) * np.exp(-6 * t(0.6)) * 0.35
+    parts.append((0.28, shimmer))
+    return mix(1.1, *parts)
+
+
+def hand_ddaeng() -> np.ndarray:
+    # 땡: 위이잉 → 쿵! → 금빛 화음 '짜잔'
+    chord = sum(tone(f, 1.1, harmonics=(1.0, 0.5, 0.3, 0.15), decay=3.0) for f in (784.0, 987.8, 1174.7)) * 0.6
+    shimmer = highpass(noise(0.8), 0.3) * np.exp(-4 * t(0.8)) * 0.4
+    return mix(1.6, (0.0, rising(0.35, 300, 1100) * 0.5), (0.34, boom(0.9, 80) * 1.1),
+               (0.36, chord), (0.4, shimmer))
+
+
+def hand_gwang() -> np.ndarray:
+    # 광땡: 길게 차오르다가 → 큰 쿵! → 웅장한 화음 → 불꽃놀이 휘익, 파바박
+    parts = [(0.0, rising(1.0, 150, 1400) * 0.55), (1.0, boom(1.4, 55) * 1.3)]
+    for i, f in enumerate((523.25, 659.25, 783.99, 1046.5)):
+        parts.append((1.02 + i * 0.06, tone(f, 1.9, harmonics=(1.0, 0.5, 0.3, 0.15), decay=1.8) * 0.7))
+    parts.append((1.02, tone(1568.0, 1.9, decay=1.8) * 0.35))
+    for start in (1.5, 1.9, 2.3, 2.65, 2.95):
+        parts.append((start - 0.25, rising(0.25, 600, 1500) * 0.18))
+        parts.append((start, crackle() * 0.9))
+    return mix(3.3, *parts)
+
+
+def make_hand_sounds() -> None:
+    save("hand_kkeut.wav", hand_kkeut(), 0.6)
+    save("hand_good.wav", hand_good(), 0.7)
+    save("hand_ddaeng.wav", hand_ddaeng(), 0.85)
+    save("hand_gwang.wav", hand_gwang(), 0.9)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
+    if "hand" in sys.argv[1:]:
+        make_hand_sounds()  # 족보 등급 소리 4개만 다시 만들어요 (python tools/make_sounds.py hand)
+        raise SystemExit
     save("flip.wav", flip())
     save("slide.wav", slide())
     save("shuffle.wav", shuffle(), 0.6)
@@ -157,3 +235,4 @@ if __name__ == "__main__":
     save("miss.wav", miss(), 0.6)
     save("win.wav", win())
     save("draw.wav", draw(), 0.6)
+    make_hand_sounds()

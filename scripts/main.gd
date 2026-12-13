@@ -72,6 +72,15 @@ var _portrait := true
 ## 실전 모드: 매트 창은 프로젝터에 전체화면, 이 창은 모니터에 전체화면.
 var display := DisplaySettings.new()
 
+## 족보 공개 연출 (패 2장을 다 가져간 사람이 있으면 좌악~ 다음에 보여 줘요)
+var hand_fx := HandFx.new()
+## 연출을 기다리는 사람의 족보와 카드 (비어 있으면 연출 없음)
+var _fx_hand := {}
+var _fx_cards: Array = []
+var _fx_who := {}
+## F 키로 미리 볼 등급 (눌릴 때마다 다음 등급)
+var _preview_tier := 0
+
 ## 2장을 다 친 사람들 (좌악~ 이 끝나면 매트의 그 사람 패를 흐리게 해요)
 var _done_waiting: Array[int] = []
 ## 모니터 아래 접속 상태 글자와 마지막 멈춤 자리 글자
@@ -105,6 +114,10 @@ func _ready() -> void:
 	add_child(scorecard)
 	add_child(hole_overlay)
 	hole_overlay.finished.connect(_on_hole_overlay_finished)
+	add_child(hand_fx)
+	hand_fx.sounds = sounds
+	hand_fx.shake_target = self
+	hand_fx.finished.connect(_on_hand_fx_finished)
 	control_window.visible = false
 	add_child(control_window)
 	control_window.window_input.connect(_on_mat_window_input)  # 터치 창에서 누른 키도 받아요
@@ -173,6 +186,8 @@ func _ready() -> void:
 ## 처음 화면을 보여줘요. 인원 버튼 아래에 난이도 버튼이 있어요. 이때는 공 신호를 받지 않아요.
 func show_start_menu() -> void:
 	_flow_id += 1  # 기다리던 홀 끝 흐름은 모두 그만둬요
+	hand_fx.cancel()
+	_fx_hand = {}
 	_match_active = false
 	_match_over = false
 	hole_overlay.dismiss()
@@ -276,6 +291,8 @@ func start_game(count: int) -> void:
 ## 새로 섞어서 깔고, 새 홀(섯다 한 판)을 시작해요. first = 먼저 치는 사람 번호
 func new_round(first := 0) -> void:
 	_flow_id += 1
+	hand_fx.cancel()
+	_fx_hand = {}
 	_hole_ending = false
 	_hole_speech = true
 	hole_overlay.dismiss()
@@ -392,6 +409,8 @@ func _handle_key(event: InputEvent) -> void:
 			show_start_menu()
 		KEY_X:
 			_ask_quit()
+		KEY_F:
+			_preview_hand_fx()
 
 
 ## "공이 여기서 멈췄어요" 방송을 받으면 하는 일이에요.
@@ -550,6 +569,11 @@ func _on_card_flipped(card: Card) -> void:
 	reveal_spot.reveal(card, player["name"], player.get("character", ""))
 	sounds.play("slide")
 	game.give_card(card)  # 여기서 다음 사람 차례로 넘어가요
+	var taker_index := game.players.find(player)
+	if taker_index >= 0 and player["cards"].size() >= GameManager.CARDS_PER_PLAYER:
+		_fx_hand = game.hand_of(taker_index)
+		_fx_cards = player["cards"].duplicate()
+		_fx_who = player
 	_update_players_label()
 
 
@@ -562,6 +586,28 @@ func _remove_taken_cards() -> void:
 
 
 func _on_reveal_finished() -> void:
+	# 패 2장을 다 가져간 사람이 있으면 족보 공개 연출을 먼저 보여 줘요 (그동안 공을 받지 않아요)
+	if not _fx_hand.is_empty():
+		var hand := _fx_hand
+		_fx_hand = {}
+		var tier := HandEvaluator.tier_of(hand)
+		if tier >= HandEvaluator.Tier.GOOD:
+			for card in _fx_cards:
+				card.glow()  # 매트(프로젝터)에는 패 반짝임만
+		input_source.accepting = false
+		var cards := []
+		for card in _fx_cards:
+			cards.append({"image": card.image_path, "name": card.card_name})
+		hand_fx.play(tier, hand["name"], cards, _fx_who.get("name", ""), _fx_who.get("character", ""))
+		return
+	_after_reveal()
+
+
+func _on_hand_fx_finished() -> void:
+	_after_reveal()
+
+
+func _after_reveal() -> void:
 	_remove_taken_cards()
 	if not game.is_finished:
 		input_source.accepting = true
@@ -660,10 +706,31 @@ func _ask_quit() -> void:
 	quit_dialog.visible = true
 
 
+## F 키: 족보 공개 연출을 등급별로 미리 봐요. (끗 → 좋은 끗 → 땡 → 광땡 순서로 돌아가며)
+func _preview_hand_fx() -> void:
+	if start_menu.visible or hand_fx.playing or hole_overlay.visible or calibration.active:
+		return
+	var samples := [
+		{"tier": HandEvaluator.Tier.KKEUT, "name": "5끗", "a": "02_1", "b": "03_2"},
+		{"tier": HandEvaluator.Tier.GOOD, "name": "갑오", "a": "04_2", "b": "05_1"},
+		{"tier": HandEvaluator.Tier.DDAENG, "name": "6땡", "a": "06_1", "b": "06_2"},
+		{"tier": HandEvaluator.Tier.GWANG, "name": "38광땡", "a": "03_1", "b": "08_1"},
+	]
+	var sample: Dictionary = samples[_preview_tier % samples.size()]
+	_preview_tier += 1
+	var who: Dictionary = game.current_player() if not game.players.is_empty() else {}
+	hand_fx.play(sample["tier"], sample["name"],
+		[{"image": CardData.IMAGE_DIR + sample["a"] + ".png", "name": sample["a"]},
+		 {"image": CardData.IMAGE_DIR + sample["b"] + ".png", "name": sample["b"]}],
+		who.get("name", ""), who.get("character", ""))
+
+
 ## 확인: 지금까지 점수로 결과 화면을 보여 줘요. (끝난 홀이 하나도 없으면 처음 화면으로)
 func _quit_match() -> void:
 	quit_dialog.visible = false
 	_flow_id += 1
+	hand_fx.cancel()
+	_fx_hand = {}
 	input_source.accepting = false
 	reveal_spot.clear()
 	hole_overlay.dismiss()
@@ -837,6 +904,7 @@ func _apply_window_mode() -> void:
 func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	var screen := Vector2(1080, 1920) if portrait else Vector2(1920, 1080)
 	_apply_rotation(screen, rotation)
+	hand_fx.fit_screen(screen, screen / 2.0)
 	var stage: Rect2
 	if portrait:
 		# 위: 제목 → 스코어카드 → 안내 글씨 → 큰 패 무대 → 점수판 → 접속 상태 → 도움말
@@ -895,7 +963,7 @@ func _apply_rotation(screen: Vector2, rotation: int) -> void:
 			transform = Transform2D(-PI / 2, Vector2(0, screen.x))
 	get_window().canvas_transform = transform
 	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
-	for layer in [start_menu, settings_menu, celebration, touch_layer, hole_overlay]:
+	for layer in [start_menu, settings_menu, celebration, touch_layer, hole_overlay, hand_fx]:
 		layer.transform = transform
 
 

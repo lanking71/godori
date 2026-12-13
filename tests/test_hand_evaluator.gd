@@ -18,6 +18,11 @@ func check_name(a, b, expected: String, rules: HouseRules = null) -> void:
 	_report(got == expected, "%d월+%d월 → %s (기대: %s)" % [a.month, b.month, got, expected])
 
 
+func check_tier(a, b, expected: int, label: String) -> void:
+	var tier: int = HandEvaluator.tier_of(HandEvaluator.evaluate(a, b))
+	_report(tier == expected, "%s → 등급 %s (기대: %s)" % [label, HandEvaluator.TIER_NAMES[tier], HandEvaluator.TIER_NAMES[expected]])
+
+
 func check_winner(hands: Array, expected_winners: Array, label: String, rules: HouseRules = null) -> void:
 	var result := HandEvaluator.decide(hands, rules)
 	var got: Array = result["winners"]
@@ -106,6 +111,29 @@ func _initialize() -> void:
 	check_redeal([[c(4, true), c(9, true)], [c(9), c(9)]], "멍텅구리구사 vs 9땡")
 	check_winner([[c(4, true), c(9, true)], [c(10), c(10)]], [1], "멍텅구리구사 vs 장땡 → 장땡 승")
 	check_winner([[c(4), c(9)]], [0], "혼자 구사는 다시 하지 않음")
+
+	# ---- 연출 등급 (끗 / 좋은 끗 / 땡 / 광땡) ----
+	var T := HandEvaluator.Tier
+	check_tier(c(2), c(3), T.KKEUT, "5끗")
+	check_tier(c(10), c(10, false), T.DDAENG, "장땡")
+	check_tier(c(10), c(10), T.DDAENG, "장땡도 땡")
+	check_tier(c(1), c(1), T.DDAENG, "1땡")
+	check_tier(c(9), c(9), T.DDAENG, "9땡")
+	check_tier(c(2), c(7), T.GOOD, "갑오")
+	check_tier(c(1), c(2), T.GOOD, "알리")
+	check_tier(c(1), c(4), T.GOOD, "독사")
+	check_tier(c(1), c(9), T.GOOD, "구삥")
+	check_tier(c(1), c(10), T.GOOD, "장삥")
+	check_tier(c(4), c(10), T.GOOD, "장사")
+	check_tier(c(4), c(6), T.GOOD, "세륙")
+	check_tier(c(4, true), c(7, true), T.GOOD, "암행어사")
+	check_tier(c(3, true), c(7, true), T.GOOD, "땡잡이")
+	check_tier(c(2), c(9), T.KKEUT, "망통(1끗) 아님: 2+9 = 1끗")
+	check_tier(c(5), c(5, false), T.DDAENG, "5땡")
+	check_tier(c(4), c(9), T.KKEUT, "구사")
+	check_tier(c(1, true), c(3, true), T.GWANG, "13광땡")
+	check_tier(c(1, true), c(8, true), T.GWANG, "18광땡")
+	check_tier(c(3, true), c(8, true), T.GWANG, "38광땡")
 
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:

@@ -141,6 +141,16 @@ func show_face_up() -> void:
 	_show_front()
 
 
+## 족보가 좋을 때 매트의 이 패가 반짝 빛나요 (프로젝터에는 이 정도만 보여 줘요)
+func glow(times: int = 3) -> void:
+	if is_removed or not front.visible:
+		return
+	var tween := create_tween()
+	for _i in range(times):
+		tween.tween_property(front, "modulate", Color(1.7, 1.55, 1.0), 0.12)
+		tween.tween_property(front, "modulate", Color.WHITE, 0.18)
+
+
 ## 다 쓴 패를 흐리게 해요 (true) / 다시 밝게 해요 (false).
 ## 흐린 패에 공이 멈추면 "이미 뒤집힌 패" 로 다시 쳐요.
 func set_dimmed(dimmed: bool) -> void:

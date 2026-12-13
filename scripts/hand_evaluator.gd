@@ -22,6 +22,16 @@ const SCORE_JANGSA := 560         ## 장사 (10 + 4)
 const SCORE_SERYUK := 550         ## 세륙 (4 + 6)
 const SCORE_KKEUT_BASE := 100     ## N끗 = 100 + N (갑오 109, 망통 100)
 
+## 패 공개 연출 등급 (클수록 화려해요)
+enum Tier {
+	KKEUT,   ## 끗 (1끗 ~ 8끗, 망통, 구사)
+	GOOD,    ## 좋은 끗 (갑오, 알리, 독사, 구삥, 장삥, 장사, 세륙, 암행어사, 땡잡이)
+	DDAENG,  ## 땡 (1땡 ~ 9땡, 장땡)
+	GWANG,   ## 광땡 (13 · 18 · 38광땡)
+}
+## 등급 이름 (화면에 보여 줄 때)
+const TIER_NAMES := ["끗", "좋은 끗", "땡", "광땡"]
+
 
 ## 패 2장의 기본 족보를 계산해요. (잡는 패 효과는 아직 넣지 않은 점수)
 ## 돌려주는 값: {"name": 족보 이름, "score": 점수, "special": 특별한 패 종류 ("" 이면 없음)}
@@ -75,6 +85,23 @@ static func evaluate(a, b, rules: HouseRules = null) -> Dictionary:
 
 	# 5) 끗: 두 달을 더한 값의 끝자리
 	return _hand(_kkeut_name(m1, m2), _kkeut_score(m1, m2))
+
+
+## 족보를 연출 등급으로 나눠요. hand = evaluate() 가 돌려준 값. 돌려주는 값은 Tier 중 하나예요.
+static func tier_of(hand: Dictionary) -> int:
+	var score := int(hand.get("score", 0))
+	if score >= SCORE_13_GWANG:
+		return Tier.GWANG
+	if score > SCORE_DDAENG_BASE:  # 1땡 ~ 9땡 (701 ~ 709), 장땡 (800)
+		return Tier.DDAENG
+	var special: String = hand.get("special", "")
+	if special == "amhaeng" or special == "ddaengjabi":
+		return Tier.GOOD
+	if score >= SCORE_SERYUK and score < SCORE_DDAENG_BASE:  # 세륙 ~ 알리
+		return Tier.GOOD
+	if score == SCORE_KKEUT_BASE + 9:  # 갑오
+		return Tier.GOOD
+	return Tier.KKEUT
 
 
 ## 여러 사람의 패를 비교해서 승자를 정해요.
