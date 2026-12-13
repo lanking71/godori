@@ -74,6 +74,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `settings_store.gd` | 설정 저장 상자 |
 | `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
 | `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
+| `korean.gd` | 받침에 맞게 조사 붙이기 (`Korean.i_ga("호돌이")` → 호돌이가). 안내 글씨에 "이(가)" 를 직접 쓰지 말고 이 함수를 써요 |
 | `tournament.gd` | 라운드 게임 점수 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
 | `score_card.gd`, `hole_overlay.gd` | 위쪽 스코어카드(9홀 한 줄 / 18홀 두 줄 + 왕관), 홀이 끝나면 5초 크게 보여 주기 |
 | `scoreboard.gd`, `celebration.gd`, `reveal_spot.gd`, `monitor_backdrop.gd` | 메인 창 그림들 |
@@ -94,6 +95,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_display_settings.gd
    godot --headless -s res://tests/test_character_picker.gd
    godot --headless -s res://tests/test_tournament.gd
+   godot --headless -s res://tests/test_korean.gd
    ```
    "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.

@@ -543,7 +543,7 @@ func _on_card_flipped(card: Card) -> void:
 	# 매트(프로젝터)에는 글자를 넣지 않아요. 누구 패인지는 2번 모니터에서 얼굴과 이름으로 보여요.
 	_clear_ball_marks()  # 패를 가져갔으니 공 궤적을 지워서 매트를 깔끔하게
 	var first_card: bool = int(player["slots"]) == 0
-	info_label.text = "%s 이(가) %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
+	info_label.text = "%s %s 가져갔어요!" % [Korean.i_ga(player["name"]), Korean.eul_reul(card.card_name)]
 	announcer.say_now("%s, %s!" % [player["name"], card.card_name])
 	if first_card:
 		info_label.text += "\n한 장 더 쳐 주세요!"
@@ -726,8 +726,9 @@ func _on_round_finished(_players: Array) -> void:
 		turn_label.text = "다시 해요!"
 		_ending_sound = "draw"
 		_hole_summary = "다시 해요!"
-		info_label.text = ("%s 다시 해요" if result["reason"].ends_with("서")
-			else "%s 이(가) 나와서 다시 해요") % result["reason"]
+		var reason: String = result["reason"]
+		info_label.text = ("%s 다시 해요" % reason if reason.ends_with("서")
+			else "%s 나와서 다시 해요" % Korean.i_ga(reason))
 		speech = "다시 해요."
 	else:
 		# 이긴 사람 +1점 (비기면 비긴 사람 모두 +1점). 점수 장부에 적어요.
@@ -746,9 +747,9 @@ func _on_round_finished(_players: Array) -> void:
 			_hole_summary = "내 족보: %s · +1점" % best["name"]
 			speech = "내 족보는 %s." % best["name"]
 		elif winner_names.size() == 1:
-			turn_label.text = "%s 이(가) 이겼어요! (%s)" % [winner_names[0], best["name"]]
+			turn_label.text = "%s 이겼어요! (%s)" % [Korean.i_ga(winner_names[0]), best["name"]]
 			_hole_summary = "%s 승리! (%s) · +1점" % [winner_names[0], best["name"]]
-			speech = "%s 이겼어요. %s." % [winner_names[0], best["name"]]
+			speech = "%s 이겼어요. %s." % [Korean.i_ga(winner_names[0]), best["name"]]
 		else:
 			turn_label.text = "비겼어요! (%s)" % ", ".join(winner_names)
 			_hole_summary = "비겼어요! %s 모두 +1점" % " · ".join(winner_names)

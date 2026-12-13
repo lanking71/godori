@@ -7,6 +7,10 @@ extends VBoxContainer
 const GOLD := Color(1.0, 0.82, 0.35)
 const ROW_BG := Color(0.05, 0.16, 0.11, 0.85)
 const THUMB_SIZE := Vector2(76, 116)
+## 족보 이름 글씨 크기: 보통 / 땡 / 광땡
+const HAND_FONT := 54
+const DDAENG_FONT := 60
+const GWANG_FONT := 66
 
 var _rows: Array[Dictionary] = []
 
@@ -32,16 +36,19 @@ func refresh(game: GameManager, result: Dictionary = {}) -> void:
 		# 족보 글자
 		var hand_text := ""
 		var detail := ""
+		var is_hand_name := false  # 족보 이름을 보여 주는 줄인지 (크게 + 땡은 금색)
 		if finished:
 			var hand: Dictionary = result["results"][i]
 			hand_text = hand["name"]
-			detail = "족보 점수 %d" % hand["score"] if hand["score"] >= 0 else "패가 모자라요"
+			is_hand_name = hand["score"] >= 0
+			if hand["score"] < 0:
+				detail = "패가 모자라요"
 			if is_winner:
 				detail = "★ 이겼어요 ★"
 		elif cards.size() >= 2:
 			var hand := game.hand_of(i)
 			hand_text = hand.get("name", "")
-			detail = "족보 점수 %d" % hand.get("score", 0)
+			is_hand_name = true
 		elif is_current:
 			hand_text = "치는 중…"
 			detail = "가진 패 %d / 2 · 기회 %d/%d" % [cards.size(), game.tries_left(), GameManager.MAX_TRIES]
@@ -53,6 +60,7 @@ func refresh(game: GameManager, result: Dictionary = {}) -> void:
 			detail = ""
 		row["hand"].text = hand_text
 		row["detail"].text = detail
+		row["detail"].visible = detail != ""  # 숫자 줄은 없애서 족보 이름이 가운데에 와요
 		row["name"].text = player["name"]
 		var character_id: String = player.get("character", "")
 		var face: TextureRect = row["face"]
@@ -60,6 +68,7 @@ func refresh(game: GameManager, result: Dictionary = {}) -> void:
 		face.visible = face.texture != null
 		var color := Characters.color_of(character_id) if character_id != "" else Color(1, 1, 1, 0.12)
 		_style_row(row, is_current, is_winner, finished, color)
+		_style_hand(row["hand"], hand_text, is_hand_name, is_winner, finished)
 
 
 func _rebuild(count: int) -> void:
@@ -150,6 +159,33 @@ func _set_thumb(thumb: Control, card) -> void:
 	picture.texture = load(path) if path != "" and ResourceLoader.exists(path) else null
 	text.text = "" if picture.texture else "%d월" % card.month
 	style.bg_color = Color(0.98, 0.95, 0.88)
+
+
+## 족보 이름 모양: 크게, 땡은 금색, 광땡은 더 밝고 더 크게
+func _style_hand(label: Label, hand_text: String, is_hand_name: bool, is_winner: bool, finished: bool) -> void:
+	var font_size := 40
+	var color: Color = label.get_theme_color("font_color")
+	var outline := Color(0.12, 0.08, 0.04, 0.9)
+	if is_hand_name:
+		font_size = HAND_FONT
+		if hand_text.contains("광땡"):
+			font_size = GWANG_FONT
+			color = Color(1.0, 0.93, 0.45)
+			outline = Color(0.6, 0.3, 0.0)
+		elif hand_text.contains("땡"):
+			font_size = DDAENG_FONT
+			color = Color(1.0, 0.8, 0.25)
+			outline = Color(0.45, 0.22, 0.0)
+		elif is_winner:
+			color = Color(1, 0.97, 0.85)
+		elif finished:
+			color = Color(0.78, 0.82, 0.78)
+		else:
+			color = Color(0.95, 0.98, 0.95)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_constant_override("outline_size", 8 if is_hand_name else 0)
+	label.add_theme_color_override("font_outline_color", outline)
 
 
 func _style_row(row: Dictionary, is_current: bool, is_winner: bool, finished: bool, color: Color) -> void:
