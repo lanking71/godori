@@ -26,6 +26,8 @@ const MAX_TRIES := 3
 
 ## 몇 명이 하는지 (1 ~ 4명. 게임 시작 화면에서 골라요)
 @export_range(1, 5) var player_count: int = 4
+## 시작 화면에서 고른 캐릭터 id (1번 자리부터). 지금은 받아 두기만 해요. (Characters 참고)
+var character_ids: Array[String] = []
 ## 빗나갔을 때 규칙 (기본: 다시 치기)
 @export var miss_rule: MissRule = MissRule.RETRY
 

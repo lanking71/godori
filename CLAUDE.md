@@ -72,6 +72,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
 | `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
 | `settings_store.gd` | 설정 저장 상자 |
+| `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸) |
 | `scoreboard.gd`, `celebration.gd`, `reveal_spot.gd`, `monitor_backdrop.gd` | 메인 창 그림들 |
 | `sound_board.gd`, `announcer.gd` | 효과음, 음성 안내 (Windows 한국어 음성) |
 
@@ -88,6 +89,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_game_manager.gd
    godot --headless -s res://tests/test_mat_mapping.gd
    godot --headless -s res://tests/test_display_settings.gd
+   godot --headless -s res://tests/test_character_picker.gd
    ```
    "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
@@ -104,7 +106,8 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | [ / ] | 패 간격 |
 | S | 효과음 끄기/켜기 |
 | V | 음성 안내 끄기/켜기 |
-| 1~4 | (시작 화면) 인원 고르고 시작 |
+| 1~4 | (시작 화면) 인원 고르고 캐릭터 고르기로 |
+| Backspace / Enter | (캐릭터 고르기) 되돌리기 / 시작 |
 | Q / W / E | (시작 화면) 난이도 아마 / 프로 / 투어 |
 | R / M | 새 판 / 시작 화면으로 |
 

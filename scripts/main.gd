@@ -26,6 +26,8 @@ extends Node2D
 @onready var start_menu: CanvasLayer = $StartMenu
 @onready var player_buttons: HBoxContainer = $StartMenu/Panel/PlayerButtons
 @onready var sounds: SoundBoard = $SoundBoard
+## 캐릭터 고르기 화면 (인원을 고르면 시작 화면 위에 나와요)
+var picker := CharacterPicker.new()
 ## 음성 안내 (V 키로 켜고 끄기)
 var announcer := Announcer.new()
 ## 터치 모니터용 큰 버튼 층 (다시 하기). 축하 화면보다 위에 있어요.
@@ -62,6 +64,8 @@ var _selected_level := 0
 var control_window := ControlWindow.new()
 var _control_on := false
 var level_buttons: HBoxContainer
+## 지난번에 고른 캐릭터를 저장하는 칸 (SettingsStore)
+const CHARACTER_SECTION := "characters"
 const LEVEL_COLORS := [Color(0.1, 0.5, 0.3), Color(0.12, 0.35, 0.6), Color(0.55, 0.12, 0.2)]
 
 
@@ -112,16 +116,23 @@ func _ready() -> void:
 	deck.deal_finished.connect(_on_deal_finished)
 	# 매트 창에서 누른 키도 여기로 보내요.
 	mat_window.window_input.connect(_on_mat_window_input)
-	# 1명 ~ 4명 버튼을 (5명 버튼은 숨겨요) 누르면 그 인원으로 시작해요.
+	# 캐릭터 고르기 화면: 다 고르고 "시작!" 을 누르면 게임이 시작돼요.
+	picker.sounds = sounds
+	picker.visible = false
+	start_menu.add_child(picker)
+	picker.finished.connect(_on_characters_chosen)
+	picker.cancelled.connect(_show_count_panel)
+	# 1명 ~ 4명 버튼을 (5명 버튼은 숨겨요) 누르면 캐릭터 고르기로 넘어가요.
 	for i in range(player_buttons.get_child_count()):
 		var button: Button = player_buttons.get_child(i)
-		button.pressed.connect(start_game.bind(i + 1))
+		button.pressed.connect(_pick_characters.bind(i + 1))
 	show_start_menu()
 
 
 ## 처음 화면을 보여줘요. 인원 버튼 아래에 난이도 버튼이 있어요. 이때는 공 신호를 받지 않아요.
 func show_start_menu() -> void:
 	start_menu.visible = true
+	_show_count_panel()
 	restart_button.visible = false
 	_place_restart_button(false)
 	input_source.accepting = false
@@ -132,7 +143,7 @@ func show_start_menu() -> void:
 	if _control_on:
 		# 메뉴는 터치 화면에 있어요. 2번 화면에는 안내만
 		turn_label.text = "섯다 퍼팅"
-		info_label.text = "터치 화면에서 인원과 난이도를 골라 주세요"
+		info_label.text = "터치 화면에서 인원, 난이도, 캐릭터를 골라 주세요"
 	_choose_level(_selected_level, false)
 
 
@@ -151,12 +162,35 @@ func _choose_level(value: int, with_sound := true) -> void:
 		button.modulate = Color.WHITE if on else Color(0.6, 0.6, 0.6)
 		var name_label: Label = button.get_child(1)
 		name_label.text = ("✔ " if on else "") + Deck.LEVEL_NAMES[i]
-	start_menu.get_node("Panel/Hint").text = "난이도 %s · 인원을 누르면 시작해요" % deck.level_name()
+	start_menu.get_node("Panel/Hint").text = "난이도 %s · 인원을 누르면 캐릭터를 골라요" % deck.level_name()
+
+
+## 인원 고르기 화면(Panel)을 보여 주고 캐릭터 고르기 화면은 숨겨요.
+func _show_count_panel() -> void:
+	picker.visible = false
+	start_menu.get_node("Panel").visible = true
+
+
+## 인원을 골랐어요 → 캐릭터 고르기 화면으로. 지난번과 인원이 같으면 "지난번 그대로" 버튼이 나와요.
+func _pick_characters(count: int) -> void:
+	sounds.play("flip")
+	start_menu.get_node("Panel").visible = false
+	picker.open(count, SettingsStore.get_value(CHARACTER_SECTION, "last", []))
+
+
+## 캐릭터를 다 골랐어요. 지난 선택으로 저장해 두고 게임을 시작해요.
+func _on_characters_chosen(ids: Array) -> void:
+	SettingsStore.set_values(CHARACTER_SECTION, {"last": ids})
+	game.character_ids.clear()
+	for id in ids:
+		game.character_ids.append(str(id))
+	start_game(ids.size())
 
 
 ## 고른 인원으로 게임을 시작해요.
 func start_game(count: int) -> void:
 	game.player_count = count
+	picker.visible = false
 	start_menu.visible = false
 	restart_button.visible = true
 	new_round()
@@ -241,9 +275,16 @@ func _handle_key(event: InputEvent) -> void:
 			calibration.remove_last()
 		return
 	if start_menu.visible:
+		# 캐릭터 고르는 중: 백스페이스 = 되돌리기, 엔터 = 시작
+		if picker.visible:
+			if event.keycode == KEY_BACKSPACE:
+				picker.undo()
+			elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+				picker.start()
+			return
 		# 처음 화면에서는 키로도 골라요. 인원은 1 ~ 4, 난이도는 Q 아마 / W 프로 / E 투어프로
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
-			start_game(event.keycode - KEY_0)
+			_pick_characters(event.keycode - KEY_0)
 		elif event.keycode in [KEY_Q, KEY_W, KEY_E]:
 			_choose_level([KEY_Q, KEY_W, KEY_E].find(event.keycode))
 		return
@@ -598,9 +639,9 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	celebration.fit_screen(screen)
 	settings_menu.fit_screen(screen)
 	# 처음 화면(인원 고르기) 가운데로
-	var panel: Control = start_menu.get_node("Panel")
-	panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 877) / 2.0)
+	_center_menu(screen)
 	var dim: ColorRect = start_menu.get_node("Dim")
+	dim.position = Vector2.ZERO  # 화면 맨 왼쪽 위부터 덮어요
 	dim.size = Vector2(1920, 1920)
 	dim.color = Color(0, 0, 0, 0.88)  # 뒤 글씨가 비치지 않게 더 어둡게
 
@@ -621,6 +662,13 @@ func _apply_rotation(screen: Vector2, rotation: int) -> void:
 	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
 	for layer in [start_menu, settings_menu, celebration, touch_layer]:
 		layer.transform = transform
+
+
+## 인원 고르기 화면과 캐릭터 고르기 화면을 화면 가운데에 놓아요. (둘 다 1000 × 877)
+func _center_menu(screen: Vector2) -> void:
+	var pos := Vector2((screen.x - 1000) / 2.0, (screen.y - 877) / 2.0)
+	start_menu.get_node("Panel").position = pos
+	picker.position = pos
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -682,8 +730,7 @@ func _apply_control_window(count: int) -> void:
 		for layer in [start_menu, settings_menu, touch_layer]:
 			layer.transform = Transform2D.IDENTITY
 		settings_menu.fit_screen(screen)
-		var panel: Control = start_menu.get_node("Panel")
-		panel.position = Vector2((screen.x - 1000) / 2.0, (screen.y - 877) / 2.0)
+		_center_menu(screen)
 	_place_restart_button(celebration.visible)
 
 
