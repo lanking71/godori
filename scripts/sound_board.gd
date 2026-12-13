@@ -5,8 +5,8 @@ extends Node
 ## 파일이 없으면 조용히 넘어가요.
 
 const SOUND_DIR := "res://assets/sounds/"
-## 소리 이름들: 뒤집기, 좌악~, 섞기, 차례, 헛방, 승리, 무승부
-const NAMES := ["flip", "slide", "shuffle", "turn", "miss", "win", "draw"]
+## 소리 이름들: 뒤집기, 좌악~, 섞기, 패 돌리기(슉-탁), 차례, 헛방, 승리, 무승부
+const NAMES := ["flip", "slide", "shuffle", "deal", "turn", "miss", "win", "draw"]
 ## 소리를 동시에 몇 개까지 낼 수 있는지
 const CHANNELS := 6
 

@@ -9,7 +9,14 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 
 ## 카드 자리를 다시 맞춘 뒤 하는 방송 (홀컵에 닿는지 다시 확인해요)
 signal layout_changed
-## + / - 키로 고른 크기 배율을 저장하는 파일
+## 패 돌리기 연출: 한 장이 날아가기 시작할 때마다 (효과음 "슉-탁" 을 내려고)
+signal card_dealt(index: int)
+## 패 돌리기 연출: 모든 패가 제자리에 앞면으로 놓였을 때 (이제 2초 동안 보여줘요)
+signal all_cards_shown
+## 패 돌리기 연출: 2초가 지나서 패를 엎기 시작할 때
+signal cards_hiding
+## 패 돌리기 연출이 다 끝났을 때 (이제 공을 쳐도 돼요)
+signal deal_finished
 
 ## 몇 줄로 깔지
 @export var rows: int = 4
@@ -50,9 +57,26 @@ var mapping: MatMapping = MatMapping.new()
 ## 지금 깔려 있는 카드들
 var cards: Array[Card] = []
 
+## 패 돌리기: 섞는 소리를 조금 들려준 뒤 첫 패를 돌려요 (초)
+@export var deal_delay: float = 0.5
+## 패 돌리기: 다음 패를 돌리기까지 걸리는 시간 (초). 작을수록 "쫘악" 빨라요.
+@export var deal_interval: float = 0.09
+## 패 돌리기: 한 장이 더미에서 제자리까지 날아가는 시간 (초)
+@export var deal_fly_time: float = 0.4
+## 패를 다 놓은 뒤 앞면을 보여주는 시간 (초)
+@export var show_seconds: float = 2.0
+## 패를 엎을 때 옆 패와의 시간 차이 (초). 물결처럼 차르르 엎어져요.
+@export var hide_wave: float = 0.03
+## 지금 패를 돌리는 중인지 (이때는 공이 멈춰도 패를 고르지 않아요)
+var is_dealing := false
+## 패 돌리기 번호. 도중에 새로 섞으면(R, 다시 하기) 번호가 바뀌어서 예전 연출은 멈춰요.
+var _deal_id := 0
+
 
 ## 카드를 모두 치우고, 새로 섞어서 다시 깔아요.
 func deal() -> void:
+	_deal_id += 1  # 돌리던 연출이 있으면 멈추게 해요
+	is_dealing = false
 	for old_card in cards:
 		old_card.queue_free()
 	cards.clear()
@@ -70,6 +94,58 @@ func deal() -> void:
 		add_child(card)
 		cards.append(card)
 	relayout()
+
+
+## 사람이 화투패를 돌리듯이 한 장씩 "쫘악" 매트에 놓아요.
+## 1) 패 더미에서 한 장씩 휙 날아가요 (날면서 앞면으로 뒤집혀요)
+## 2) 다 놓이면 show_seconds(2초) 동안 앞면을 보여줘요
+## 3) 그다음 물결처럼 차르르 엎어요 → deal_finished 방송
+func deal_animated() -> void:
+	deal()
+	is_dealing = true
+	var my_id := _deal_id
+	var pile := mapping.mm_to_pixel(pile_mm())
+	var targets: Array[Vector2] = []
+	for i in range(cards.size()):
+		var card := cards[i]
+		targets.append(card.position)
+		# 처음엔 모두 패 더미에 뒷면으로 쌓여 있어요 (먼저 돌릴 패가 맨 위)
+		card.position = pile + Vector2(0, -i * 0.6)
+		card.z_index = 50 - i
+	if not await _wait(deal_delay, my_id):
+		return
+	for i in range(cards.size()):
+		cards[i].fly_in(pile, targets[i], card_rotation_deg, deal_fly_time)
+		card_dealt.emit(i)
+		if not await _wait(deal_interval, my_id):
+			return
+	if not await _wait(deal_fly_time, my_id):
+		return
+	all_cards_shown.emit()
+	if not await _wait(show_seconds, my_id):
+		return
+	cards_hiding.emit()
+	for i in range(cards.size()):
+		get_tree().create_timer(i * hide_wave).timeout.connect(cards[i].flip_down)
+	if not await _wait(cards.size() * hide_wave + Card.HALF_FLIP_TIME * 2.0 + 0.05, my_id):
+		return
+	is_dealing = false
+	relayout()  # 돌리는 동안 크기를 바꿨을 수도 있으니 제자리에 다시 맞춰요
+	deal_finished.emit()
+
+
+## seconds 초 기다려요. 그 사이에 새로 섞었으면 false (연출을 그만둬요)
+func _wait(seconds: float, my_id: int) -> bool:
+	await get_tree().create_timer(seconds).timeout
+	return my_id == _deal_id and is_inside_tree()
+
+
+## 패 더미 자리 (mm): 카드 묶음 왼쪽, 매트 세로 가운데. 딜러가 여기서 패를 돌려요.
+func pile_mm() -> Vector2:
+	var left := INF
+	for i in range(rows * columns):
+		left = minf(left, card_center_mm(i).x)
+	return Vector2(left - slot_mm.x * 0.9, mapping.mat_mm.y / 2.0)
 
 
 ## 매트 크기에 맞춰 카드 크기와 간격을 정해요.
@@ -183,6 +259,9 @@ func _save() -> void:
 ## 섞지 않고 자리와 크기만 다시 맞춰요. (매트 크기나 좌표 맞추기가 바뀌었을 때)
 func relayout() -> void:
 	fit_to_mat()
+	if is_dealing:
+		layout_changed.emit()
+		return  # 패를 돌리는 중에는 움직이지 않아요. 다 돌리고 나서 다시 맞춰요.
 	for i in range(cards.size()):
 		var card := cards[i]
 		var center := card_center_mm(i)
@@ -206,6 +285,8 @@ func _is_sideways() -> bool:
 ## 마우스 클릭이든 골프공이든 이 함수 하나로 확인해요.
 ## 패에 딱 안 올라가도 가장자리에서 hit_margin_mm 안이면 가장 가까운 패로 쳐줘요.
 func card_at(global_point: Vector2) -> Card:
+	if is_dealing:
+		return null  # 패를 돌리는 중이에요
 	for card in cards:
 		if card.contains_point(global_point):
 			return card
