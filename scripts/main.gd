@@ -28,6 +28,8 @@ extends Node2D
 @onready var sounds: SoundBoard = $SoundBoard
 ## 캐릭터 고르기 화면 (인원을 고르면 시작 화면 위에 나와요)
 var picker := CharacterPicker.new()
+## 지금 차례인 캐릭터의 큰 얼굴 (위쪽 차례 글씨 옆)
+var turn_banner := TurnBanner.new()
 ## 음성 안내 (V 키로 켜고 끄기)
 var announcer := Announcer.new()
 ## 터치 모니터용 큰 버튼 층 (다시 하기). 축하 화면보다 위에 있어요.
@@ -54,6 +56,8 @@ var _stop_line := ""
 var _full_window_applied := -1
 ## 판이 끝났을 때 띄울 축하 글씨 [위, 가운데, 아래]. 마지막 좌악~ 이 끝나면 띄워요.
 var _ending_text: Array = []
+## 우승 축하에 얼굴로 보여 줄 캐릭터 id (비기면 여러 명)
+var _ending_ids: Array = []
 
 ## 판이 끝났을 때 낼 소리. 마지막 좌악~ 이 끝난 다음에 내요.
 var _ending_sound := ""
@@ -71,6 +75,7 @@ const LEVEL_COLORS := [Color(0.1, 0.5, 0.3), Color(0.12, 0.35, 0.6), Color(0.55,
 
 func _ready() -> void:
 	add_child(announcer)
+	add_child(turn_banner)
 	control_window.visible = false
 	add_child(control_window)
 	control_window.window_input.connect(_on_mat_window_input)  # 터치 창에서 누른 키도 받아요
@@ -138,6 +143,7 @@ func show_start_menu() -> void:
 	input_source.accepting = false
 	reveal_spot.clear()
 	celebration.dismiss()
+	_set_turn_face("")
 	deck.deal()  # 매트에는 뒷면 카드가 깔려 있어요
 	info_label.text = ""  # 뒤에 비치지 않게
 	if _control_on:
@@ -203,6 +209,7 @@ func new_round() -> void:
 	sounds.play("shuffle")
 	_ending_sound = ""
 	_ending_text = []
+	_ending_ids = []
 	_done_waiting.clear()
 	announcer.stop()
 	celebration.dismiss()
@@ -347,7 +354,7 @@ func _miss(what: String) -> void:
 	if game.is_finished:
 		return  # 마지막 사람이 기회를 다 써서 판이 끝났어요 (결과 글자가 나와요)
 	if result["forfeit"]:
-		info_label.text = "%s\n%s 님은 기회 3번을 다 써서 차례가 끝났어요" % [what, who]
+		info_label.text = "%s\n%s 차례는 기회 3번을 다 써서 끝났어요" % [what, who]
 	elif result["left"] > 0:
 		info_label.text = "%s 기회는 %d회 남았습니다" % [what, result["left"]]
 	else:
@@ -438,14 +445,14 @@ func _on_calibration_finished() -> void:
 ## 1번 매트에서 카드가 다 뒤집히면 → 2번 모니터에서 좌악~
 func _on_card_flipped(card: Card) -> void:
 	var player := game.current_player()
-	card.set_owner_name(player["name"])
+	# 매트(프로젝터)에는 글자를 넣지 않아요. 누구 패인지는 2번 모니터에서 얼굴과 이름으로 보여요.
 	_clear_ball_marks()  # 패를 가져갔으니 공 궤적을 지워서 매트를 깔끔하게
 	var first_card: bool = int(player["slots"]) == 0
-	info_label.text = "%s 님이 %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
-	announcer.say_now("%s 님, %s!" % [player["name"], card.card_name])
+	info_label.text = "%s 이(가) %s 을(를) 가져갔어요!" % [player["name"], card.card_name]
+	announcer.say_now("%s, %s!" % [player["name"], card.card_name])
 	if first_card:
 		info_label.text += "\n한 장 더 쳐 주세요!"
-	reveal_spot.reveal(card, player["name"])
+	reveal_spot.reveal(card, player["name"], player.get("character", ""))
 	sounds.play("slide")
 	game.give_card(card)  # 여기서 다음 사람 차례로 넘어가요
 	_update_players_label()
@@ -467,13 +474,14 @@ func _on_reveal_finished() -> void:
 	if _ending_sound != "":
 		sounds.play(_ending_sound)  # 승리 팡파레!
 		_ending_sound = ""
-	celebration.celebrate(_ending_text[0], _ending_text[1], _ending_text[2])
+	celebration.celebrate(_ending_text[0], _ending_text[1], _ending_text[2], _ending_ids)
 	_place_restart_button(true)  # 축하 화면에서는 다시 하기 버튼을 크게, 가운데 아래에
 	_ending_text = []
 
 
 func _on_turn_changed(_player: Dictionary) -> void:
 	_update_turn_label()
+	turn_banner.pop()  # 얼굴이 통 튀어나와요
 	_update_players_label()
 	announcer.say(_turn_speech())
 
@@ -484,8 +492,8 @@ func _turn_speech() -> String:
 		return ""
 	var player := game.current_player()
 	if int(player["slots"]) == 0:
-		return "%s 님 차례예요." % player["name"]
-	return "%s 님, 두 번째 패를 쳐 주세요." % player["name"]
+		return "%s 차례예요." % player["name"]
+	return "%s, 두 번째 패를 쳐 주세요." % player["name"]
 
 
 ## 위쪽 큰 글자: 누구 차례 · 몇 번째 패 · 남은 기회
@@ -494,12 +502,22 @@ func _update_turn_label() -> void:
 		return
 	var player := game.current_player()
 	var which := "첫 번째 패" if int(player["slots"]) == 0 else "두 번째 패"
-	turn_label.text = "%s 님 차례예요  ·  %s  ·  기회 %d/%d" % [
+	turn_label.text = "%s 차례예요!  ·  %s  ·  기회 %d/%d" % [
 		player["name"], which, game.tries_left(), GameManager.MAX_TRIES]
+	_set_turn_face(player.get("character", ""))
+
+
+## 위쪽 큰 얼굴을 바꾸고, 매트에는 그 캐릭터의 색만 아주 살짝 깔아요. id 가 비면 다 치워요.
+func _set_turn_face(id: String) -> void:
+	turn_banner.show_character(id)
+	mat_view.set_turn_color(Characters.color_of(id) if turn_banner.visible else Color.BLACK)
+	_layout_turn()
 
 
 func _on_round_finished(_players: Array) -> void:
 	var result := game.last_result
+	_ending_ids = []
+	_set_turn_face("")
 	if result["redeal"]:
 		turn_label.text = "다시 해요!"
 		_ending_sound = "draw"
@@ -509,6 +527,9 @@ func _on_round_finished(_players: Array) -> void:
 	elif game.players.size() == 1:
 		var hand: Dictionary = result["results"][0]
 		turn_label.text = "내 족보: %s" % hand["name"]
+		_ending_ids = [game.players[0].get("character", "")]
+		_set_turn_face(_ending_ids[0])
+		turn_banner.pop()
 		_ending_sound = "win"
 		_ending_text = ["축하합니다!", hand["name"], "족보 점수 %d" % hand["score"]]
 		info_label.text = _restart_hint()
@@ -516,15 +537,18 @@ func _on_round_finished(_players: Array) -> void:
 		var winner_names: Array[String] = []
 		for i in result["winners"]:
 			winner_names.append(game.players[i]["name"])
+			_ending_ids.append(game.players[i].get("character", ""))
 		var best: Dictionary = result["results"][result["winners"][0]]
 		if winner_names.size() == 1:
-			turn_label.text = "%s 님 승리! (%s)" % [winner_names[0], best["name"]]
+			turn_label.text = "%s 우승! (%s)" % [winner_names[0], best["name"]]
+			_set_turn_face(_ending_ids[0])
+			turn_banner.pop()
 			_ending_sound = "win"
-			_ending_text = ["최종 우승자를 축하합니다!", "%s 님" % winner_names[0], best["name"]]
+			_ending_text = ["최종 우승자를 축하합니다!", "%s 우승!" % winner_names[0], best["name"]]
 		else:
 			turn_label.text = "무승부! (%s)" % ", ".join(winner_names)
 			_ending_sound = "win"
-			_ending_text = ["공동 우승을 축하합니다!", " · ".join(winner_names), best["name"]]
+			_ending_text = ["공동 우승을 축하합니다!", "공동 우승!", best["name"]]
 		info_label.text = _restart_hint()
 	_update_players_label()
 	if not _ending_text.is_empty():
@@ -609,7 +633,6 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	if portrait:
 		# 위: 제목 → 큰 패 무대 → 안내 글씨 → 점수판 → 접속 상태 → 도움말
 		stage = Rect2(40, 170, 1000, 760)
-		_place(turn_label, Rect2(20, 14, 1040, 140))
 		turn_label.add_theme_font_size_override("font_size", 44)
 		turn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		reveal_spot.position = stage.get_center()
@@ -620,8 +643,6 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 
 	else:
 		stage = Rect2(60, 160, 980, 720)
-		_place(turn_label, Rect2(40, 24, 1840, 108))
-		turn_label.add_theme_font_size_override("font_size", 66)
 		turn_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		reveal_spot.position = Vector2(550, 520)
 		_place(info_label, Rect2(60, 895, 980, 155))
@@ -631,6 +652,7 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 
 	_screen_size = screen
 	_portrait = portrait
+	_layout_turn()
 	_place_restart_button(celebration.visible)
 	# 아래 안내 글씨(연결 상태, 키)는 F2 에서 켤 때만 보여요
 	tracker_label.visible = display.show_info
@@ -662,6 +684,18 @@ func _apply_rotation(screen: Vector2, rotation: int) -> void:
 	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
 	for layer in [start_menu, settings_menu, celebration, touch_layer]:
 		layer.transform = transform
+
+
+## 위쪽 차례 글씨와 큰 얼굴 자리. 얼굴이 있으면 글씨를 오른쪽으로 비켜 줘요.
+func _layout_turn() -> void:
+	var has_face := turn_banner.visible
+	if _portrait:
+		turn_banner.place(Vector2(30, 12), 140)
+		_place(turn_label, Rect2(190, 14, 870, 140) if has_face else Rect2(20, 14, 1040, 140))
+	else:
+		turn_banner.place(Vector2(60, 12), 112)
+		_place(turn_label, Rect2(190, 24, 1690, 108) if has_face else Rect2(40, 24, 1840, 108))
+		turn_label.add_theme_font_size_override("font_size", 58 if has_face else 66)
 
 
 ## 인원 고르기 화면과 캐릭터 고르기 화면을 화면 가운데에 놓아요. (둘 다 1000 × 877)

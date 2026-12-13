@@ -10,6 +10,8 @@ var touched_holes: Array = []
 ## 마지막으로 공이 멈춘 자리 (엔진이 알려준 곳). 진짜 공 위에 그려지는지 보면 맞추기가 맞는지 알 수 있어요.
 var stop_point := Vector2(-1, -1)
 var stop_text := ""
+## 지금 차례인 캐릭터의 색을 아주 살짝 바닥에 깔아요 (글자 없이 색만). 검정 = 안 깔아요.
+var turn_color := Color.BLACK
 
 
 ## 멈춤 표시는 패 위에 보여야 해서 따로 위층(z_index)에 그려요.
@@ -35,6 +37,12 @@ func show_stop(point: Vector2, text: String) -> void:
 	stop_point = point
 	stop_text = text
 	_stop_layer.queue_redraw()
+
+
+## 차례 색을 바꿔요. 대표 색을 많이 어둡게 해서 눈부시지 않게 깔아요.
+func set_turn_color(color: Color) -> void:
+	turn_color = Color.BLACK if color == Color.BLACK else Color(color.r * 0.16, color.g * 0.16, color.b * 0.16)
+	queue_redraw()
 
 
 func clear_stop() -> void:
@@ -64,7 +72,7 @@ func set_mapping(map: MatMapping) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, mapping.picture_size if mapping else Vector2(1920, 1080)), Color.BLACK)
+	draw_rect(Rect2(Vector2.ZERO, mapping.picture_size if mapping else Vector2(1920, 1080)), turn_color)
 	if mapping == null:
 		return
 	# 매트 네 꼭짓점만 작은 십자로 (볼트래커 맞추기용). 테두리 선은 그리지 않아요.

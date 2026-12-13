@@ -34,7 +34,7 @@ var character_ids: Array[String] = []
 ## 동네 규칙 (13·18광땡 순위, 암행어사, 땡잡이, 구사 등). 인스펙터에서 바꿔요.
 @export var rules: HouseRules = HouseRules.new()
 
-## 사람 목록. 한 사람 = {"name": "1번", "cards": [카드, 카드], "slots": 끝낸 패 자리 수, "misses": 빗나간 수 (2장 합쳐서)}
+## 사람 목록. 한 사람 = {"name": "곰돌이"(캐릭터가 없으면 "1번"), "character": 캐릭터 id, "cards": [카드, 카드], "slots": 끝낸 패 자리 수, "misses": 빗나간 수 (2장 합쳐서)}
 ## slots 는 가져간 패 + 기회를 다 써서 못 가져간 패 예요. 2 가 되면 그 사람은 끝.
 var players: Array[Dictionary] = []
 ## 한 판이 끝났을 때 족보 계산 결과 (HandEvaluator.decide 가 돌려준 값)
@@ -49,8 +49,12 @@ var is_finished := false
 func start_round() -> void:
 	player_count = clampi(player_count, MIN_PLAYERS, MAX_PLAYERS)
 	players.clear()
+	# 캐릭터를 골랐으면 캐릭터 이름, 아니면 "1번"
+	var use_characters := character_ids.size() == player_count
 	for i in range(player_count):
-		players.append({"name": "%d번" % (i + 1), "cards": [], "slots": 0, "misses": 0})
+		var id := character_ids[i] if use_characters else ""
+		players.append({"name": Characters.name_of(id) if use_characters else "%d번" % (i + 1),
+			"character": id, "cards": [], "slots": 0, "misses": 0})
 	current_index = 0
 	is_finished = false
 	last_result = {}

@@ -13,10 +13,34 @@ const SLIDE_TIME := 0.45
 
 var _current: Card
 var _tween: Tween
+## 큰 카드 위에 "누구 패인지" 보여 주는 얼굴 + 이름
+var _who := HBoxContainer.new()
+var _who_face := TextureRect.new()
+var _who_name := Label.new()
+var _who_tween: Tween
+
+
+func _ready() -> void:
+	_who.alignment = BoxContainer.ALIGNMENT_CENTER
+	_who.add_theme_constant_override("separation", 20)
+	_who.size = Vector2(700, 120)
+	_who.position = Vector2(-350, -390)
+	_who.pivot_offset = Vector2(350, 60)
+	_who_face.custom_minimum_size = Vector2(120, 120)
+	_who_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_who_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_who.add_child(_who_face)
+	_who_name.add_theme_font_size_override("font_size", 72)
+	_who_name.add_theme_color_override("font_color", Color.WHITE)
+	_who_name.add_theme_constant_override("outline_size", 14)
+	_who_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_who.add_child(_who_name)
+	_who.visible = false
+	add_child(_who)
 
 
 ## 카드를 왼쪽 화면 밖에서 가운데로 좌악~ 미끄러뜨려요.
-func reveal(source: Card, owner_name: String) -> void:
+func reveal(source: Card, owner_name: String, character_id := "") -> void:
 	clear()
 	var card: Card = CARD_SCENE.instantiate()
 	card.month = source.month
@@ -25,8 +49,8 @@ func reveal(source: Card, owner_name: String) -> void:
 	card.image_path = source.image_path
 	add_child(card)
 	card.show_face_up()
-	card.set_owner_name(owner_name)
 	_current = card
+	_show_who(owner_name, character_id)
 
 	card.position = Vector2(-1500, 0)
 	card.rotation = -0.35
@@ -49,6 +73,25 @@ func clear() -> void:
 	if _tween:
 		_tween.kill()
 		_tween = null
+	if _who_tween:
+		_who_tween.kill()
+		_who_tween = null
+	_who.visible = false
 	if _current:
 		_current.queue_free()
 		_current = null
+
+
+## 카드 위에 얼굴 + 이름을 띄워요. 통 튀어나와요.
+func _show_who(owner_name: String, character_id: String) -> void:
+	var texture := Characters.texture_of(character_id) if character_id != "" else null
+	_who_face.texture = texture
+	_who_face.visible = texture != null
+	_who_name.text = owner_name
+	var color := Characters.color_of(character_id) if texture != null else Color(0.2, 0.3, 0.2)
+	_who_name.add_theme_color_override("font_outline_color", color.darkened(0.45))
+	_who.visible = true
+	_who.scale = Vector2.ONE * 0.3
+	_who_tween = create_tween()
+	_who_tween.tween_property(_who, "scale", Vector2.ONE, 0.5) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -54,7 +54,12 @@ func refresh(game: GameManager, result: Dictionary = {}) -> void:
 		row["hand"].text = hand_text
 		row["detail"].text = detail
 		row["name"].text = player["name"]
-		_style_row(row, is_current, is_winner, finished)
+		var character_id: String = player.get("character", "")
+		var face: TextureRect = row["face"]
+		face.texture = Characters.texture_of(character_id) if character_id != "" else null
+		face.visible = face.texture != null
+		var color := Characters.color_of(character_id) if character_id != "" else Color(1, 1, 1, 0.12)
+		_style_row(row, is_current, is_winner, finished, color)
 
 
 func _rebuild(count: int) -> void:
@@ -74,10 +79,17 @@ func _rebuild(count: int) -> void:
 		line.add_theme_constant_override("separation", 14)
 		margin.add_child(line)
 
+		# 작은 얼굴 + 이름
+		var face := TextureRect.new()
+		face.custom_minimum_size = Vector2(92, 92)
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		line.add_child(face)
 		var name_label := Label.new()
-		name_label.custom_minimum_size = Vector2(110, 0)
+		name_label.custom_minimum_size = Vector2(124, 0)
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		name_label.add_theme_font_size_override("font_size", 40)
+		name_label.add_theme_font_size_override("font_size", 36)
 		line.add_child(name_label)
 
 		var thumbs: Array = []
@@ -98,7 +110,7 @@ func _rebuild(count: int) -> void:
 		detail.add_theme_font_size_override("font_size", 22)
 		detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		texts.add_child(detail)
-		_rows.append({"panel": panel, "name": name_label, "thumbs": thumbs, "hand": hand, "detail": detail})
+		_rows.append({"panel": panel, "face": face, "name": name_label, "thumbs": thumbs, "hand": hand, "detail": detail})
 
 
 func _make_thumb() -> Control:
@@ -140,22 +152,20 @@ func _set_thumb(thumb: Control, card) -> void:
 	style.bg_color = Color(0.98, 0.95, 0.88)
 
 
-func _style_row(row: Dictionary, is_current: bool, is_winner: bool, finished: bool) -> void:
+func _style_row(row: Dictionary, is_current: bool, is_winner: bool, finished: bool, color: Color) -> void:
 	var style := StyleBoxFlat.new()
 	style.set_corner_radius_all(14)
 	style.bg_color = ROW_BG
-	style.border_color = Color(1, 1, 1, 0.08)
-	style.set_border_width_all(2)
+	style.border_color = color  # 테두리는 캐릭터 대표 색
+	style.set_border_width_all(4)
 	var text_color := Color(0.92, 0.95, 0.92)
 	if is_current:
-		style.border_color = GOLD
-		style.set_border_width_all(4)
-		style.shadow_color = Color(1, 0.8, 0.3, 0.35)
-		style.shadow_size = 12
+		style.set_border_width_all(8)
+		style.shadow_color = Color(color.r, color.g, color.b, 0.55)
+		style.shadow_size = 14
 	if is_winner:
 		style.bg_color = Color(0.55, 0.38, 0.05, 0.95)
-		style.border_color = GOLD
-		style.set_border_width_all(4)
+		style.set_border_width_all(8)
 		style.shadow_color = Color(1, 0.85, 0.3, 0.6)
 		style.shadow_size = 18
 		text_color = Color(1, 0.97, 0.85)

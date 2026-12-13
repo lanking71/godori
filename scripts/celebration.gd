@@ -16,6 +16,9 @@ var _title: Label
 var _name: Label
 var _sub: Label
 var _hint: Label
+## 우승한 캐릭터 얼굴들 (비기면 나란히)
+var _faces: HBoxContainer
+var _has_faces := false
 var _pieces: Array[Dictionary] = []
 var _time := 0.0
 
@@ -27,11 +30,14 @@ func _ready() -> void:
 
 
 ## 축하 연출을 시작해요.
-## title = 위쪽 글씨, big = 가운데 큰 글씨 (우승자 이름), sub = 아래 글씨 (족보)
-func celebrate(title: String, big: String, sub: String) -> void:
+## title = 위쪽 글씨, big = 가운데 큰 글씨 ("곰돌이 우승!"), sub = 아래 글씨 (족보)
+## character_ids = 우승한 캐릭터들 (얼굴과 이름을 나란히 보여 줘요. 비어 있으면 얼굴 없이)
+func celebrate(title: String, big: String, sub: String, character_ids: Array = []) -> void:
 	_title.text = title
 	_name.text = big
 	_sub.text = sub
+	_fill_faces(character_ids)
+	_layout()
 	visible = true
 	_time = 0.0
 	_spawn_confetti(220)
@@ -49,6 +55,14 @@ func celebrate(title: String, big: String, sub: String) -> void:
 	tween.tween_property(_name, "scale", Vector2.ONE, 0.7).set_delay(0.3) \
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_sub, "modulate:a", 1.0, 0.5).set_delay(0.8)
+	# 얼굴은 하나씩 통통 튀어나와요
+	for i in range(_faces.get_child_count()):
+		var item: Control = _faces.get_child(i)
+		item.modulate.a = 0.0
+		item.scale = Vector2.ONE * 0.2
+		tween.tween_property(item, "modulate:a", 1.0, 0.2).set_delay(0.2 + 0.15 * i)
+		tween.tween_property(item, "scale", Vector2.ONE, 0.7).set_delay(0.2 + 0.15 * i) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func dismiss() -> void:
@@ -132,6 +146,12 @@ func _build() -> void:
 	_hint = _make_label(26, Color(0.8, 0.85, 0.8, 0.8), Vector2(0, 960), Vector2(SCREEN.x, 50))
 	_hint.text = ""  # 다시 하기 버튼이 따로 있어요
 
+	_faces = HBoxContainer.new()
+	_faces.alignment = BoxContainer.ALIGNMENT_CENTER
+	_faces.add_theme_constant_override("separation", 28)
+	_faces.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_faces)
+
 	_confetti = Node2D.new()
 	_confetti.draw.connect(_draw_confetti)
 	add_child(_confetti)
@@ -140,19 +160,86 @@ func _build() -> void:
 ## 가로 / 세로 화면에 맞게 글씨 자리를 옮겨요.
 func fit_screen(screen: Vector2) -> void:
 	SCREEN = screen
-	var mid := screen.y / 2.0
 	_dim.size = screen
-	_rays.position = Vector2(screen.x / 2, mid + 20)
+	_rays.position = Vector2(screen.x / 2, screen.y / 2.0 + 20)
 	for label in [_title, _name, _sub, _hint]:
 		label.size.x = screen.x
-	_title.position.y = mid - 310
-	_name.position.y = mid - 140
-	_name.pivot_offset = Vector2(screen.x / 2, 130)
-	_sub.position.y = mid + 150
 	_hint.position.y = screen.y - 120
-	# 세로 화면은 폭이 좁아서 이름 글씨를 조금 작게
-	_name.add_theme_font_size_override("font_size", 190 if screen.x > screen.y else 150)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_layout()
+
+
+## 얼굴이 있으면 위에서부터 [제목 · 얼굴 · 큰 글씨 · 족보], 없으면 [제목 · 큰 글씨 · 족보]
+func _layout() -> void:
+	var mid := SCREEN.y / 2.0
+	var landscape := SCREEN.x > SCREEN.y
+	var base_font := 190 if landscape else 150  # 세로 화면은 폭이 좁아서 조금 작게
+	if _has_faces:
+		_title.position.y = mid - 440
+		_faces.position = Vector2(0, mid - 330)
+		_faces.size = Vector2(SCREEN.x, 300)
+		_name.position.y = mid - 10
+		_name.size.y = 170
+		_sub.position.y = mid + 180
+		base_font = 130 if landscape else 110
+	else:
+		_title.position.y = mid - 310
+		_name.position.y = mid - 140
+		_name.size.y = 260
+		_sub.position.y = mid + 150
+	_name.pivot_offset = Vector2(SCREEN.x / 2, _name.size.y / 2.0)
+	# 글씨가 길면 한 줄에 들어오게 줄여요
+	var chars := maxi(_name.text.length(), 1)
+	_name.add_theme_font_size_override("font_size", mini(base_font, int((SCREEN.x - 100.0) / (chars * 1.05))))
+
+
+## 우승한 캐릭터들의 얼굴 + 이름을 만들어요.
+func _fill_faces(ids: Array) -> void:
+	for child in _faces.get_children():
+		_faces.remove_child(child)
+		child.queue_free()
+	_has_faces = false
+	var face_size := 200.0 if ids.size() <= 2 else 170.0
+	for id in ids:
+		var texture := Characters.texture_of(str(id))
+		if texture == null:
+			continue
+		_has_faces = true
+		var item := VBoxContainer.new()
+		item.custom_minimum_size = Vector2(face_size + 20.0, face_size + 70.0)
+		item.pivot_offset = item.custom_minimum_size / 2.0
+		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var frame := Panel.new()
+		frame.custom_minimum_size = Vector2(face_size, face_size)
+		frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.05, 0.1, 0.08, 0.9)
+		style.border_color = Characters.color_of(str(id))
+		style.set_border_width_all(8)
+		style.set_corner_radius_all(40)
+		style.shadow_color = Color(1, 0.85, 0.3, 0.6)
+		style.shadow_size = 20
+		frame.add_theme_stylebox_override("panel", style)
+		var face := TextureRect.new()
+		face.texture = texture
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.set_anchors_preset(Control.PRESET_FULL_RECT)
+		face.offset_left = 10
+		face.offset_top = 10
+		face.offset_right = -10
+		face.offset_bottom = -10
+		frame.add_child(face)
+		item.add_child(frame)
+		var label := Label.new()
+		label.text = Characters.name_of(str(id))
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 48)
+		label.add_theme_color_override("font_color", Color.WHITE)
+		label.add_theme_constant_override("outline_size", 12)
+		label.add_theme_color_override("font_outline_color", Color(0.4, 0.25, 0.02))
+		item.add_child(label)
+		_faces.add_child(item)
 
 
 func _make_label(size: int, color: Color, pos: Vector2, box: Vector2) -> Label:
