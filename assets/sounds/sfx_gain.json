@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "target_voice_db": -20.0,
+ "sfx_offset_db": -3.0,
+ "voice_gain_db": -2.2,
+ "sfx": {
+  "flip": -2.8,
+  "slide": -7.7,
+  "deal": -3.1,
+  "shuffle": -3.6,
+  "turn": -4.5,
+  "miss": -14.8,
+  "win": -6.7,
+  "draw": -6.5,
+  "hand_kkeut": -2.7,
+  "hand_good": -6.6,
+  "hand_ddaeng": -3.8,
+  "hand_gwang": -4.6
+ },
+ "measured": {
+  "voice_median_db": -17.8,
+  "sfx": {
+   "flip": -20.2,
+   "slide": -15.3,
+   "deal": -19.9,
+   "shuffle": -19.4,
+   "turn": -18.5,
+   "miss": -8.2,
+   "win": -16.3,
+   "draw": -16.5,
+   "hand_kkeut": -20.3,
+   "hand_good": -16.4,
+   "hand_ddaeng": -19.2,
+   "hand_gwang": -18.4
+  }
+ }
+}

@@ -1,6 +1,10 @@
 # 효과음
 
-모두 `tools/make_sounds.py` 로 **직접 만든 소리**예요. 남의 소리를 가져오지 않아서 저작권 걱정이 없어요.
+예전 소리는 모두 `tools/make_sounds.py` 로 **직접 만든 소리**(wav)예요. 남의 소리를 가져오지 않아서 저작권 걱정이 없어요.
+
+**새 소리(ElevenLabs)**: `python tools/make_sfx.py` 로 후보를 만들고 `--pick 이름 글자` 로 고르면 `이름.mp3` 가 생겨요.
+게임은 **`이름.mp3` 가 있으면 그걸 먼저**, 없으면 `이름.wav` 를 써요. (예전 wav 는 지우지 않아요) 자세한 건 `docs/MANUAL.md`.
+소리 크기는 `sfx_gain.json` 으로 AI 음성 멘트와 맞춰요 (`python tools/make_sfx.py --balance`).
 
 | 파일 | 언제 나요 |
 |---|---|
@@ -15,6 +19,7 @@
 | `hand_kkeut.wav` | 족보 공개: 끗 (퐁) |
 | `hand_good.wav` | 족보 공개: 좋은 끗 (띠리링 반짝) |
 | `hand_ddaeng.wav` | 족보 공개: 땡 (위이잉 → 쿵! → 화음) |
+| `select` / `cancel` / `start` | 고르기 화면: 고르기 / 되돌리기 / 시작. (파일이 없으면 flip 높게 / flip 낮게 / turn 으로 대신해요) |
 | `hand_gwang.wav` | 족보 공개: 광땡 (길게 차오름 → 큰 쿵! → 웅장한 화음 → 불꽃놀이) |
 
 - 마음에 안 드는 소리는 같은 이름의 `.wav` 파일로 바꿔 넣으면 돼요.

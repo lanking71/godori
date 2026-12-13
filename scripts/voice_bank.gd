@@ -32,12 +32,15 @@ var _player := AudioStreamPlayer.new()
 var _ticket := 0
 var _busy := false
 var _rng := RandomNumberGenerator.new()
+## 효과음과 크기를 맞추려고 더하는 값 (dB). sfx_gain.json (python tools/make_sfx.py --balance) 에서 읽어요.
+var _gain_db := 0.0
 ## 마지막으로 튼 파일 이름 (시험할 때 확인용)
 var last_file := ""
 
 
 func _ready() -> void:
 	_rng.randomize()
+	_gain_db = AudioBalance.voice_gain_db(AudioBalance.load_data())
 	add_child(_player)
 	_player.finished.connect(_on_player_finished)
 	enabled = bool(SettingsStore.get_value(SETTING_SECTION, SETTING_KEY, true))
@@ -149,7 +152,7 @@ func _start_later(file: String, delay: float, ticket: int) -> void:
 		return
 	last_file = file
 	_player.stream = stream
-	_player.volume_db = volume_db
+	_player.volume_db = volume_db + _gain_db
 	_player.play()
 	# 소리 장치가 없어서 끝 신호가 안 와도 멈추지 않게, 길이만큼 기다렸다가 끝낸 걸로 쳐요
 	await get_tree().create_timer(stream.get_length() + 1.0).timeout

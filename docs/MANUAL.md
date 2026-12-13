@@ -353,6 +353,54 @@ python tools/make_voices.py --dry-run
 | 게임에서 소리가 안 나요 | F2 에서 "AI 음성 멘트"가 켜져 있는지, `assets/voices/manifest.json` 이 있는지 봐요. 파일을 새로 만들었으면 게임을 한 번 껐다 켜요 (Godot 에디터라면 에디터가 파일을 불러올 때까지 잠깐 기다려요) |
 | exe 에서 소리가 안 나요 | exe 를 다시 내보내요. (`assets/voices` 의 mp3 와 `manifest.json` 이 들어가야 해요) |
 
+### 진짜 같은 효과음 (ElevenLabs 효과음)
+
+지금 효과음은 컴퓨터가 계산으로 만든 소리예요. [ElevenLabs](https://elevenlabs.io) 의 **효과음 만들기**로 진짜 같은 소리(카드 "탁!", 광땡 팡파레 …)를 만들어서 바꿀 수 있어요.
+AI 음성 멘트와 같은 `.env` 키를 써요. (**AI 음성 멘트** 설명의 1~2번을 먼저 해 두세요.)
+
+소리 이름마다 **후보를 3개**(`flip_a`, `flip_b`, `flip_c`) 만들어 주니까, **들어 보고 마음에 드는 걸 고르면** 돼요.
+안 고른 소리는 **예전 소리(wav)를 그대로** 써요. 예전 파일은 지우지 않아요.
+
+#### 순서
+
+1. **소리 설명 보기/고치기**: `tools/sfx_list.csv` (칸 3개: 이름, 영어 설명, 길이(초)). 설명을 고치면 그 소리만 새로 만들어요.
+2. **후보 만들기**
+   ```
+   python tools/make_sfx.py
+   ```
+   - 15가지 소리 × 후보 3개 = 45개를 `assets/sounds/candidates/` 에 만들어요. 크레딧은 **만든 소리 길이만큼** 들어요. (합계 약 54초)
+   - 이미 만든 후보는 건너뛰어요. 한두 개만 만들려면 `python tools/make_sfx.py --only flip,miss`
+   - 키 없이 연습하려면 `--dry-run` (짧은 "삐" 소리. 크레딧 안 써요. 연습용은 고를 수 없어요)
+3. **들어 보기** (둘 중 편한 걸로)
+   ```
+   python tools/make_sfx.py --listen flip     flip 후보를 차례로 들려 줘요 (Windows)
+   python tools/make_sfx.py --listen          모든 소리 후보를 차례로
+   python tools/make_sfx.py --html            웹 페이지가 열려요. 후보마다 ▶ 버튼으로 듣고, 예전 소리와도 비교해요
+   python tools/make_sfx.py --list            어떤 소리를 만들었고 뭘 쓰는지 표로 보기
+   ```
+4. **고르기**: 예를 들어 `flip_b` 가 마음에 들면
+   ```
+   python tools/make_sfx.py --pick flip b
+   ```
+   `assets/sounds/flip.mp3` 가 생겨요. 게임은 **mp3 가 있으면 mp3 를 먼저** 쓰고, 없으면 예전 wav 를 써요.
+   마음이 바뀌면 `python tools/make_sfx.py --unpick flip` (예전 소리로 돌아가요).
+5. **소리 크기 맞추기** (고른 뒤에 한 번)
+   ```
+   python tools/make_sfx.py --balance
+   ```
+   - 효과음 하나하나와 AI 음성 멘트의 크기를 **직접 재서**, 음성이 또렷하게 들리고 효과음이 그보다 조금 작게 나오도록 `assets/sounds/sfx_gain.json` 에 적어요. 게임이 켜질 때 이 값을 읽어요.
+   - mp3 소리 크기를 재려면 처음에 한 번 `pip install miniaudio` 를 해 주세요.
+6. Godot 에서 프로젝트를 한 번 열어 새 파일을 불러오고, 게임을 켜서 들어 봐요. 새 파일과 `sfx_gain.json` 은 GitHub Desktop 에서 같이 커밋해요.
+
+고르기 화면(캐릭터·홀 고르기)에서 나는 소리는 `select`(고르기), `cancel`(되돌리기), `start`(시작) 예요. 파일이 없으면 `flip` 과 `turn` 소리로 대신해요.
+
+| 문제 | 해결 |
+|---|---|
+| "API 키가 없어요" | `.env` 를 확인해요 (위 AI 음성 멘트 설명) |
+| `--pick` 이 "연습용은 고를 수 없어요" | `--dry-run` 으로 만든 삐 소리예요. 키를 넣고 `python tools/make_sfx.py --force` 로 진짜를 만들어요 |
+| 소리가 너무 크거나 작아요 | `python tools/make_sfx.py --balance` 를 다시 해요. 그래도 안 맞으면 `assets/sounds/sfx_gain.json` 의 숫자(dB)를 고쳐도 돼요. 마이너스는 작게, 플러스는 크게예요 |
+| mp3 를 골랐는데 예전 소리가 나요 | Godot 에서 프로젝트를 한 번 열어 새 파일을 불러왔는지 확인해요 |
+
 ### 게임 끄기
 
 `Alt + F4` 를 누르면 꺼져요. 두 창 중 아무 창에서나 눌러도 돼요.

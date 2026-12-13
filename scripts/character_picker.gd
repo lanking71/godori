@@ -89,14 +89,14 @@ func undo() -> void:
 		return
 	_picks.pop_back()
 	_used_last = false
-	_play("flip", 0.8)
+	_play("cancel")
 	_refresh()
 
 
 func start() -> void:
 	if _busy or not is_complete():
 		return
-	_play("turn")
+	_play("start")
 	finished.emit(_picks.duplicate(), _used_last)
 
 
@@ -105,7 +105,7 @@ func pick(id: String) -> void:
 	if _busy or is_complete() or id in _picks or not _cards.has(id):
 		return
 	_busy = true
-	_play("flip", 1.25)
+	_play("select")
 	var card: Button = _cards[id]
 	card.pivot_offset = card.size / 2.0
 	var tween := create_tween()
@@ -125,7 +125,7 @@ func _use_last() -> void:
 	for id in _last:
 		_picks.append(id)
 	_used_last = true
-	_play("deal")
+	_play("select")
 	_refresh()
 
 
@@ -179,7 +179,7 @@ func _build() -> void:
 	add_child(_last_button)
 	_back_button = _make_button("처음으로", 30, Color(0.3, 0.3, 0.32), Rect2(720, 802, 270, 72))
 	_back_button.pressed.connect(func():
-		_play("flip", 0.8)
+		_play("cancel")
 		cancelled.emit())
 	add_child(_back_button)
 

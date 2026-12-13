@@ -58,14 +58,14 @@ func pick(holes: int) -> void:
 	if _busy or not _cards.has(holes):
 		return
 	_busy = true
-	_play("flip", 1.25)
+	_play("select")
 	var card: Button = _cards[holes]
 	card.pivot_offset = card.size / 2.0
 	var tween := create_tween()
 	tween.tween_property(card, "scale", Vector2.ONE * 1.1, POP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "scale", Vector2.ONE, POP_TIME).set_trans(Tween.TRANS_SINE)
 	await tween.finished
-	_play("turn")
+	_play("start")
 	_busy = false
 	chosen.emit(holes)
 
@@ -105,12 +105,12 @@ func _build() -> void:
 
 	var back_button := _button("← 뒤로", Rect2(10, 802, 290, 72), Color(0.25, 0.3, 0.45))
 	back_button.pressed.connect(func():
-		_play("flip", 0.8)
+		_play("cancel")
 		back.emit())
 	add_child(back_button)
 	var home_button := _button("처음으로", Rect2(720, 802, 270, 72), Color(0.3, 0.3, 0.32))
 	home_button.pressed.connect(func():
-		_play("flip", 0.8)
+		_play("cancel")
 		cancelled.emit())
 	add_child(home_button)
 

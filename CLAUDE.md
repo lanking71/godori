@@ -54,7 +54,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `assets/sounds/` | 효과음 .wav (`tools/make_sounds.py` 로 만든 것) |
 | `assets/voices/` | AI 음성 멘트 mp3 + `manifest.json` (`tools/make_voices.py` 가 만들어요. 처음엔 폴더가 없어요) |
 | `tests/` | 자동 테스트 (.gd) |
-| `tools/` | 도우미 파이썬: `mock_golf_tracker.py` (가짜 볼트래커), `make_sounds.py` (효과음 만들기), `make_voices.py` + `voice_lines.csv` + `voice_config.csv` (AI 음성 멘트 만들기, ElevenLabs) |
+| `tools/` | 도우미 파이썬: `mock_golf_tracker.py` (가짜 볼트래커), `make_sounds.py` (효과음 만들기), `make_voices.py` + `voice_lines.csv` + `voice_config.csv` (AI 음성 멘트 만들기, ElevenLabs), `make_sfx.py` + `sfx_list.csv` (효과음 후보 만들기·듣기·고르기·크기 맞추기, ElevenLabs) |
 | `docs/MANUAL.md` | 사용자 설명서 (설치, exe 만들기, 화면 설정, 매트 맞추기) |
 | `export_presets.cfg` | Windows exe 내보내기 설정 → `export/seotda_putting.exe` |
 
@@ -76,6 +76,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
 | `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
 | `hand_fx.gd` | 패 2장을 다 가져갔을 때 모니터에 나오는 족보 공개 연출. 등급(끗 / 좋은 끗 / 땡 / 광땡, `HandEvaluator.tier_of`)마다 화려함이 달라요. 연출 중에는 공 입력을 안 받아요. 매트(프로젝터)에는 `Card.glow()` 반짝임만 |
+| `audio_balance.gd`, `sound_board.gd` | 효과음. 소리 파일은 새 소리 `이름.mp3`(ElevenLabs, `tools/make_sfx.py` 로 만들고 `--pick` 으로 고른 것) → 없으면 예전 `이름.wav` 순서로 써요 (**예전 wav 는 지우지 마세요**). 새 이름 `select`/`cancel`/`start` 가 없으면 flip/turn 으로 대신해요. 소리 크기는 `assets/sounds/sfx_gain.json` (`python tools/make_sfx.py --balance` 가 효과음·음성 멘트를 직접 재서 맞춰요) |
 | `voice_bank.gd` | AI 음성 멘트 틀기. 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 `false` (그러면 예전 Windows 음성/효과음). 새 멘트가 나오면 앞 멘트는 멈춰요. 멘트는 효과음·연출이 끝난 뒤에 말하게 `delay` 와 `line_finished` 로 순서를 맞춰요. F2 "AI 음성 멘트" 칸은 `settings_menu.gd` |
 | `korean.gd` | 받침에 맞게 조사 붙이기 (`Korean.i_ga("호돌이")` → 호돌이가). 안내 글씨에 "이(가)" 를 직접 쓰지 말고 이 함수를 써요 |
 | `tournament.gd` | 라운드 게임 점수 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
@@ -100,6 +101,8 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_tournament.gd
    godot --headless -s res://tests/test_korean.gd
    godot --headless -s res://tests/test_voice_bank.gd
+   godot --headless -s res://tests/test_card_ratio.gd
+   godot --headless -s res://tests/test_sound_board.gd
    ```
    "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
@@ -129,6 +132,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
   - 예: `SettingsStore.get_value("deck", "card_size", 0.5)`, `SettingsStore.set_values("deck", {...})`
   - SQLite 플러그인이 있으면 `user://settings.db`, 없으면 `user://settings.cfg`. 옛날 `display.cfg`, `deck.cfg`, `mat_calibration.cfg` 는 처음 한 번 읽어 와요.
 - 위치 계산은 **매트 mm** 로 하고, 화면 픽셀로는 `MatMapping` 이 바꿔 줘요.
+- **매트 위 패의 `scale` 은 가로·세로를 같은 값**으로 해요 (`Deck.fit_scale`). 프로젝터 그림이 매트에 맞춰 늘어나도 패 비율(140:220)은 그대로여야 해요. 뒤집기·날아오기 같은 연출은 `scale` 을 직접 덮어쓰지 말고 `base_scale × 배율`(`Card._set_scale_factor`)로 해요. 어기면 `test_card_ratio.gd` 가 실패해요.
 - 패를 돌리는 동안(`Deck.is_dealing`)에는 공 입력을 무시해요.
 - `project.godot` 의 큰 설정(예: TTS 설정)은 함부로 바꾸지 말고 먼저 물어보세요.
 - 새 `.gd` 파일을 만들면 Godot 이 만드는 `.uid` 파일, 그림·소리의 `.import` 파일도 **같이 커밋**해요.
