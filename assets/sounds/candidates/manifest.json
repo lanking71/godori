@@ -413,7 +413,8 @@
   "hand_gwang": "a",
   "select": "c",
   "cancel": "c",
-  "start": "c"
+  "start": "c",
+  "shuffle": "b"
  },
  "version": 1
 }
