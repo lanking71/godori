@@ -1,0 +1,130 @@
+# CLAUDE.md — 섯다 퍼팅 게임 (godori) 작업 안내
+
+Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
+
+## 1. 가장 중요한 규칙: 설명은 아주 쉽게
+
+- 사용자는 **처음 배우는 초보 프로그래머**예요.
+- 모든 설명은 **한국어로, 초등학생도 알아듣게** 해 주세요.
+  - 어려운 말(예: 호모그래피, 시그널, 직렬화)은 쓰지 않거나, 쓰면 바로 쉬운 말로 풀어 주세요.
+  - 비유를 쓰면 좋아요. (예: "시그널은 '다 했어!' 하고 손 드는 것")
+  - 한 번에 한 가지씩, 짧은 문장으로.
+- 코드를 고친 뒤에는 **무엇을, 왜 고쳤는지, 어떻게 확인하는지**를 쉬운 말로 알려 주세요.
+- 코드 안 주석도 지금처럼 **쉬운 한국어**로 써 주세요.
+- 사용자가 직접 해야 하는 일(Godot 에서 버튼 누르기, GitHub Desktop 등)은 **1, 2, 3 순서**로 알려 주세요.
+
+## 2. 이 게임은 무엇인가요
+
+- **Godot 4.7 (2D, GDScript)** 로 만든 **섯다 퍼팅 게임**이에요. 1~4명이 해요 (`MAX_PLAYERS = 4`).
+- 프로젝터가 매트 위에 **뒤집힌 화투패**를 비춰요. 골프공을 퍼팅해서 공이 멈춘 자리의 패를 가져가요. 한 사람이 2장씩 가져가고, **족보**로 승패를 정해요.
+- 시작 화면에서 **인원**과 **난이도(아마 / 프로 / 투어)** 를 골라요. 난이도마다 패 크기와 "맞았다고 쳐주는 여유(hit margin)"가 달라요.
+- 빗나감 규칙: 한 사람당 **빗나감 3번**까지. 넘으면 차례가 끝나요.
+
+### 창(화면) 3개
+
+| 창 | 어디에 | 무엇을 보여 주나요 |
+| --- | --- | --- |
+| **MatWindow** | 프로젝터 → 매트 | 패만 (검은 바탕). 글자 없음 |
+| **메인 창 (monitor)** | 큰 모니터 2 (**기본 세로**) | 차례, 패 공개, 점수판, 우승 축하 |
+| **ControlWindow** | 가로 터치 모니터 | 시작 메뉴, 설정, 큰 "다시 하기" 버튼, 볼트래커 연결 상태 |
+
+- 모니터 2는 **항상 세로가 기본**이에요. 새 화면은 **세로 화면 먼저** 만들고 시험해 주세요.
+- 터치 모니터에는 **키보드가 없어요.** 꼭 필요한 기능은 터치 버튼으로도 할 수 있게 해 주세요.
+
+## 3. golf_traker (볼트래커) 연결 — 꼭 지킬 것
+
+- golf_traker 는 사용자가 직접 만든 **파이썬 비전 엔진**(카메라로 공을 찾는 프로그램)이에요.
+- 엔진 = 서버, 게임 = 손님(클라이언트). **TCP `127.0.0.1:9000`**, 한 줄에 JSON 하나. 통신 규격은 엔진의 `PROTOCOL.md v2.6`.
+- 받는 메시지:
+  - `HELLO` : 매트 크기 `mat_w_mm`, `mat_h_mm` (실제 매트 4420 × 1920 mm), `start_zone`, `holes`
+  - `STATUS` : `TRACKING` 일 때 공 위치 `x`, `y` → 매트에 공 길(궤적)을 그려요
+  - `RESULT` : `reason` 이 `STOP` / `HOLE_IN` 이면 `stop` = [x_mm, y_mm] 자리의 패를 골라요. `LOST` = 매트 밖
+  - 좌표: 매트 **왼쪽 위가 (0,0)**, 단위 mm, 공은 **왼쪽 → 오른쪽**으로 굴러가요.
+- ⛔ **게임에서 엔진으로 `ALIGN`, `SET_ADDR` 같은 명령을 절대 보내지 마세요.** 엔진 설정을 덮어써 버려요.
+- ⛔ **golf_traker 코드는 사용자에게 먼저 물어보지 않고 고치지 마세요.** (이 저장소에는 없어요.)
+
+## 4. 폴더 지도
+
+| 폴더 / 파일 | 무엇이 들어 있나요 |
+| --- | --- |
+| `project.godot` | Godot 프로젝트 파일. 시작 장면은 `scenes/main.tscn` |
+| `scenes/` | 장면 파일 (`main.tscn`, `card.tscn`) |
+| `scripts/` | 코드(.gd). 아래 표 참고 |
+| `assets/cards/` | 화투 그림 (`MM_N.png`, 이름 규칙은 그 폴더 README). 출처는 `SOURCES.md` (개인용) |
+| `assets/sounds/` | 효과음 .wav (`tools/make_sounds.py` 로 만든 것) |
+| `tests/` | 자동 테스트 (.gd) |
+| `tools/` | 도우미 파이썬: `mock_golf_tracker.py` (가짜 볼트래커), `make_sounds.py` (효과음 만들기) |
+| `docs/MANUAL.md` | 사용자 설명서 (설치, exe 만들기, 화면 설정, 매트 맞추기) |
+| `export_presets.cfg` | Windows exe 내보내기 설정 → `export/seotda_putting.exe` |
+
+### 주요 스크립트
+
+| 파일 | 하는 일 |
+| --- | --- |
+| `main.gd` | 전체 진행, 키보드 입력 |
+| `game_manager.gd` | 게임 규칙 (차례, 빗나감 3번) |
+| `hand_evaluator.gd`, `house_rules.gd` | 족보 계산, 집마다 다른 규칙 |
+| `deck.gd`, `card.gd`, `card_data.gd` | 패 배치(4줄 × 5칸, 90° 돌림), 패 돌리기 연출, 뒤집기 |
+| `mat_window.gd`, `mat_view.gd` | 프로젝터 창 |
+| `control_window.gd` | 터치 모니터 창 |
+| `input_source.gd`, `golf_tracker_client.gd`, `mouse_simulator.gd` | 공 위치 받기 (볼트래커 또는 마우스) |
+| `mat_mapping.gd`, `mat_calibration.gd` | 매트 mm → 화면 픽셀 바꾸기, C 키 맞추기 |
+| `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
+| `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
+| `settings_store.gd` | 설정 저장 상자 |
+| `scoreboard.gd`, `celebration.gd`, `reveal_spot.gd`, `monitor_backdrop.gd` | 메인 창 그림들 |
+| `sound_board.gd`, `announcer.gd` | 효과음, 음성 안내 (Windows 한국어 음성) |
+
+## 5. 실행하고 시험하는 방법
+
+1. **게임 켜기**: Godot 4.7 에서 `project.godot` 를 열고 오른쪽 위 ▶ 버튼.
+2. **볼트래커 없이 시험**: 명령 창에서 `python tools/mock_golf_tracker.py`
+   - 입력 예: `1 3` (1줄 3칸 패에서 멈춤), `mm 2000 900`, `hole`, `lost`, `cancel`, `q`
+   - ⚠️ 진짜 볼트래커와 **같은 포트 9000** 을 써서 **둘을 같이 켜면 안 돼요.**
+   - 볼트래커의 시뮬레이터(`run_sim.bat`)로도 시험할 수 있어요.
+3. **자동 테스트** (프로젝트 폴더에서):
+   ```
+   godot --headless -s res://tests/test_hand_evaluator.gd
+   godot --headless -s res://tests/test_game_manager.gd
+   godot --headless -s res://tests/test_mat_mapping.gd
+   godot --headless -s res://tests/test_display_settings.gd
+   ```
+   "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
+4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
+
+## 6. 키보드 단축키 (새 키를 만들 때 겹치지 않게)
+
+| 키 | 하는 일 |
+| --- | --- |
+| F2 | 화면 설정 (Esc 로 닫기) |
+| F11 | 시험 모드(작은 창) ↔ 실전 모드(전체화면) |
+| C | 매트 좌표 맞추기 (빨간 모서리 점 + 주황 공 점). Tab = 홀컵, Backspace = 마지막 점 지우기 |
+| K | 볼트래커 맞추기용 노란 십자 1~4 |
+| + / - | 패 크기 (지금 난이도 것) |
+| [ / ] | 패 간격 |
+| S | 효과음 끄기/켜기 |
+| V | 음성 안내 끄기/켜기 |
+| 1~4 | (시작 화면) 인원 고르고 시작 |
+| Q / W / E | (시작 화면) 난이도 아마 / 프로 / 투어 |
+| R / M | 새 판 / 시작 화면으로 |
+
+## 7. 코드 쓰는 약속
+
+- **움직임(애니메이션)은 `Tween`** 으로 만들어요. (`create_tween()`)
+- **설정 저장은 `SettingsStore` 로만** 해요. 파일을 직접 열지 마세요.
+  - 예: `SettingsStore.get_value("deck", "card_size", 0.5)`, `SettingsStore.set_values("deck", {...})`
+  - SQLite 플러그인이 있으면 `user://settings.db`, 없으면 `user://settings.cfg`. 옛날 `display.cfg`, `deck.cfg`, `mat_calibration.cfg` 는 처음 한 번 읽어 와요.
+- 위치 계산은 **매트 mm** 로 하고, 화면 픽셀로는 `MatMapping` 이 바꿔 줘요.
+- 패를 돌리는 동안(`Deck.is_dealing`)에는 공 입력을 무시해요.
+- `project.godot` 의 큰 설정(예: TTS 설정)은 함부로 바꾸지 말고 먼저 물어보세요.
+- 새 `.gd` 파일을 만들면 Godot 이 만드는 `.uid` 파일, 그림·소리의 `.import` 파일도 **같이 커밋**해요.
+- `.godot/`, `export/`, `*.exe` 는 올리지 않아요 (`.gitignore`).
+- 사용자가 고른 것(규칙, 크기, 화면 배치 등)을 바꿀 때는 **먼저 물어보세요.**
+
+## 8. 일하는 순서
+
+1. 일을 시작하기 전에 **GitHub Desktop 에서 Pull (최신 받기)** 를 했는지 확인해요.
+2. 한 번에 **작은 것 하나씩** 고쳐요. 고친 뒤 Godot 에서 실행해 보고, 테스트도 돌려요.
+3. 커밋 메시지는 **쉬운 한국어 한 줄**로. (예: "새 판: 패를 한 장씩 돌리는 연출 추가")
+4. **커밋과 Push 는 사용자가 GitHub Desktop 으로 해요.** Claude 는 사용자가 부탁할 때만 git 명령을 써요.
+5. 고친 기능이 사용자 설명서에 들어가야 하면 `docs/MANUAL.md` 도 같이 고쳐요.
