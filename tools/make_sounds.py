@@ -99,6 +99,21 @@ def slide() -> np.ndarray:
     return mix(0.7, (0.0, sweep), (0.5, card_snap(0.08) * 0.8))
 
 
+def deal() -> np.ndarray:
+    # 패를 한 장 돌릴 때 '슉-탁' : 짧게 날아가는 바람 소리 + 바닥에 놓이는 소리
+    seconds = 0.14
+    n = noise(seconds)
+    x = t(seconds)
+    swish = np.zeros_like(n)
+    prev = 0.0
+    for i, v in enumerate(n):
+        amount = 0.08 + 0.35 * (x[i] / seconds)  # 점점 높아지는 '슉'
+        prev += amount * (v - prev)
+        swish[i] = prev
+    swish *= np.sin(np.linspace(0, np.pi, len(n))) ** 2
+    return mix(0.22, (0.0, swish * 0.9), (0.13, card_snap(0.05) * 1.2))
+
+
 def shuffle() -> np.ndarray:
     # 패를 섞는 '드르륵'
     parts = [(0.02 + i * 0.035 + rng.uniform(0, 0.01), card_snap(0.03) * rng.uniform(0.5, 1.0)) for i in range(18)]
@@ -137,6 +152,7 @@ if __name__ == "__main__":
     save("flip.wav", flip())
     save("slide.wav", slide())
     save("shuffle.wav", shuffle(), 0.6)
+    save("deal.wav", deal(), 0.7)
     save("turn.wav", turn(), 0.5)
     save("miss.wav", miss(), 0.6)
     save("win.wav", win())

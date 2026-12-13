@@ -105,6 +105,11 @@ func _ready() -> void:
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
 	game.player_done.connect(func(index): _done_waiting.append(index))
+	# 패 돌리기 연출: 한 장마다 "슉-탁", 다 놓이면 2초 보여주고, 엎을 때 "휙"
+	deck.card_dealt.connect(func(_i): sounds.play("deal", randf_range(0.9, 1.1)))
+	deck.all_cards_shown.connect(func(): info_label.text = "패를 잘 보세요! 2초 뒤에 엎어요")
+	deck.cards_hiding.connect(func(): sounds.play("flip"))
+	deck.deal_finished.connect(_on_deal_finished)
 	# 매트 창에서 누른 키도 여기로 보내요.
 	mat_window.window_input.connect(_on_mat_window_input)
 	# 1명 ~ 4명 버튼을 (5명 버튼은 숨겨요) 누르면 그 인원으로 시작해요.
@@ -159,7 +164,7 @@ func start_game(count: int) -> void:
 
 ## 새로 섞어서 깔고, 새 판을 시작해요.
 func new_round() -> void:
-	deck.deal()
+	deck.deal_animated()  # 사람이 돌리듯이 한 장씩 쫘악 → 2초 보여주고 → 엎어요
 	ball_trail.clear()
 	sounds.play("shuffle")
 	_ending_sound = ""
@@ -170,10 +175,19 @@ func new_round() -> void:
 	for card in deck.cards:
 		card.flipped.connect(_on_card_flipped)
 	reveal_spot.clear()
-	input_source.accepting = true
-	info_label.text = "공을 쳐 주세요"
+	input_source.accepting = false  # 패를 다 돌리고 엎을 때까지 기다려요 (_on_deal_finished)
+	info_label.text = "패를 돌리고 있어요..."
 	game.start_round()
 	_update_players_label()
+
+
+## 패 돌리기 연출이 끝났어요 → 이제 공을 받아요.
+func _on_deal_finished() -> void:
+	if start_menu.visible or game.is_finished:
+		return
+	input_source.accepting = true
+	info_label.text = "공을 쳐 주세요"
+	sounds.play("turn")
 
 
 func _unhandled_input(event: InputEvent) -> void:

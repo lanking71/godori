@@ -93,6 +93,42 @@ func flip() -> void:
 	tween.tween_callback(_on_flip_finished)
 
 
+## 앞면 → 뒷면으로 엎어요. (패를 다 돌리고 2초 보여준 다음에 써요)
+## 공으로 뒤집은 게 아니니까 "나 뒤집혔어!" 방송은 하지 않아요.
+func flip_down() -> void:
+	if not is_face_up or is_flipping:
+		return
+	is_flipping = true
+	var tween := create_tween()
+	tween.tween_property(self, "scale:x", 0.0, HALF_FLIP_TIME)
+	tween.tween_callback(_show_back)
+	tween.tween_property(self, "scale:x", base_scale.x, HALF_FLIP_TIME)
+	tween.tween_callback(func(): is_flipping = false)
+
+
+## 패 더미(from)에서 제자리(to)까지 휙 날아가요. 날아가는 도중에 빙글 뒤집혀서 앞면이 보여요.
+## 사람이 화투패를 한 장씩 "쫘악" 돌리는 모습이에요.
+func fly_in(from: Vector2, to: Vector2, to_rotation_deg: float, seconds: float) -> Tween:
+	is_flipping = true  # 날아가는 동안에는 공이 멈춰도 이 패로 치지 않아요
+	position = from
+	rotation_degrees = to_rotation_deg + randf_range(-160.0, -100.0)  # 손에서 비스듬히 나가요
+	scale = base_scale * 1.15
+	z_index = 100  # 날아가는 패가 다른 패보다 위에 보이게
+	# 위치·회전은 함께 (parallel), 처음엔 빠르고 끝에서 사르르 멈춰요 (EASE_OUT)
+	var move := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	move.tween_property(self, "position", to, seconds)
+	move.tween_property(self, "rotation_degrees", to_rotation_deg, seconds)
+	# 크기는 따로: 반쯤 날았을 때 납작해졌다가(뒤집기) 앞면으로 원래 크기가 돼요
+	var turn := create_tween()
+	turn.tween_property(self, "scale", Vector2(0.0, base_scale.y * 1.1), seconds * 0.5)
+	turn.tween_callback(_show_front)
+	turn.tween_property(self, "scale", base_scale, seconds * 0.5)
+	turn.tween_callback(func():
+		is_flipping = false
+		z_index = 0)
+	return turn
+
+
 ## 이 카드를 가져간 사람 이름을 카드 아래에 써요.
 func set_owner_name(owner_name: String) -> void:
 	owner_label.text = owner_name
