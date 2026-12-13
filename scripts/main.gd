@@ -72,6 +72,22 @@ var _portrait := true
 ## 실전 모드: 매트 창은 프로젝터에 전체화면, 이 창은 모니터에 전체화면.
 var display := DisplaySettings.new()
 
+## AI 음성 멘트 (tools/make_voices.py 로 미리 만든 mp3). 없으면 예전 Windows 음성 안내를 써요.
+var voice_bank := VoiceBank.new()
+## 다음 차례 멘트를 좌악~ / 패 돌리기가 끝난 뒤로 미뤄 둔 상태인지 (효과음, 연출과 겹치지 않게)
+var _turn_voice_deferred := false
+## 첫 홀을 시작하는 중인지 ("게임시작" 멘트를 한 번만 하려고)
+var _announce_start := false
+## 홀이 끝난 뒤 들려줄 멘트 {"when":, "char":}
+var _ending_voice := {}
+## 족보 연출을 기다리는 사람의 족보 이름
+var _fx_hand_name := ""
+## F 키 미리 보기 중인지 (진짜 연출과 구분해요)
+var _previewing := false
+var _preview_char := ""
+var _preview_name := ""
+var _preview_prev_accepting := false
+
 ## 족보 공개 연출 (패 2장을 다 가져간 사람이 있으면 좌악~ 다음에 보여 줘요)
 var hand_fx := HandFx.new()
 ## 연출을 기다리는 사람의 족보와 카드 (비어 있으면 연출 없음)
@@ -114,6 +130,7 @@ func _ready() -> void:
 	add_child(scorecard)
 	add_child(hole_overlay)
 	hole_overlay.finished.connect(_on_hole_overlay_finished)
+	add_child(voice_bank)
 	add_child(hand_fx)
 	hand_fx.sounds = sounds
 	hand_fx.shake_target = self
@@ -127,6 +144,7 @@ func _ready() -> void:
 	display.load_saved()
 	_apply_window_mode.call_deferred()  # 창이 다 만들어진 다음에 옮겨요
 	settings_menu.setup(display)
+	settings_menu.voice_bank = voice_bank  # F2 에서 AI 음성 켜고 끄기
 	settings_menu.applied.connect(_on_display_settings_applied)
 	settings_menu.calibrate_requested.connect(_toggle_calibration)
 	settings_menu.corner_marks_requested.connect(_toggle_corner_marks)
@@ -188,6 +206,10 @@ func show_start_menu() -> void:
 	_flow_id += 1  # 기다리던 홀 끝 흐름은 모두 그만둬요
 	hand_fx.cancel()
 	_fx_hand = {}
+	_previewing = false
+	_turn_voice_deferred = false
+	_ending_voice = {}
+	voice_bank.stop()
 	_match_active = false
 	_match_over = false
 	hole_overlay.dismiss()
@@ -285,6 +307,7 @@ func start_game(count: int) -> void:
 	_match_active = true
 	_match_over = false
 	scorecard.visible = true
+	_announce_start = true
 	new_round(0)
 
 
@@ -295,6 +318,10 @@ func new_round(first := 0) -> void:
 	_fx_hand = {}
 	_hole_ending = false
 	_hole_speech = true
+	_previewing = false
+	_ending_voice = {}
+	_turn_voice_deferred = true  # 첫 차례 멘트는 패 돌리기가 끝난 뒤에 (_on_deal_finished)
+	voice_bank.stop()
 	hole_overlay.dismiss()
 	deck.deal_animated()  # 사람이 돌리듯이 한 장씩 쫘악 → 2초 보여주고 → 엎어요
 	ball_trail.clear()
@@ -314,6 +341,7 @@ func new_round(first := 0) -> void:
 	_refresh_scorecard()
 	_update_players_label()
 	_place_restart_button(false)
+	_voice_round_start(first)
 
 
 ## 패 돌리기 연출이 끝났어요 → 이제 공을 받아요.
@@ -323,6 +351,7 @@ func _on_deal_finished() -> void:
 	input_source.accepting = true
 	info_label.text = "%d홀 · 공을 쳐 주세요" % tournament.hole
 	sounds.play("turn")
+	_speak_deferred_turn()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -368,7 +397,9 @@ func _handle_key(event: InputEvent) -> void:
 		_toggle_corner_marks()
 		return
 	if event.keycode == KEY_V:
-		info_label.text = "음성 안내를 켰어요" if announcer.toggle() else "음성 안내를 껐어요"
+		var voice_on := announcer.toggle()
+		voice_bank.set_enabled(voice_on)  # AI 음성 멘트도 같이 켜고 꺼요
+		info_label.text = "음성 안내를 켰어요" if voice_on else "음성 안내를 껐어요"
 		return
 	if event.keycode == KEY_S:
 		info_label.text = "소리 켰어요" if sounds.toggle() else "소리 껐어요"
@@ -461,6 +492,7 @@ func _miss(what: String) -> void:
 		if not ball_trail.rolling:
 			_clear_ball_marks())
 	var who: String = game.current_player()["name"]
+	var who_char: String = game.current_player().get("character", "")
 	var result := game.on_miss()
 	if game.is_finished:
 		# 마지막 사람이 기회를 다 써서 홀이 끝났어요 (결과 글자가 나와요)
@@ -474,9 +506,13 @@ func _miss(what: String) -> void:
 	else:
 		info_label.text = what
 	announcer.stop()
-	announcer.say(info_label.text.replace("\n", " "))
-	if result["forfeit"]:
-		announcer.say(_turn_speech())
+	if _say_ai("miss", who_char, "", 0.6):
+		if result["forfeit"]:
+			_speak_turn_after_voice()  # 놓침 멘트가 끝나면 다음 사람 차례 멘트
+	else:
+		announcer.say(info_label.text.replace("\n", " "))
+		if result["forfeit"]:
+			announcer.say(_turn_speech())
 	_update_turn_label()
 	_update_players_label()
 
@@ -563,17 +599,20 @@ func _on_card_flipped(card: Card) -> void:
 	_clear_ball_marks()  # 패를 가져갔으니 공 궤적을 지워서 매트를 깔끔하게
 	var first_card: bool = int(player["slots"]) == 0
 	info_label.text = "%s %s 가져갔어요!" % [Korean.i_ga(player["name"]), Korean.eul_reul(card.card_name)]
-	announcer.say_now("%s, %s!" % [player["name"], card.card_name])
+	if not _say_ai("pick", player.get("character", ""), "", 0.5):  # 좌악~ 소리가 끝난 뒤에
+		announcer.say_now("%s, %s!" % [player["name"], card.card_name])
 	if first_card:
 		info_label.text += "\n한 장 더 쳐 주세요!"
 	reveal_spot.reveal(card, player["name"], player.get("character", ""))
 	sounds.play("slide")
+	_turn_voice_deferred = true  # 다음 차례 멘트는 좌악~ 과 연출이 끝난 뒤에
 	game.give_card(card)  # 여기서 다음 사람 차례로 넘어가요
 	var taker_index := game.players.find(player)
 	if taker_index >= 0 and player["cards"].size() >= GameManager.CARDS_PER_PLAYER:
 		_fx_hand = game.hand_of(taker_index)
 		_fx_cards = player["cards"].duplicate()
 		_fx_who = player
+		_fx_hand_name = str(_fx_hand.get("name", ""))
 	_update_players_label()
 
 
@@ -586,10 +625,17 @@ func _remove_taken_cards() -> void:
 
 
 func _on_reveal_finished() -> void:
+	# "이 패 가져갈게요" 멘트가 아직 나오는 중이면 끝날 때까지 기다려요 (연출 소리와 겹치지 않게)
+	if voice_bank.is_busy():
+		var flow := _flow_id
+		await voice_bank.line_finished
+		if flow != _flow_id:
+			return
 	# 패 2장을 다 가져간 사람이 있으면 족보 공개 연출을 먼저 보여 줘요 (그동안 공을 받지 않아요)
 	if not _fx_hand.is_empty():
 		var hand := _fx_hand
 		_fx_hand = {}
+		_previewing = false
 		var tier := HandEvaluator.tier_of(hand)
 		if tier >= HandEvaluator.Tier.GOOD:
 			for card in _fx_cards:
@@ -604,6 +650,18 @@ func _on_reveal_finished() -> void:
 
 
 func _on_hand_fx_finished() -> void:
+	if _previewing:
+		# F 키 미리 보기였어요: 게임 흐름은 건드리지 않고, 족보 멘트만 들려줘요
+		_previewing = false
+		input_source.accepting = _preview_prev_accepting
+		_say_ai("jokbo", _preview_char, _preview_name, 0.15)
+		return
+	# 연출이 끝나면 족보 멘트를 하고, 멘트가 끝난 다음에 다음 순서로 가요
+	var flow := _flow_id
+	if _say_ai("jokbo", _fx_who.get("character", ""), _fx_hand_name, 0.15):
+		await voice_bank.line_finished
+		if flow != _flow_id:
+			return
 	_after_reveal()
 
 
@@ -612,7 +670,9 @@ func _after_reveal() -> void:
 	if not game.is_finished:
 		input_source.accepting = true
 		sounds.play("turn")  # 좌악~ 이 끝나면 다음 차례 "띵"
+		_speak_deferred_turn()
 		return
+	_turn_voice_deferred = false
 	_hole_over()
 
 
@@ -630,6 +690,9 @@ func _hole_over() -> void:
 	if _ending_sound != "":
 		sounds.play(_ending_sound)  # 승리 팡파레!
 		_ending_sound = ""
+	if not _ending_voice.is_empty():
+		_say_ai(_ending_voice["when"], _ending_voice["char"], "", 0.9)  # 팡파레가 끝난 뒤에
+		_ending_voice = {}
 	if game.last_result.get("redeal", false):
 		await get_tree().create_timer(2.5).timeout
 		if flow == _flow_id:
@@ -675,7 +738,8 @@ func _celebrate_final() -> void:
 	sounds.play("win")
 	celebration.celebrate(title, big, sub, ids)
 	_place_restart_button(true)  # 축하 화면에서는 다시 하기 버튼을 크게, 가운데 아래에
-	announcer.say("%s %s. %s" % [title, big, sub])
+	if not _say_ai("final_win", str(ids[0]) if ids.size() == 1 else "", "", 1.9):  # 팡파레가 끝난 뒤에
+		announcer.say("%s %s. %s" % [title, big, sub])
 
 
 ## 스코어카드를 다시 그려요 (점수가 바뀌었거나 새 홀이 시작될 때)
@@ -708,7 +772,8 @@ func _ask_quit() -> void:
 
 ## F 키: 족보 공개 연출을 등급별로 미리 봐요. (끗 → 좋은 끗 → 땡 → 광땡 순서로 돌아가며)
 func _preview_hand_fx() -> void:
-	if start_menu.visible or hand_fx.playing or hole_overlay.visible or calibration.active:
+	# 게임이 진행 중일 때(공을 받는 중이 아닐 때)는 흐름이 꼬이지 않게 미리 보기를 하지 않아요
+	if start_menu.visible or hand_fx.playing or hole_overlay.visible or calibration.active or not input_source.accepting:
 		return
 	var samples := [
 		{"tier": HandEvaluator.Tier.KKEUT, "name": "5끗", "a": "02_1", "b": "03_2"},
@@ -719,6 +784,11 @@ func _preview_hand_fx() -> void:
 	var sample: Dictionary = samples[_preview_tier % samples.size()]
 	_preview_tier += 1
 	var who: Dictionary = game.current_player() if not game.players.is_empty() else {}
+	_previewing = true
+	_preview_char = str(who.get("character", ""))
+	_preview_name = sample["name"]
+	_preview_prev_accepting = input_source.accepting
+	input_source.accepting = false  # 미리 보는 동안은 공을 받지 않아요
 	hand_fx.play(sample["tier"], sample["name"],
 		[{"image": CardData.IMAGE_DIR + sample["a"] + ".png", "name": sample["a"]},
 		 {"image": CardData.IMAGE_DIR + sample["b"] + ".png", "name": sample["b"]}],
@@ -750,7 +820,64 @@ func _on_turn_changed(_player: Dictionary) -> void:
 	_update_turn_label()
 	turn_banner.pop()  # 얼굴이 통 튀어나와요
 	_update_players_label()
+	if _turn_voice_deferred and voice_bank.is_active():
+		return  # 효과음, 연출이 끝난 뒤에 말해요 (_speak_deferred_turn)
+	_speak_turn(0.5)
+
+
+## AI 음성 멘트를 말해 봐요. 멘트를 찾았으면 true (그러면 예전 Windows 음성은 건너뛰어요).
+## 찾는 순서: 그 캐릭터 → 전체. delay = 효과음이 끝나길 기다리는 시간(초)
+func _say_ai(when: String, char_id: String, hand := "", delay := 0.0) -> bool:
+	if voice_bank.say(when, char_id, hand, delay):
+		announcer.stop()
+		return true
+	return false
+
+
+## index 번째 사람의 캐릭터 id (없으면 "")
+func _character_of(index: int) -> String:
+	if index >= 0 and index < game.players.size():
+		return str(game.players[index].get("character", ""))
+	return ""
+
+
+## 지금 차례인 사람의 "내 차례" 멘트. AI 멘트가 없으면 예전 Windows 음성으로 말해요.
+func _speak_turn(delay := 0.0) -> void:
+	if game.is_finished or game.players.is_empty():
+		return
+	if _say_ai("turn", game.current_player().get("character", ""), "", delay):
+		_hole_speech = false  # "N홀." 안내는 이번엔 건너뛰어요
+		return
 	announcer.say(_turn_speech())
+
+
+## 미뤄 둔 차례 멘트를 지금 말해요 (좌악~ 이나 패 돌리기가 끝난 뒤)
+func _speak_deferred_turn() -> void:
+	var was_deferred := _turn_voice_deferred
+	_turn_voice_deferred = false
+	if was_deferred and voice_bank.is_active():
+		_speak_turn(0.6)  # "띵" 효과음이 끝난 뒤에
+
+
+## 지금 멘트가 끝나면 다음 사람 차례 멘트를 해요 (놓침 멘트 다음)
+func _speak_turn_after_voice() -> void:
+	var flow := _flow_id
+	await voice_bank.line_finished
+	if flow == _flow_id and not game.is_finished and not start_menu.visible:
+		_speak_turn(0.3)
+
+
+## 새 홀을 시작할 때: (첫 홀이면 "게임시작" 멘트 →) "패돌리기" 멘트
+func _voice_round_start(first: int) -> void:
+	var char_id := _character_of(first)
+	var is_start := _announce_start
+	_announce_start = false
+	var flow := _flow_id
+	if is_start and _say_ai("start", char_id, "", 0.4):
+		await voice_bank.line_finished
+		if flow != _flow_id:
+			return
+	_say_ai("deal", char_id, "", 0.0 if is_start else 0.9)  # 섞는 소리가 끝난 뒤에
 
 
 ## 말로 하는 차례 안내
@@ -797,6 +924,7 @@ func _on_round_finished(_players: Array) -> void:
 		info_label.text = ("%s 다시 해요" % reason if reason.ends_with("서")
 			else "%s 나와서 다시 해요" % Korean.i_ga(reason))
 		speech = "다시 해요."
+		_ending_voice = {"when": "redeal", "char": _character_of(tournament.first_player())}
 	else:
 		# 이긴 사람 +1점 (비기면 비긴 사람 모두 +1점). 점수 장부에 적어요.
 		var winners: Array[int] = []
@@ -821,13 +949,18 @@ func _on_round_finished(_players: Array) -> void:
 			turn_label.text = "비겼어요! (%s)" % ", ".join(winner_names)
 			_hole_summary = "비겼어요! %s 모두 +1점" % " · ".join(winner_names)
 			speech = "비겼어요. %s." % ", ".join(winner_names)
+		_ending_voice = {"when": "draw" if winner_names.size() > 1 and game.players.size() > 1 else "hole_win",
+			"char": winner_ids[0]}
 		if winner_ids.size() == 1:
 			_set_turn_face(winner_ids[0])
 			turn_banner.pop()
 		info_label.text = "잠시 뒤 스코어카드를 보여 드려요"
 	_refresh_scorecard()
 	_update_players_label()
-	announcer.say(speech)
+	# AI 음성 멘트가 있으면 그걸 홀 결과 소리 다음에 들려주고(_hole_over), 없으면 예전 음성 안내
+	if not (voice_bank.is_active() and voice_bank.has_line(_ending_voice.get("when", ""), _ending_voice.get("char", ""))):
+		_ending_voice = {}
+		announcer.say(speech)
 
 
 ## 오른쪽 점수판을 다시 그려요.

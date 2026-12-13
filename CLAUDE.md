@@ -52,8 +52,9 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `scripts/` | 코드(.gd). 아래 표 참고 |
 | `assets/cards/` | 화투 그림 (`MM_N.png`, 이름 규칙은 그 폴더 README). 출처는 `SOURCES.md` (개인용) |
 | `assets/sounds/` | 효과음 .wav (`tools/make_sounds.py` 로 만든 것) |
+| `assets/voices/` | AI 음성 멘트 mp3 + `manifest.json` (`tools/make_voices.py` 가 만들어요. 처음엔 폴더가 없어요) |
 | `tests/` | 자동 테스트 (.gd) |
-| `tools/` | 도우미 파이썬: `mock_golf_tracker.py` (가짜 볼트래커), `make_sounds.py` (효과음 만들기) |
+| `tools/` | 도우미 파이썬: `mock_golf_tracker.py` (가짜 볼트래커), `make_sounds.py` (효과음 만들기), `make_voices.py` + `voice_lines.csv` + `voice_config.csv` (AI 음성 멘트 만들기, ElevenLabs) |
 | `docs/MANUAL.md` | 사용자 설명서 (설치, exe 만들기, 화면 설정, 매트 맞추기) |
 | `export_presets.cfg` | Windows exe 내보내기 설정 → `export/seotda_putting.exe` |
 
@@ -75,6 +76,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
 | `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
 | `hand_fx.gd` | 패 2장을 다 가져갔을 때 모니터에 나오는 족보 공개 연출. 등급(끗 / 좋은 끗 / 땡 / 광땡, `HandEvaluator.tier_of`)마다 화려함이 달라요. 연출 중에는 공 입력을 안 받아요. 매트(프로젝터)에는 `Card.glow()` 반짝임만 |
+| `voice_bank.gd` | AI 음성 멘트 틀기. 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 `false` (그러면 예전 Windows 음성/효과음). 새 멘트가 나오면 앞 멘트는 멈춰요. 멘트는 효과음·연출이 끝난 뒤에 말하게 `delay` 와 `line_finished` 로 순서를 맞춰요. F2 "AI 음성 멘트" 칸은 `settings_menu.gd` |
 | `korean.gd` | 받침에 맞게 조사 붙이기 (`Korean.i_ga("호돌이")` → 호돌이가). 안내 글씨에 "이(가)" 를 직접 쓰지 말고 이 함수를 써요 |
 | `tournament.gd` | 라운드 게임 점수 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
 | `score_card.gd`, `hole_overlay.gd` | 위쪽 스코어카드(9홀 한 줄 / 18홀 두 줄 + 왕관), 홀이 끝나면 5초 크게 보여 주기 |
@@ -97,6 +99,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_character_picker.gd
    godot --headless -s res://tests/test_tournament.gd
    godot --headless -s res://tests/test_korean.gd
+   godot --headless -s res://tests/test_voice_bank.gd
    ```
    "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
@@ -112,7 +115,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | + / - | 패 크기 (지금 난이도 것) |
 | [ / ] | 패 간격 |
 | S | 효과음 끄기/켜기 |
-| V | 음성 안내 끄기/켜기 |
+| V | 음성 안내 끄기/켜기 (Windows 음성 + AI 음성 멘트 같이) |
 | 1~4 | (시작 화면) 인원 고르고 캐릭터 고르기로 |
 | Backspace / Enter | (캐릭터 고르기) 되돌리기 / 시작 |
 | Q / W / E | (시작 화면) 난이도 아마 / 프로 / 투어 |
@@ -130,6 +133,8 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 - `project.godot` 의 큰 설정(예: TTS 설정)은 함부로 바꾸지 말고 먼저 물어보세요.
 - 새 `.gd` 파일을 만들면 Godot 이 만드는 `.uid` 파일, 그림·소리의 `.import` 파일도 **같이 커밋**해요.
 - `.godot/`, `export/`, `*.exe` 는 올리지 않아요 (`.gitignore`).
+- ⛔ **`.env`(ElevenLabs API 키)는 절대 올리거나 열어 보지 마세요.** 키는 `.env` 의 `ELEVENLABS_API_KEY` 에서만 읽고, 화면·로그·커밋 어디에도 찍지 않아요. `.env` 는 `.gitignore` 에 들어 있어요.
+- `tools/` 폴더에는 `.gdignore` 가 있어요. (Godot 이 csv 를 번역 파일로 잘못 불러오지 않게. 지우지 마세요)
 - 사용자가 고른 것(규칙, 크기, 화면 배치 등)을 바꿀 때는 **먼저 물어보세요.**
 
 ## 8. 일하는 순서

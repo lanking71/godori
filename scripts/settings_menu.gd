@@ -22,6 +22,10 @@ var _test_check: CheckBox
 var _rotate_check: CheckBox
 var _full_check: CheckBox
 var _info_check: CheckBox
+## AI 음성 멘트 켜기/끄기 (main 이 VoiceBank 를 넣어 줘요)
+var voice_bank: VoiceBank
+var _voice_check: CheckBox
+var _voice_note: Label
 var _status_label: Label
 var _orientation_choice: OptionButton
 var _dim: ColorRect
@@ -86,6 +90,26 @@ func _refresh() -> void:
 		_full_check.button_pressed = _settings.mat_full_window
 		_info_check.button_pressed = _settings.show_info
 		_orientation_choice.select(maxi(_orientation_choice.get_item_index(_settings.main_orientation), 0))
+	_refresh_voice()
+
+
+## AI 음성 멘트 칸: 목소리 파일이 없으면 회색으로 두고 안내해요.
+func _refresh_voice() -> void:
+	if voice_bank == null:
+		_voice_check.disabled = true
+		_voice_note.visible = false
+		return
+	voice_bank.reload()  # 메뉴를 열 때마다 파일이 새로 생겼는지 다시 봐요
+	var has_files := voice_bank.has_files()
+	_voice_check.disabled = not has_files
+	_voice_check.set_pressed_no_signal(has_files and voice_bank.enabled)
+	_voice_note.visible = not has_files  # 파일이 있을 때는 안내 줄을 숨겨서 메뉴가 길어지지 않게
+	_voice_note.text = "목소리 파일이 없어요  (python tools/make_voices.py 로 만들어요. docs/MANUAL.md 참고)"
+
+
+func _on_voice_toggled(pressed: bool) -> void:
+	if voice_bank != null:
+		voice_bank.set_enabled(pressed)  # 바로 저장돼요 ("적용" 을 누르지 않아도)
 
 
 func _on_apply() -> void:
@@ -155,7 +179,7 @@ func _build() -> void:
 	panel.add_child(margin)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 8)  # (AI 음성 칸이 늘어서 줄 간격을 조금 줄였어요)
 	margin.add_child(box)
 
 	box.add_child(_label("화면 설정", 52, Color(1, 0.85, 0.4)))
@@ -189,6 +213,14 @@ func _build() -> void:
 	_info_check.text = "2번 화면 아래에 안내 글씨 보이기 (연결 상태, 키 설명)"
 	_info_check.add_theme_font_size_override("font_size", 26)
 	box.add_child(_info_check)
+
+	_voice_check = CheckBox.new()
+	_voice_check.text = "AI 음성 멘트 (캐릭터가 말해요)"
+	_voice_check.add_theme_font_size_override("font_size", 28)
+	_voice_check.toggled.connect(_on_voice_toggled)
+	box.add_child(_voice_check)
+	_voice_note = _label("", 22, Color(1.0, 0.72, 0.5))
+	box.add_child(_voice_note)
 
 	_test_check = CheckBox.new()
 	_test_check.text = "시험 모드 (모든 창을 작은 창으로, F11 과 같아요)"
