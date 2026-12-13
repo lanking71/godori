@@ -25,18 +25,21 @@ signal notice(text: String)
 
 ## false 로 하면 잠시 공 신호를 받지 않아요. (예: 카드가 뒤집히는 연출 중)
 var accepting := true
+## true 면 (족보 보기 화면이 열려 있을 때 등) accepting 과 상관없이 공 신호를 받지 않아요.
+## 연출이 끝나면서 accepting 을 다시 켜도 이 값이 막아 줘요.
+var blocked := false
 
 
 func report_ball_stop(point: Vector2, source: String, mm := Vector2(-1, -1)) -> void:
-	stop_seen.emit(point, mm, accepting)
-	if not accepting:
+	stop_seen.emit(point, mm, accepting and not blocked)
+	if not accepting or blocked:
 		return
 	print("[InputSource] %s: 공이 (%d, %d) 에서 멈췄어요" % [source, point.x, point.y])
 	ball_stopped.emit(point, source)
 
 
 func report_ball_lost(source: String) -> void:
-	if not accepting:
+	if not accepting or blocked:
 		return
 	print("[InputSource] %s: 공이 매트 밖으로 나갔어요" % source)
 	ball_lost.emit(source)

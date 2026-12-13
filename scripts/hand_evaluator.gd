@@ -156,6 +156,60 @@ static func decide(hands: Array, rules: HouseRules = null, names: Array = []) ->
 	return {"results": results, "winners": winners, "redeal": false, "reason": ""}
 
 
+## 결과를 "왜 이겼나" 한 줄로 풀어 줘요. (decided = decide() 가 돌려준 값, names = 사람 이름 목록)
+##   예: "곰돌이 3땡 > 호순이 알리 (땡이 알리보다 세요)"
+##       "토돌이 땡잡이! 땡을 잡았어요"
+## 혼자 하거나, 다시 하기(redeal)면 빈 글씨예요.
+static func explain(decided: Dictionary, names: Array = []) -> String:
+	var results: Array = decided.get("results", [])
+	var winners: Array = decided.get("winners", [])
+	if decided.get("redeal", false) or results.size() < 2 or winners.is_empty():
+		return ""
+	var who := func(i: int) -> String: return names[i] if i < names.size() else "%d번" % (i + 1)
+	var first: int = winners[0]
+	var win_hand: Dictionary = results[first]
+	if winners.size() > 1:
+		var tied: Array[String] = []
+		for i in winners:
+			tied.append(who.call(i))
+		return "%s 족보가 같아서 비겼어요 (%s)" % [", ".join(tied), win_hand["name"]]
+	# 잡는 패로 이겼어요 (점수가 잡는 패 점수로 올라가 있어요)
+	if win_hand["special"] == "ddaengjabi" and win_hand["score"] == SCORE_DDAENGJABI_CATCH:
+		return "%s 땡잡이! 땡을 잡았어요" % who.call(first)
+	if win_hand["special"] == "amhaeng" and win_hand["score"] == SCORE_AMHAENG_CATCH:
+		return "%s 암행어사! 광땡을 잡았어요" % who.call(first)
+	# 보통: 이긴 패 > 제일 센 상대 패
+	var rival := -1
+	for i in range(results.size()):
+		if i != first and (rival < 0 or results[i]["score"] > results[rival]["score"]):
+			rival = i
+	var rival_hand: Dictionary = results[rival]
+	var line := "%s %s > %s %s" % [who.call(first), win_hand["name"], who.call(rival), rival_hand["name"]]
+	var win_group := _group_name(win_hand)
+	var rival_group := _group_name(rival_hand)
+	if win_group != rival_group:
+		return "%s (%s %s보다 세요)" % [line, Korean.i_ga(win_group), rival_group]
+	match win_group:
+		"광땡":
+			return "%s (%s %s보다 세요)" % [line, Korean.i_ga(win_hand["name"]), rival_hand["name"]]
+		"땡":
+			return line + " (땡끼리는 숫자가 큰 쪽이 세요)"
+		_:
+			return line + " (끗이 큰 쪽이 세요)"
+
+
+## 족보를 큰 묶음 이름으로: 광땡 / 땡 / (알리 ~ 세륙은 자기 이름) / 끗
+static func _group_name(hand: Dictionary) -> String:
+	var score := int(hand["score"])
+	if score >= SCORE_13_GWANG:
+		return "광땡"
+	if score > SCORE_DDAENG_BASE:
+		return "땡"
+	if score >= SCORE_SERYUK:
+		return str(hand["name"])
+	return "끗"
+
+
 # ---- 작은 도우미 함수들 ----
 
 static func _is_gwang(card) -> bool:

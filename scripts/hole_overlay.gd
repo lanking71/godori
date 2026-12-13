@@ -13,6 +13,7 @@ var SCREEN := Vector2(1080, 1920)
 var _dim := ColorRect.new()
 var _title := Label.new()
 var _sub := Label.new()
+var _reason := Label.new()
 var _card := ScoreCard.new()
 var _count := Label.new()
 var _left := 0.0
@@ -31,8 +32,10 @@ func _ready() -> void:
 	_style_label(_title, 72, GOLD)
 	_style_label(_sub, 44, Color(1, 0.97, 0.88))
 	_style_label(_count, 36, Color(0.75, 0.9, 0.8))
+	_style_label(_reason, 34, Color(1, 0.85, 0.4))
 	add_child(_title)
 	add_child(_sub)
+	add_child(_reason)
 	add_child(_card)
 	add_child(_count)
 
@@ -40,10 +43,11 @@ func _ready() -> void:
 ## 결과를 보여 줘요.
 ## title = 큰 제목 ("3홀 결과"), sub = 설명 ("곰돌이 승리!"), tail = 아래 글씨 앞부분 ("다음 홀까지")
 func show_result(title: String, sub: String, t: Tournament, players: Array,
-		seconds := 5.0, tail := "다음 홀까지", highlight := true) -> void:
+		seconds := 5.0, tail := "다음 홀까지", highlight := true, reason := "") -> void:
 	_card.show_current = highlight  # 방금 끝난 홀을 금색으로 (최종 결과에서는 안 해요)
 	_title.text = title
 	_sub.text = sub
+	_reason.text = reason  # "왜 이겼나" 한 줄 (없으면 빈 글씨)
 	_tail = tail
 	_tournament = t
 	_players = players
@@ -99,12 +103,15 @@ func _layout() -> void:
 		lh = 70.0 if landscape else 62.0  # 9홀은 줄이 하나라 더 크게
 	_card.setup(_tournament, _players, width, lh)
 	_card.pivot_offset = _card.size / 2.0
-	var total_h := 90.0 + 70.0 + _card.size.y + 30.0 + 60.0
+	var total_h := 90.0 + 70.0 + (52.0 if _reason.text != "" else 0.0) + _card.size.y + 30.0 + 60.0
 	var top := maxf((SCREEN.y - total_h) / 2.0, 20.0)
 	_place(_title, Rect2(0, top, SCREEN.x, 90))
 	_place(_sub, Rect2(40, top + 92, SCREEN.x - 80, 60))
-	_card.position = Vector2((SCREEN.x - width) / 2.0, top + 170)
-	_place(_count, Rect2(0, top + 170 + _card.size.y + 24, SCREEN.x, 56))
+	var extra := 52.0 if _reason.text != "" else 0.0  # 이긴 이유 한 줄 자리
+	_place(_reason, Rect2(40, top + 150, SCREEN.x - 80, 48))
+	_card.position = Vector2((SCREEN.x - width) / 2.0, top + 170 + extra)
+	_place(_count, Rect2(0, top + 170 + extra + _card.size.y + 24, SCREEN.x, 56))
+	_reason.add_theme_font_size_override("font_size", 34 if landscape else 28)
 	_title.add_theme_font_size_override("font_size", 72 if landscape else 60)
 	_sub.add_theme_font_size_override("font_size", 44 if landscape else 36)
 

@@ -75,6 +75,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `settings_store.gd` | 설정 저장 상자 |
 | `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
 | `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
+| `hand_guide.gd` | "족보 보기" 화면 (센 순서 족보표 + 특별 규칙 칸, 지금 `HouseRules` 에 맞춰 꺼진 규칙은 "이 게임에선 안 씀"). 모니터와 터치 창에 하나씩. 열려 있는 동안 `InputSource.blocked` 로 공 입력을 막아요. 홀 결과의 "왜 이겼나" 한 줄은 `HandEvaluator.explain` |
 | `hand_fx.gd` | 패 2장을 다 가져갔을 때 모니터에 나오는 족보 공개 연출. 등급(끗 / 좋은 끗 / 땡 / 광땡, `HandEvaluator.tier_of`)마다 화려함이 달라요. 연출 중에는 공 입력을 안 받아요. 매트(프로젝터)에는 `Card.glow()` 반짝임만 |
 | `audio_balance.gd`, `sound_board.gd` | 효과음. 소리 파일은 새 소리 `이름.mp3`(ElevenLabs, `tools/make_sfx.py` 로 만들고 `--pick` 으로 고른 것) → 없으면 예전 `이름.wav` 순서로 써요 (**예전 wav 는 지우지 마세요**). 새 이름 `select`/`cancel`/`start` 가 없으면 flip/turn 으로 대신해요. 소리 크기는 `assets/sounds/sfx_gain.json` (`python tools/make_sfx.py --balance` 가 효과음·음성 멘트를 직접 재서 맞춰요) |
 | `voice_bank.gd` | AI 음성 멘트 틀기. 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 `false` (그러면 예전 Windows 음성/효과음). 새 멘트가 나오면 앞 멘트는 멈춰요. 멘트는 효과음·연출이 끝난 뒤에 말하게 `delay` 와 `line_finished` 로 순서를 맞춰요. F2 "AI 음성 멘트" 칸은 `settings_menu.gd` |
@@ -103,6 +104,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_voice_bank.gd
    godot --headless -s res://tests/test_card_ratio.gd
    godot --headless -s res://tests/test_sound_board.gd
+   godot --headless -s res://tests/test_hand_guide.gd
    ```
    "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
@@ -124,6 +126,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | Q / W / E | (시작 화면) 난이도 아마 / 프로 / 투어 |
 | R / M / X | 지금 홀 다시 섞기 / 시작 화면으로 / 그만두기(확인 창) |
 | F | 족보 공개 연출 미리 보기 (끗 → 좋은 끗 → 땡 → 광땡 순서로 돌아가며) |
+| J | 족보 보기 열기/닫기 (Esc 로도 닫아요). 터치 창에는 "📖 족보 보기" 버튼이 있어요 |
 
 ## 7. 코드 쓰는 약속
 

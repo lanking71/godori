@@ -38,6 +38,10 @@ var scorecard := ScoreCard.new()
 var hole_overlay := HoleOverlay.new()
 ## 그만두기 버튼과 "정말 그만둘까요?" 확인 창 (터치 층에 있어요)
 var quit_button := Button.new()
+## 족보 보기: 모니터 화면용 / 터치 창용 (터치 창은 있을 때만 써요) + 누르는 버튼
+var guide := HandGuide.new()
+var guide_touch := HandGuide.new()
+var guide_button := Button.new()
 var quit_dialog := Control.new()
 var _quit_dim := ColorRect.new()
 var _quit_panel := Control.new()
@@ -51,6 +55,8 @@ var _hole_ending := false
 var _hole_speech := false
 ## 홀 결과 설명 (스코어카드 화면 부제) / 스코어카드 화면이 끝나면 할 일: "hole" = 다음 홀, "final" = 우승 발표
 var _hole_summary := ""
+## 홀 결과에 보여 줄 "왜 이겼나" 한 줄 (예: "곰돌이 3땡 > 호순이 알리 (땡이 알리보다 세요)")
+var _hole_reason := ""
 var _overlay_mode := "hole"
 var _overlay_quit := false
 ## 캐릭터는 골랐고 홀 수를 아직 안 골랐을 때 기억해 두는 캐릭터 목록
@@ -135,8 +141,13 @@ func _ready() -> void:
 	hand_fx.sounds = sounds
 	hand_fx.shake_target = self
 	hand_fx.finished.connect(_on_hand_fx_finished)
+	add_child(guide)
+	guide.close_pressed.connect(_close_guide)
 	control_window.visible = false
 	add_child(control_window)
+	control_window.add_child(guide_touch)
+	guide_touch.fit_screen(Vector2(ControlWindow.DESIGN_SIZE))
+	guide_touch.close_pressed.connect(_close_guide)
 	control_window.window_input.connect(_on_mat_window_input)  # 터치 창에서 누른 키도 받아요
 	_build_touch_layer()
 	_style_start_menu()
@@ -204,6 +215,7 @@ func _ready() -> void:
 ## 처음 화면을 보여줘요. 인원 버튼 아래에 난이도 버튼이 있어요. 이때는 공 신호를 받지 않아요.
 func show_start_menu() -> void:
 	_flow_id += 1  # 기다리던 홀 끝 흐름은 모두 그만둬요
+	_close_guide(false)
 	hand_fx.cancel()
 	_fx_hand = {}
 	_previewing = false
@@ -366,6 +378,11 @@ func _on_mat_window_input(event: InputEvent) -> void:
 func _handle_key(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
+	if _guide_open():
+		# 족보 보기가 열려 있는 동안은 J / Esc 로 닫는 것만 해요 (게임은 그대로 멈춰 있어요)
+		if event.keycode in [KEY_J, KEY_ESCAPE]:
+			_close_guide()
+		return
 	if event.keycode == KEY_F2 or (settings_menu.visible and event.keycode == KEY_ESCAPE):
 		settings_menu.toggle()
 		return
@@ -377,6 +394,9 @@ func _handle_key(event: InputEvent) -> void:
 			quit_dialog.visible = false
 		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 			_quit_match()
+		return
+	if event.keycode == KEY_J:
+		_open_guide()
 		return
 	if event.keycode == KEY_F11:
 		_toggle_test_mode()
@@ -704,10 +724,10 @@ func _hole_over() -> void:
 	_overlay_quit = false
 	if tournament.is_last_hole():
 		_overlay_mode = "final"
-		hole_overlay.show_result("최종 결과", _hole_summary, tournament, game.players, 5.0, "우승 발표까지", false)
+		hole_overlay.show_result("최종 결과", _hole_summary, tournament, game.players, 5.0, "우승 발표까지", false, _hole_reason)
 	else:
 		_overlay_mode = "hole"
-		hole_overlay.show_result("%d홀 결과" % tournament.hole, _hole_summary, tournament, game.players, 5.0, "다음 홀까지")
+		hole_overlay.show_result("%d홀 결과" % tournament.hole, _hole_summary, tournament, game.players, 5.0, "다음 홀까지", true, _hole_reason)
 
 
 ## 스코어카드 화면이 끝났어요 → 다음 홀 / 우승 발표
@@ -768,6 +788,32 @@ func _ask_quit() -> void:
 		return
 	sounds.play("flip")
 	quit_dialog.visible = true
+
+
+## 족보 보기가 열려 있는지 (모니터 또는 터치 창)
+func _guide_open() -> bool:
+	return guide.is_open or guide_touch.is_open
+
+
+## J 키 / "족보 보기" 버튼: 족보표를 열어요. 열려 있는 동안은 공을 받지 않아요 (닫으면 이어서).
+func _open_guide() -> void:
+	if _guide_open() or start_menu.visible or calibration.active or not _match_active:
+		return
+	sounds.play("select")
+	input_source.blocked = true
+	guide.open(game.rules)
+	if _control_on:
+		guide_touch.open(game.rules)  # 터치 화면에도 같이 보여 줘요 (닫기 버튼을 거기서 눌러도 돼요)
+
+
+func _close_guide(with_sound := true) -> void:
+	if not _guide_open():
+		return
+	guide.close()
+	guide_touch.close()
+	input_source.blocked = false
+	if with_sound:
+		sounds.play("cancel")
 
 
 ## F 키: 족보 공개 연출을 등급별로 미리 봐요. (끗 → 좋은 끗 → 땡 → 광땡 순서로 돌아가며)
@@ -835,6 +881,14 @@ func _say_ai(when: String, char_id: String, hand := "", delay := 0.0) -> bool:
 
 
 ## index 번째 사람의 캐릭터 id (없으면 "")
+## 사람들 이름 목록 (이긴 이유 문장에 써요)
+func _player_names() -> Array:
+	var names := []
+	for player in game.players:
+		names.append(player["name"])
+	return names
+
+
 func _character_of(index: int) -> String:
 	if index >= 0 and index < game.players.size():
 		return str(game.players[index].get("character", ""))
@@ -915,6 +969,7 @@ func _set_turn_face(id: String) -> void:
 func _on_round_finished(_players: Array) -> void:
 	var result := game.last_result
 	_set_turn_face("")
+	_hole_reason = ""
 	var speech := ""
 	if result["redeal"]:
 		turn_label.text = "다시 해요!"
@@ -945,7 +1000,9 @@ func _on_round_finished(_players: Array) -> void:
 			turn_label.text = "%s 이겼어요! (%s)" % [Korean.i_ga(winner_names[0]), best["name"]]
 			_hole_summary = "%s 승리! (%s) · +1점" % [winner_names[0], best["name"]]
 			speech = "%s 이겼어요. %s." % [Korean.i_ga(winner_names[0]), best["name"]]
+			_hole_reason = HandEvaluator.explain(result, _player_names())
 		else:
+			_hole_reason = HandEvaluator.explain(result, _player_names())
 			turn_label.text = "비겼어요! (%s)" % ", ".join(winner_names)
 			_hole_summary = "비겼어요! %s 모두 +1점" % " · ".join(winner_names)
 			speech = "비겼어요. %s." % ", ".join(winner_names)
@@ -954,7 +1011,7 @@ func _on_round_finished(_players: Array) -> void:
 		if winner_ids.size() == 1:
 			_set_turn_face(winner_ids[0])
 			turn_banner.pop()
-		info_label.text = "잠시 뒤 스코어카드를 보여 드려요"
+		info_label.text = ("%s\n" % _hole_reason if _hole_reason != "" else "") + "잠시 뒤 스코어카드를 보여 드려요"
 	_refresh_scorecard()
 	_update_players_label()
 	# AI 음성 멘트가 있으면 그걸 홀 결과 소리 다음에 들려주고(_hole_over), 없으면 예전 음성 안내
@@ -1038,6 +1095,7 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 	var screen := Vector2(1080, 1920) if portrait else Vector2(1920, 1080)
 	_apply_rotation(screen, rotation)
 	hand_fx.fit_screen(screen, screen / 2.0)
+	guide.fit_screen(screen)
 	var stage: Rect2
 	if portrait:
 		# 위: 제목 → 스코어카드 → 안내 글씨 → 큰 패 무대 → 점수판 → 접속 상태 → 도움말
@@ -1096,7 +1154,7 @@ func _apply_rotation(screen: Vector2, rotation: int) -> void:
 			transform = Transform2D(-PI / 2, Vector2(0, screen.x))
 	get_window().canvas_transform = transform
 	# 따로 떠 있는 층(처음 메뉴, 설정 메뉴, 축하 화면)도 같이 돌려요
-	for layer in [start_menu, settings_menu, celebration, touch_layer, hole_overlay, hand_fx]:
+	for layer in [start_menu, settings_menu, celebration, touch_layer, hole_overlay, hand_fx, guide]:
 		layer.transform = transform
 
 
@@ -1146,26 +1204,33 @@ func _hole_warning() -> String:
 func _place_restart_button(big: bool) -> void:
 	# 그만두기 버튼은 라운드 게임 중에만 (축하 화면에서는 숨겨요)
 	quit_button.visible = restart_button.visible and _match_active and not big and not _match_over
+	guide_button.visible = quit_button.visible
 	if _control_on:
-		# 터치 창: 가운데에 아주 크게, 그 아래에 그만두기
-		_place(restart_button, Rect2(510, 480, 900, 280))
+		# 터치 창: 가운데에 아주 크게, 그 아래에 그만두기, 그 아래에 족보 보기
+		_place(restart_button, Rect2(510, 420, 900, 260))
 		restart_button.add_theme_font_size_override("font_size", 96)
-		_place(quit_button, Rect2(560, 810, 800, 120))
+		_place(quit_button, Rect2(560, 710, 800, 110))
 		quit_button.add_theme_font_size_override("font_size", 56)
+		_place(guide_button, Rect2(560, 850, 800, 120))
+		guide_button.add_theme_font_size_override("font_size", 56)
 	elif big:
 		var w := 620.0
 		_place(restart_button, Rect2((_screen_size.x - w) / 2.0, _screen_size.y * (0.8 if _portrait else 0.78), w, 150))
 		restart_button.add_theme_font_size_override("font_size", 58)
 	elif _portrait:
-		_place(restart_button, Rect2(40, 1765, 480, 130))
-		restart_button.add_theme_font_size_override("font_size", 46)
-		_place(quit_button, Rect2(560, 1765, 480, 130))
-		quit_button.add_theme_font_size_override("font_size", 46)
+		_place(restart_button, Rect2(30, 1765, 330, 130))
+		restart_button.add_theme_font_size_override("font_size", 40)
+		_place(quit_button, Rect2(375, 1765, 330, 130))
+		quit_button.add_theme_font_size_override("font_size", 40)
+		_place(guide_button, Rect2(720, 1765, 330, 130))
+		guide_button.add_theme_font_size_override("font_size", 40)
 	else:
-		_place(restart_button, Rect2(60, 992, 420, 80))
-		restart_button.add_theme_font_size_override("font_size", 38)
-		_place(quit_button, Rect2(500, 992, 420, 80))
-		quit_button.add_theme_font_size_override("font_size", 38)
+		_place(restart_button, Rect2(40, 992, 330, 80))
+		restart_button.add_theme_font_size_override("font_size", 34)
+		_place(quit_button, Rect2(390, 992, 330, 80))
+		quit_button.add_theme_font_size_override("font_size", 34)
+		_place(guide_button, Rect2(740, 992, 340, 80))
+		guide_button.add_theme_font_size_override("font_size", 34)
 	_place_quit_dialog()
 
 
@@ -1235,6 +1300,13 @@ func _build_touch_layer() -> void:
 	quit_button.pressed.connect(_ask_quit)
 	quit_button.visible = false
 	touch_layer.add_child(quit_button)
+	# 족보 보기 버튼 (J 키와 같아요)
+	guide_button.text = "📖 족보 보기"
+	guide_button.focus_mode = Control.FOCUS_NONE
+	_style_button(guide_button, Color(0.12, 0.35, 0.6), Color(0.7, 0.9, 1))
+	guide_button.pressed.connect(_open_guide)
+	guide_button.visible = false
+	touch_layer.add_child(guide_button)
 	_build_quit_dialog()
 
 
