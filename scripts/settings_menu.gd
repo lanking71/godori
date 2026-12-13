@@ -13,6 +13,8 @@ signal calibrate_requested
 signal corner_marks_requested
 ## "처음 설정으로" 버튼: 화면 설정을 처음으로 되돌리고 바로 적용해요
 signal reset_requested
+## "백업 불러오기" 로 설정을 되돌렸어요. main 이 게임을 처음부터 다시 시작해서 새 설정을 읽어요.
+signal settings_restored
 
 var _settings: DisplaySettings
 var _mat_choice: OptionButton
@@ -31,6 +33,14 @@ var _orientation_choice: OptionButton
 var _dim: ColorRect
 var _panel: PanelContainer
 var _screens_label: Label
+var _screen := Vector2(1920, 1080)
+## 설정 저장 위치 안내 / 백업 결과 안내
+var _where_label: Label
+var _backup_note: Label
+## "백업 불러오기" 창 (어두운 막 + 목록 상자)
+var _backup_dialog: Control
+var _backup_panel: PanelContainer
+var _backup_box: VBoxContainer
 
 
 func _ready() -> void:
@@ -46,10 +56,13 @@ func setup(settings: DisplaySettings) -> void:
 
 func open() -> void:
 	_refresh()
+	_backup_dialog.visible = false
 	visible = true
+	_apply_fit()
 
 
 func close() -> void:
+	_backup_dialog.visible = false
 	visible = false
 
 
@@ -91,6 +104,8 @@ func _refresh() -> void:
 		_info_check.button_pressed = _settings.show_info
 		_orientation_choice.select(maxi(_orientation_choice.get_item_index(_settings.main_orientation), 0))
 	_refresh_voice()
+	_where_label.text = SettingsStore.describe()
+	_backup_note.text = ""
 
 
 ## AI 음성 멘트 칸: 목소리 파일이 없으면 회색으로 두고 안내해요.
@@ -227,11 +242,10 @@ func _build() -> void:
 	_test_check.add_theme_font_size_override("font_size", 28)
 	box.add_child(_test_check)
 
-	var store := "SQLite" if SettingsStore.uses_sqlite() else "파일 (SQLite 플러그인 없음)"
-	var where := _label("설정 저장: %s\n%s" % [store, SettingsStore.location()], 20, Color(0.7, 0.7, 0.7))
-	where.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	where.custom_minimum_size = Vector2(900, 0)
-	box.add_child(where)
+	_where_label = _label(SettingsStore.describe(), 18, Color(0.7, 0.7, 0.7))
+	_where_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_where_label.custom_minimum_size = Vector2(900, 0)
+	box.add_child(_where_label)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 20)
@@ -250,14 +264,36 @@ func _build() -> void:
 	box.add_child(_status_label)
 
 	tools.add_child(_button("처음 설정으로", func(): close(); reset_requested.emit()))
+	# 설정 백업 / 백업 불러오기 (매트 맞추기까지 모든 설정을 복사해 둬요)
+	var backups := HBoxContainer.new()
+	backups.add_theme_constant_override("separation", 20)
+	backups.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(backups)
+	backups.add_child(_button("설정 백업", _on_backup))
+	backups.add_child(_button("백업 불러오기", _open_backup_list))
+	_backup_note = _label("", 20, Color(0.75, 0.95, 0.8))
+	box.add_child(_backup_note)
 	buttons.add_child(_button("화면 번호 보기", _on_identify))
 	buttons.add_child(_button("적용", _on_apply))
 	buttons.add_child(_button("닫기 (F2)", close))
+	_build_backup_dialog()
 
 
 ## 화면 모양(가로 / 세로)에 맞게 메뉴 자리를 옮겨요.
 func fit_screen(screen: Vector2) -> void:
-	_panel.position = Vector2((screen.x - 1000) / 2.0, 12 if screen.x > screen.y else 300)
+	_screen = screen
+	_apply_fit()
+	_backup_panel.position = Vector2((screen.x - 900) / 2.0, 30 if screen.x > screen.y else 240)
+
+
+## 메뉴를 화면 가운데 위쪽에 놓아요. 가로 화면에서 메뉴가 화면보다 길면 맞게 줄여요.
+func _apply_fit() -> void:
+	var landscape := _screen.x > _screen.y
+	var height := maxf(_panel.get_combined_minimum_size().y, 100.0)
+	var factor := clampf((_screen.y - 24.0) / height, 0.5, 1.0) if landscape else 1.0
+	_panel.pivot_offset = Vector2(500, 0)  # 위쪽 가운데를 기준으로 줄여요
+	_panel.scale = Vector2(factor, factor)
+	_panel.position = Vector2((_screen.x - 1000) / 2.0, 12 if landscape else 300)
 
 
 func _label(text: String, size: int, color: Color) -> Label:
@@ -295,3 +331,100 @@ func _button(text: String, action: Callable) -> Button:
 func set_status(text: String) -> void:
 	if _status_label:
 		_status_label.text = text
+
+
+# ---------- 설정 백업 / 백업 불러오기 ----------
+
+## "설정 백업": settings/backup/날짜_시간/ 에 지금 설정을 복사해요. (최근 10개만 남겨요)
+func _on_backup() -> void:
+	var backup_name := SettingsStore.backup()
+	if backup_name == "":
+		_backup_note.text = "백업하지 못했어요 (저장된 설정이 아직 없거나 폴더에 쓸 수 없어요)"
+		_backup_note.add_theme_color_override("font_color", Color(1, 0.7, 0.5))
+	else:
+		_backup_note.text = "백업했어요: %s  (최근 %d개만 남겨요)" % [SettingsStore.backup_label(backup_name), SettingsStore.MAX_BACKUPS]
+		_backup_note.add_theme_color_override("font_color", Color(0.75, 0.95, 0.8))
+	_apply_fit()
+
+
+func _build_backup_dialog() -> void:
+	_backup_dialog = Control.new()
+	_backup_dialog.visible = false
+	add_child(_backup_dialog)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.85)
+	dim.size = Vector2(1920, 1920)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP  # 뒤의 버튼이 눌리지 않게 막아요
+	_backup_dialog.add_child(dim)
+	_backup_panel = PanelContainer.new()
+	_backup_panel.custom_minimum_size = Vector2(900, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.16, 0.12)
+	style.border_color = Color(1, 0.85, 0.4)
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(20)
+	_backup_panel.add_theme_stylebox_override("panel", style)
+	_backup_dialog.add_child(_backup_panel)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	_backup_panel.add_child(margin)
+	_backup_box = VBoxContainer.new()
+	_backup_box.add_theme_constant_override("separation", 8)
+	margin.add_child(_backup_box)
+
+
+## 백업 목록 (새것부터). 하나를 누르면 확인 화면으로 가요.
+func _open_backup_list() -> void:
+	_clear_backup_box()
+	_backup_box.add_child(_label("백업 불러오기", 46, Color(1, 0.85, 0.4)))
+	var names := SettingsStore.list_backups()
+	if names.is_empty():
+		_backup_box.add_child(_label("백업이 아직 없어요.\n먼저 '설정 백업' 을 눌러 주세요.", 28, Color.WHITE))
+	else:
+		_backup_box.add_child(_label("되돌릴 백업을 눌러 주세요", 26, Color(0.85, 0.95, 0.88)))
+	for backup_name in names:
+		var button := _button(SettingsStore.backup_label(backup_name), _confirm_restore.bind(backup_name))
+		button.custom_minimum_size = Vector2(840, 60)
+		_backup_box.add_child(button)
+	var close_button := _button("닫기", func(): _backup_dialog.visible = false)
+	_backup_box.add_child(close_button)
+	_backup_dialog.visible = true
+
+
+func _confirm_restore(backup_name: String) -> void:
+	_clear_backup_box()
+	_backup_box.add_child(_label("이 백업으로 되돌릴까요?", 44, Color(1, 0.85, 0.4)))
+	_backup_box.add_child(_label(SettingsStore.backup_label(backup_name), 34, Color.WHITE))
+	var note := _label("지금 설정은 되돌리기 전에 자동으로 백업돼요.\n되돌리면 게임이 처음 화면으로 다시 시작해요.", 26, Color(0.85, 0.95, 0.88))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(840, 0)
+	_backup_box.add_child(note)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(_button("되돌리기", _do_restore.bind(backup_name)))
+	row.add_child(_button("취소", _open_backup_list))
+	_backup_box.add_child(row)
+
+
+func _do_restore(backup_name: String) -> void:
+	var error := SettingsStore.restore(backup_name)
+	if error != "":
+		_clear_backup_box()
+		_backup_box.add_child(_label("되돌리지 못했어요", 44, Color(1, 0.6, 0.5)))
+		var why := _label(error, 28, Color.WHITE)
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why.custom_minimum_size = Vector2(840, 0)
+		_backup_box.add_child(why)
+		_backup_box.add_child(_button("목록으로", _open_backup_list))
+		return
+	_backup_dialog.visible = false
+	close()
+	settings_restored.emit()
+
+
+func _clear_backup_box() -> void:
+	for child in _backup_box.get_children():
+		_backup_box.remove_child(child)
+		child.queue_free()

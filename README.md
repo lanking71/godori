@@ -50,7 +50,7 @@ golf_traker 는 매트 mm 로, 프로젝터는 그림 픽셀로 말해요. 둘�
 
 ### 설정 저장 (SQLite)
 
-설정은 `SettingsStore` 한 곳에 저장해요. Godot SQLite 플러그인(AssetLib 에서 "Godot SQLite")이 깔려 있으면 `user://settings.db`, 없으면 `user://settings.cfg` 예요. 자세한 건 [설명서](docs/MANUAL.md) 6장.
+설정은 `SettingsStore` 한 곳에 저장해요. **exe 로 실행하면 exe 옆 `settings` 폴더**(exe 를 바꿔 넣어도 설정이 남아요), 에디터에서는 `user://` 예요. Godot SQLite 플러그인이 깔려 있으면 `settings.db`, 없으면 `settings.cfg` 예요. 자세한 건 [설명서](docs/MANUAL.md) 6장.
 
 ### 패 크기
 

@@ -21,3 +21,6 @@ __pycache__/
 # 비밀 키 (ElevenLabs API 키 등). 절대 올리지 않아요!
 .env
 .env.*
+
+# 현장 설정 폴더 (exe 옆 settings/). 설정이 들어 있으니 올리지 않아요
+/settings/

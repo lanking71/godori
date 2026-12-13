@@ -42,6 +42,10 @@ var quit_button := Button.new()
 var guide := HandGuide.new()
 var guide_touch := HandGuide.new()
 var guide_button := Button.new()
+## 시작 화면(인원 고르기)에 있는 "족보 보기" 버튼
+var guide_menu_button := Button.new()
+## 설정 저장소 안내 글씨 (시작 화면 아래, 노란 글씨)
+var notice_label := Label.new()
 var quit_dialog := Control.new()
 var _quit_dim := ColorRect.new()
 var _quit_panel := Control.new()
@@ -160,6 +164,7 @@ func _ready() -> void:
 	settings_menu.calibrate_requested.connect(_toggle_calibration)
 	settings_menu.corner_marks_requested.connect(_toggle_corner_marks)
 	settings_menu.reset_requested.connect(_reset_display_settings)
+	settings_menu.settings_restored.connect(_on_settings_restored)
 	settings_button.pressed.connect(settings_menu.open)
 	# 매트 mm → 매트 화면 픽셀 번역기. 저장해 둔 모서리가 있으면 불러와요.
 	var mapping := MatMapping.new(Vector2(mat_window.mat_size))
@@ -209,7 +214,17 @@ func _ready() -> void:
 	for i in range(player_buttons.get_child_count()):
 		var button: Button = player_buttons.get_child(i)
 		button.pressed.connect(_pick_characters.bind(i + 1))
+	# 설정 저장소 안내 글씨 (시작 화면 아래)
+	notice_label.add_theme_font_size_override("font_size", 26)
+	notice_label.add_theme_color_override("font_color", Color(1, 0.88, 0.45))
+	notice_label.add_theme_constant_override("outline_size", 6)
+	notice_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice_label.visible = false
+	start_menu.add_child(notice_label)
 	show_start_menu()
+	_show_settings_notices()
 
 
 ## 처음 화면을 보여줘요. 인원 버튼 아래에 난이도 버튼이 있어요. 이때는 공 신호를 받지 않아요.
@@ -269,6 +284,18 @@ func _show_count_panel() -> void:
 	start_menu.get_node("Panel").visible = true
 
 
+## 백업을 불러왔어요: 게임을 처음부터 다시 시작해서 되돌린 설정을 모두 새로 읽어요.
+func _on_settings_restored() -> void:
+	get_tree().reload_current_scene.call_deferred()
+
+
+## 설정 저장소가 알려 주는 안내(예: "설정 파일이 깨져서 기본값으로 시작해요")를 시작 화면 아래에 보여 줘요.
+func _show_settings_notices() -> void:
+	var notices := SettingsStore.take_notices()
+	notice_label.text = "\n".join(notices)
+	notice_label.visible = not notices.is_empty()
+
+
 ## 인원을 골랐어요 → 캐릭터 고르기 화면으로. 지난번과 인원이 같으면 "지난번 그대로" 버튼이 나와요.
 func _pick_characters(count: int) -> void:
 	sounds.play("flip")
@@ -301,6 +328,7 @@ func _on_holes_back() -> void:
 
 ## 캐릭터와 홀 수가 정해졌어요. 지난 선택으로 저장해 두고 라운드 게임을 시작해요.
 func _start_match(ids: Array, holes: int) -> void:
+	notice_label.visible = false
 	SettingsStore.set_values(CHARACTER_SECTION, {"last": ids, "holes": holes})
 	game.character_ids.clear()
 	for id in ids:
@@ -797,8 +825,8 @@ func _guide_open() -> bool:
 
 ## J 키 / "족보 보기" 버튼: 족보표를 열어요. 열려 있는 동안은 공을 받지 않아요 (닫으면 이어서).
 func _open_guide() -> void:
-	if _guide_open() or start_menu.visible or calibration.active or not _match_active:
-		return
+	if _guide_open() or calibration.active:
+		return  # 시작 화면에서도, 게임 중에도 열려요
 	sounds.play("select")
 	input_source.blocked = true
 	guide.open(game.rules)
@@ -1176,6 +1204,8 @@ func _center_menu(screen: Vector2) -> void:
 	start_menu.get_node("Panel").position = pos
 	picker.position = pos
 	hole_picker.position = pos
+	notice_label.position = pos + Vector2(0, 887)
+	notice_label.size = Vector2(1000, 90)
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -1482,7 +1512,18 @@ func _style_start_menu() -> void:
 	settings_button.focus_mode = Control.FOCUS_NONE
 	settings_button.add_theme_font_size_override("font_size", 30)
 	_style_button(settings_button, Color(0.15, 0.2, 0.17), Color(0.6, 0.7, 0.6))
-	settings_button.offset_left = 400
-	settings_button.offset_right = 600
+	settings_button.offset_left = 250
+	settings_button.offset_right = 470
 	settings_button.offset_top = 807
 	settings_button.offset_bottom = 877
+	# 설정 버튼 옆에 "족보 보기" (J 키와 같아요)
+	guide_menu_button.text = "📖 족보 보기 (J)"
+	guide_menu_button.focus_mode = Control.FOCUS_NONE
+	guide_menu_button.add_theme_font_size_override("font_size", 30)
+	_style_button(guide_menu_button, Color(0.12, 0.35, 0.6), Color(0.7, 0.9, 1))
+	guide_menu_button.offset_left = 490
+	guide_menu_button.offset_right = 750
+	guide_menu_button.offset_top = 807
+	guide_menu_button.offset_bottom = 877
+	guide_menu_button.pressed.connect(_open_guide)
+	settings_button.get_parent().add_child(guide_menu_button)

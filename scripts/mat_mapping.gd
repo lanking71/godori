@@ -221,7 +221,15 @@ func set_corners(new_corners: PackedVector2Array) -> void:
 ## 맞춘 모서리를 저장해요. (다음에 켜도 그대로)
 func save() -> void:
 	calibrated = true
-	SettingsStore.set_values("mat", {"corners": corners})
+	SettingsStore.set_values("mat", {"corners": rounded_corners(corners)})
+
+
+## 저장할 때 숫자가 지저분해지지 않게 소수점 둘째 자리까지만 남겨요. (1784.0001 → 1784, 117.99988 → 118)
+static func rounded_corners(source: PackedVector2Array) -> PackedVector2Array:
+	var result := PackedVector2Array()
+	for point in source:
+		result.append(Vector2(snappedf(point.x, 0.01), snappedf(point.y, 0.01)))
+	return result
 
 
 ## 저장된 모서리가 있으면 불러와요.

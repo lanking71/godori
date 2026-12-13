@@ -72,7 +72,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `mat_mapping.gd`, `mat_calibration.gd` | 매트 mm → 화면 픽셀 바꾸기, C 키 맞추기 |
 | `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
 | `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
-| `settings_store.gd` | 설정 저장 상자 |
+| `settings_store.gd` | 설정 저장 상자 (저장 위치 정하기, 예전 설정 옮기기, 깨진 파일 복구, 백업/되돌리기) |
 | `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
 | `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
 | `hand_guide.gd` | "족보 보기" 화면 (센 순서 족보표 + 특별 규칙 칸, 지금 `HouseRules` 에 맞춰 꺼진 규칙은 "이 게임에선 안 씀"). 모니터와 터치 창에 하나씩. 열려 있는 동안 `InputSource.blocked` 로 공 입력을 막아요. 홀 결과의 "왜 이겼나" 한 줄은 `HandEvaluator.explain` |
@@ -105,6 +105,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_card_ratio.gd
    godot --headless -s res://tests/test_sound_board.gd
    godot --headless -s res://tests/test_hand_guide.gd
+   godot --headless -s res://tests/test_settings_store.gd
    ```
    "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
@@ -126,14 +127,16 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | Q / W / E | (시작 화면) 난이도 아마 / 프로 / 투어 |
 | R / M / X | 지금 홀 다시 섞기 / 시작 화면으로 / 그만두기(확인 창) |
 | F | 족보 공개 연출 미리 보기 (끗 → 좋은 끗 → 땡 → 광땡 순서로 돌아가며) |
-| J | 족보 보기 열기/닫기 (Esc 로도 닫아요). 터치 창에는 "📖 족보 보기" 버튼이 있어요 |
+| J | 족보 보기 열기/닫기 (Esc 로도 닫아요). 시작 화면(설정 옆)과 게임 중(터치 창 포함)에 "📖 족보 보기" 버튼이 있어요 |
 
 ## 7. 코드 쓰는 약속
 
 - **움직임(애니메이션)은 `Tween`** 으로 만들어요. (`create_tween()`)
 - **설정 저장은 `SettingsStore` 로만** 해요. 파일을 직접 열지 마세요.
   - 예: `SettingsStore.get_value("deck", "card_size", 0.5)`, `SettingsStore.set_values("deck", {...})`
-  - SQLite 플러그인이 있으면 `user://settings.db`, 없으면 `user://settings.cfg`. 옛날 `display.cfg`, `deck.cfg`, `mat_calibration.cfg` 는 처음 한 번 읽어 와요.
+  - 저장 위치: **exe 로 실행하면 exe 옆 `settings/`** (exe 를 바꿔 넣어도 설정이 남게), **에디터에서는 `user://`**. `settings/` 에 못 쓰면 `user://` 로 대신하고 안내(`SettingsStore.take_notices()`). 처음 실행 때 `settings/` 가 비어 있으면 예전 `user://` 설정을 복사해 와요.
+  - SQLite 플러그인이 있으면 `settings.db`, 없으면 `settings.cfg`. 옛날 `display.cfg`, `deck.cfg`, `mat_calibration.cfg` 도 읽어요.
+  - 깨진 파일은 멈추지 않고 `settings/broken/` 으로 옮긴 뒤 기본값(또는 `.bak`)으로 시작해요. 백업은 `SettingsStore.backup()` / `restore()` (F2 "설정 백업", "백업 불러오기", 최근 10개). **`settings/` 폴더는 지우거나 커밋하지 마세요.**
 - 위치 계산은 **매트 mm** 로 하고, 화면 픽셀로는 `MatMapping` 이 바꿔 줘요.
 - **매트 위 패의 `scale` 은 가로·세로를 같은 값**으로 해요 (`Deck.fit_scale`). 프로젝터 그림이 매트에 맞춰 늘어나도 패 비율(140:220)은 그대로여야 해요. 뒤집기·날아오기 같은 연출은 `scale` 을 직접 덮어쓰지 말고 `base_scale × 배율`(`Card._set_scale_factor`)로 해요. 어기면 `test_card_ratio.gd` 가 실패해요.
 - 패를 돌리는 동안(`Deck.is_dealing`)에는 공 입력을 무시해요.

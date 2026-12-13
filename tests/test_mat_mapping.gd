@@ -60,6 +60,30 @@ func _initialize() -> void:
 	for i in range(4):
 		near(m2.corners[i], quad[i], "홀컵으로 찾은 모서리 %d" % (i + 1))
 
+	# 저장할 때 소수점 둘째 자리까지 반올림 (숫자가 지저분해지지 않게)
+	var messy := PackedVector2Array([Vector2(238.123456, 130.0), Vector2(1784.0001, 117.99988),
+		Vector2(1784.0049, 891.9951), Vector2(236.00012, 896.005)])
+	var tidy := MatMapping.rounded_corners(messy)
+	var expect := PackedVector2Array([Vector2(238.12, 130.0), Vector2(1784.0, 118.0),
+		Vector2(1784.0, 892.0), Vector2(236.0, 896.01)])
+	for i in range(4):
+		if tidy[i].distance_to(expect[i]) < 0.0001:
+			passed += 1
+		else:
+			failed += 1
+			print("  실패: 반올림 %d → %s (기대: %s)" % [i, tidy[i], expect[i]])
+	var saved_text := var_to_str(tidy)
+	if saved_text.contains("1784.0001") or saved_text.contains("117.99988") or saved_text.contains("238.123456"):
+		failed += 1
+		print("  실패: 저장 글씨에 지저분한 숫자가 남았어요: ", saved_text)
+	else:
+		passed += 1
+	if m2.corners[0].is_equal_approx(m2.corners[0]) and MatMapping.rounded_corners(PackedVector2Array()).is_empty():
+		passed += 1
+	else:
+		failed += 1
+		print("  실패: 빈 목록")
+
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")
