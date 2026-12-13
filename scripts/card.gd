@@ -87,9 +87,10 @@ func flip() -> void:
 		return
 	is_flipping = true
 	var tween := create_tween()
-	tween.tween_property(self, "scale:x", 0.0, HALF_FLIP_TIME)
+	# 크기는 늘 "그때의 원래 크기(base_scale) × 배율" 로 정해요. (도중에 크기가 바뀌어도 비율이 안 깨져요)
+	tween.tween_method(_set_flip_width, 1.0, 0.0, HALF_FLIP_TIME)
 	tween.tween_callback(_show_front)
-	tween.tween_property(self, "scale:x", base_scale.x, HALF_FLIP_TIME)
+	tween.tween_method(_set_flip_width, 0.0, 1.0, HALF_FLIP_TIME)
 	tween.tween_callback(_on_flip_finished)
 
 
@@ -100,10 +101,12 @@ func flip_down() -> void:
 		return
 	is_flipping = true
 	var tween := create_tween()
-	tween.tween_property(self, "scale:x", 0.0, HALF_FLIP_TIME)
+	tween.tween_method(_set_flip_width, 1.0, 0.0, HALF_FLIP_TIME)
 	tween.tween_callback(_show_back)
-	tween.tween_property(self, "scale:x", base_scale.x, HALF_FLIP_TIME)
-	tween.tween_callback(func(): is_flipping = false)
+	tween.tween_method(_set_flip_width, 0.0, 1.0, HALF_FLIP_TIME)
+	tween.tween_callback(func():
+		is_flipping = false
+		scale = base_scale)
 
 
 ## 패 더미(from)에서 제자리(to)까지 휙 날아가요. 날아가는 도중에 빙글 뒤집혀서 앞면이 보여요.
@@ -119,14 +122,28 @@ func fly_in(from: Vector2, to: Vector2, to_rotation_deg: float, seconds: float) 
 	move.tween_property(self, "position", to, seconds)
 	move.tween_property(self, "rotation_degrees", to_rotation_deg, seconds)
 	# 크기는 따로: 반쯤 날았을 때 납작해졌다가(뒤집기) 앞면으로 원래 크기가 돼요
+	# (늘 "원래 크기 × 배율" 이라서 가로·세로 비율이 깨지지 않아요)
 	var turn := create_tween()
-	turn.tween_property(self, "scale", Vector2(0.0, base_scale.y * 1.1), seconds * 0.5)
+	turn.tween_method(func(f: float): _set_scale_factor(lerpf(1.15, 0.0, f), lerpf(1.15, 1.1, f)),
+		0.0, 1.0, seconds * 0.5)
 	turn.tween_callback(_show_front)
-	turn.tween_property(self, "scale", base_scale, seconds * 0.5)
+	turn.tween_method(func(f: float): _set_scale_factor(lerpf(0.0, 1.0, f), lerpf(1.1, 1.0, f)),
+		0.0, 1.0, seconds * 0.5)
 	turn.tween_callback(func():
 		is_flipping = false
+		scale = base_scale
 		z_index = 0)
 	return turn
+
+
+## 뒤집는 도중의 가로 배율 (1 = 원래, 0 = 납작). 세로는 원래 크기 그대로예요.
+func _set_flip_width(k: float) -> void:
+	_set_scale_factor(k, 1.0)
+
+
+## 크기를 "원래 크기(base_scale) × 배율" 로 정해요. 비율은 base_scale 이 지켜요.
+func _set_scale_factor(kx: float, ky: float) -> void:
+	scale = Vector2(base_scale.x * kx, base_scale.y * ky)
 
 
 ## 이 카드를 가져간 사람 이름을 카드 아래에 써요.

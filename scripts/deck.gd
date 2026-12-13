@@ -267,14 +267,24 @@ func relayout() -> void:
 		var center := card_center_mm(i)
 		card.position = mapping.mm_to_pixel(center)
 		card.rotation_degrees = card_rotation_deg
-		var pixel_size := mapping.mm_size_to_pixel(center, card_mm)
-		# 카드를 90도 돌리면 카드의 세로가 화면의 가로가 돼요. 그래서 가로·세로를 바꿔서 맞춰요.
-		if _is_sideways():
-			pixel_size = Vector2(pixel_size.y, pixel_size.x)
-		card.base_scale = pixel_size / Card.CARD_SIZE
+		# 이 자리가 화면에서 차지하는 크기(픽셀) 안에, 카드의 원래 비율을 지키며 꽉 차게 넣어요.
+		# (가로·세로 배율을 따로 정하면 프로젝터 그림이 매트에 맞춰 늘어난 만큼 패가 찌그러져요)
+		var slot_px := mapping.mm_size_to_pixel(center, card_mm)
+		var k := fit_scale(slot_px, _is_sideways())
+		card.base_scale = Vector2(k, k)
 		if not card.is_flipping:
 			card.scale = card.base_scale
 	layout_changed.emit()
+
+
+## 카드 한 장의 배율 하나(가로·세로 같은 값)를 정해요.
+## slot_px = 카드가 화면에서 차지할 자리의 크기 (가로, 세로 픽셀)
+## sideways = 카드를 90도 돌려 눕혔는지 (그러면 카드의 긴 변이 화면의 가로가 돼요)
+## 카드의 원래 비율(Card.CARD_SIZE 140:220)을 지키면서 자리 안에 들어가는 가장 큰 배율이에요.
+static func fit_scale(slot_px: Vector2, sideways: bool) -> float:
+	var along := slot_px.x if sideways else slot_px.y   # 카드의 긴 변이 놓이는 쪽 길이
+	var across := slot_px.y if sideways else slot_px.x  # 카드의 짧은 변이 놓이는 쪽 길이
+	return minf(along / Card.CARD_SIZE.y, across / Card.CARD_SIZE.x)
 
 
 func _is_sideways() -> bool:
