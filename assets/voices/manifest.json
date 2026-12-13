@@ -1,0 +1,5082 @@
+{
+ "version": 1,
+ "model": "eleven_multilingual_v2",
+ "lines": [
+  {
+   "when": "start",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "start__bear_m__1.mp3",
+     "text": "허허, 오늘도 한번 즐겁게 해 볼까?",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "start__bear_f__1.mp3",
+     "text": "안녕하세요! 오늘도 재미있게 해요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "start__tiger_m__1.mp3",
+     "text": "어흥! 승부를 시작하자!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "start__tiger_f__1.mp3",
+     "text": "자, 시작이다! 각오해!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "start__rabbit_m__1.mp3",
+     "text": "깡충! 게임을 시작해요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "start__rabbit_f__1.mp3",
+     "text": "시작해요! 두근두근해요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "start__dog_m__1.mp3",
+     "text": "멍멍! 신나게 시작하자!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "start__dog_f__1.mp3",
+     "text": "왈왈! 같이 놀아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "start",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "start__all__1.mp3",
+     "text": "섯다 퍼팅 게임을 시작합니다!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "deal__bear_m__1.mp3",
+     "text": "허허, 패를 섞는 중이다.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "deal__bear_f__1.mp3",
+     "text": "패를 예쁘게 돌려 볼게요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "deal__tiger_m__1.mp3",
+     "text": "어흥! 패를 돌린다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "deal__tiger_f__1.mp3",
+     "text": "자, 패 나간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "deal__rabbit_m__1.mp3",
+     "text": "깡충깡충, 패를 돌려요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "deal__rabbit_f__1.mp3",
+     "text": "패를 돌려요. 어떤 패가 나올까요?",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "deal__dog_m__1.mp3",
+     "text": "멍멍! 패 돌아간다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "deal__dog_f__1.mp3",
+     "text": "왈왈! 패를 돌려요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "deal",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "deal__all__1.mp3",
+     "text": "패를 돌립니다. 잘 보세요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "turn__bear_m__1.mp3",
+     "text": "내 차례로구나. 천천히 쳐 볼까?",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    },
+    {
+     "file": "turn__bear_m__2.mp3",
+     "text": "허허, 이번엔 어디로 보낼까.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "turn__bear_f__1.mp3",
+     "text": "제 차례예요. 살살 칠게요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    },
+    {
+     "file": "turn__bear_f__2.mp3",
+     "text": "자, 집중해서 쳐 볼게요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "turn__tiger_m__1.mp3",
+     "text": "어흥! 내 차례다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    },
+    {
+     "file": "turn__tiger_m__2.mp3",
+     "text": "이번 한 방, 제대로 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "turn__tiger_f__1.mp3",
+     "text": "내 차례네! 잘 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    },
+    {
+     "file": "turn__tiger_f__2.mp3",
+     "text": "좋아, 정확하게 노려 보자!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "turn__rabbit_m__1.mp3",
+     "text": "제 차례예요! 깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    },
+    {
+     "file": "turn__rabbit_m__2.mp3",
+     "text": "살금살금 노려 볼게요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "turn__rabbit_f__1.mp3",
+     "text": "제 차례예요. 떨려요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    },
+    {
+     "file": "turn__rabbit_f__2.mp3",
+     "text": "잘 해 볼게요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "turn__dog_m__1.mp3",
+     "text": "멍! 내 차례다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    },
+    {
+     "file": "turn__dog_m__2.mp3",
+     "text": "멍멍! 힘껏 쳐 볼게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "turn__dog_f__1.mp3",
+     "text": "왈! 제 차례예요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    },
+    {
+     "file": "turn__dog_f__2.mp3",
+     "text": "왈왈! 잘 쳐 볼게요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "turn__all__1.mp3",
+     "text": "다음 차례입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    },
+    {
+     "file": "turn__all__2.mp3",
+     "text": "공을 쳐 주세요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "pick__bear_m__1.mp3",
+     "text": "이 패로 하겠다.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    },
+    {
+     "file": "pick__bear_m__2.mp3",
+     "text": "허허, 이 패가 내 거로구나.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "pick__bear_f__1.mp3",
+     "text": "이 패를 가져갈게요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    },
+    {
+     "file": "pick__bear_f__2.mp3",
+     "text": "어떤 패일까요?",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "pick__tiger_m__1.mp3",
+     "text": "이 패는 내 거다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    },
+    {
+     "file": "pick__tiger_m__2.mp3",
+     "text": "어흥! 접수한다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "pick__tiger_f__1.mp3",
+     "text": "이 패 가져간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    },
+    {
+     "file": "pick__tiger_f__2.mp3",
+     "text": "좋아, 내 패야!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "pick__rabbit_m__1.mp3",
+     "text": "이 패 가져가요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    },
+    {
+     "file": "pick__rabbit_m__2.mp3",
+     "text": "깡충, 내 패예요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "pick__rabbit_f__1.mp3",
+     "text": "이 패로 할래요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    },
+    {
+     "file": "pick__rabbit_f__2.mp3",
+     "text": "두근두근, 무슨 패일까요?",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "pick__dog_m__1.mp3",
+     "text": "멍! 이 패 내 거!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    },
+    {
+     "file": "pick__dog_m__2.mp3",
+     "text": "멍멍! 가져간다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "pick__dog_f__1.mp3",
+     "text": "왈! 이 패 가져가요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    },
+    {
+     "file": "pick__dog_f__2.mp3",
+     "text": "왈왈! 어떤 패일까요?",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "pick",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "pick__all__1.mp3",
+     "text": "패를 가져갔어요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    },
+    {
+     "file": "pick__all__2.mp3",
+     "text": "이 패로 정했어요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "miss__bear_m__1.mp3",
+     "text": "허허, 빗나갔구나.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    },
+    {
+     "file": "miss__bear_m__2.mp3",
+     "text": "아쉽지만 다음에 잘 되겠지.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "miss__bear_f__1.mp3",
+     "text": "어머, 빗나갔어요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    },
+    {
+     "file": "miss__bear_f__2.mp3",
+     "text": "아앗, 아쉬워요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "miss__tiger_m__1.mp3",
+     "text": "으윽, 빗나갔다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    },
+    {
+     "file": "miss__tiger_m__2.mp3",
+     "text": "다시 한 번 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "miss__tiger_f__1.mp3",
+     "text": "아깝다! 다음엔 맞춘다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    },
+    {
+     "file": "miss__tiger_f__2.mp3",
+     "text": "이런, 빗나갔네!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "miss__rabbit_m__1.mp3",
+     "text": "앗, 빗나갔어요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    },
+    {
+     "file": "miss__rabbit_m__2.mp3",
+     "text": "깡충, 다시 해 볼게요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "miss__rabbit_f__1.mp3",
+     "text": "흐엥, 빗나갔어요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    },
+    {
+     "file": "miss__rabbit_f__2.mp3",
+     "text": "아쉬워요, 다시 할게요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "miss__dog_m__1.mp3",
+     "text": "멍, 빗나갔네!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    },
+    {
+     "file": "miss__dog_m__2.mp3",
+     "text": "낑, 다시 해 볼게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "miss__dog_f__1.mp3",
+     "text": "왈, 빗나갔어요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    },
+    {
+     "file": "miss__dog_f__2.mp3",
+     "text": "낑, 아쉬워요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "miss__all__1.mp3",
+     "text": "빗나갔어요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    },
+    {
+     "file": "miss__all__2.mp3",
+     "text": "아쉽네요. 다시 쳐 주세요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "draw__bear_m__1.mp3",
+     "text": "허허, 비겼구나. 모두 잘했다.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "draw__bear_f__1.mp3",
+     "text": "어머, 비겼어요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "draw__tiger_m__1.mp3",
+     "text": "어흥! 비겼다! 승부는 계속이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "draw__tiger_f__1.mp3",
+     "text": "비겼네! 다음엔 내가 이긴다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "draw__rabbit_m__1.mp3",
+     "text": "깡충, 비겼어요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "draw__rabbit_f__1.mp3",
+     "text": "비겼어요! 다음엔 이길 거예요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "draw__dog_m__1.mp3",
+     "text": "멍! 비겼다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "draw__dog_f__1.mp3",
+     "text": "왈왈, 비겼어요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "draw__all__1.mp3",
+     "text": "비겼습니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "redeal__bear_m__1.mp3",
+     "text": "허허, 다시 해야겠구나.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "redeal__bear_f__1.mp3",
+     "text": "다시 해야 해요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "redeal__tiger_m__1.mp3",
+     "text": "어흥! 다시 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "redeal__tiger_f__1.mp3",
+     "text": "다시 하자!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "redeal__rabbit_m__1.mp3",
+     "text": "깡충, 다시 해요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "redeal__rabbit_f__1.mp3",
+     "text": "다시 해요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "redeal__dog_m__1.mp3",
+     "text": "멍! 다시 하자!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "redeal__dog_f__1.mp3",
+     "text": "왈! 다시 해요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "redeal",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "redeal__all__1.mp3",
+     "text": "다시 합니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "hole_win__bear_m__1.mp3",
+     "text": "허허, 이번 홀은 내가 가져가겠다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "hole_win__bear_f__1.mp3",
+     "text": "이번 홀은 제가 이겼어요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "hole_win__tiger_m__1.mp3",
+     "text": "어흥! 이번 홀은 내 거다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "hole_win__tiger_f__1.mp3",
+     "text": "이겼다! 이번 홀은 내 거야!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "hole_win__rabbit_m__1.mp3",
+     "text": "야호! 이번 홀 제가 이겼어요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "hole_win__rabbit_f__1.mp3",
+     "text": "와아, 이번 홀 이겼어요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "hole_win__dog_m__1.mp3",
+     "text": "멍멍! 이번 홀 내가 이겼다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "hole_win__dog_f__1.mp3",
+     "text": "왈왈! 이번 홀 이겼어요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "hole_win__all__1.mp3",
+     "text": "이번 홀 승자가 나왔어요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "final_win__bear_m__1.mp3",
+     "text": "허허, 최종 우승이라니! 모두 고맙네!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "final_win__bear_f__1.mp3",
+     "text": "최종 우승이에요! 모두 고마워요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "final_win__tiger_m__1.mp3",
+     "text": "어흥! 최종 우승은 이 호돌이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "final_win__tiger_f__1.mp3",
+     "text": "최종 우승! 내가 해냈어!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "final_win__rabbit_m__1.mp3",
+     "text": "깡충깡충! 최종 우승이에요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "final_win__rabbit_f__1.mp3",
+     "text": "꺄아, 최종 우승이에요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "final_win__dog_m__1.mp3",
+     "text": "멍멍멍! 최종 우승이다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "final_win__dog_f__1.mp3",
+     "text": "왈왈왈! 최종 우승이에요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "final_win__all__1.mp3",
+     "text": "최종 우승자가 나왔습니다. 축하합니다!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__38gwang__bear_m__1.mp3",
+     "text": "허허, 이게 웬일이냐! 삼팔광땡! 곰돌이가 해냈다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__38gwang__bear_f__1.mp3",
+     "text": "어머나! 삼팔광땡! 믿을 수가 없어요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__38gwang__tiger_m__1.mp3",
+     "text": "어흥! 삼팔광땡! 이 호돌이님이 접수한다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__38gwang__tiger_f__1.mp3",
+     "text": "와! 삼팔광땡! 호순이가 오늘 다 잡았다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__38gwang__rabbit_m__1.mp3",
+     "text": "우와아! 삼팔광땡! 토돌이가 깡충깡충 뛰어요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__38gwang__rabbit_f__1.mp3",
+     "text": "꺄아! 삼팔광땡! 토순이가 해냈어요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__38gwang__dog_m__1.mp3",
+     "text": "멍멍멍! 삼팔광땡! 꼬리가 멈추질 않아!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__38gwang__dog_f__1.mp3",
+     "text": "왈왈! 삼팔광땡! 멍순이 최고예요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "38광땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__38gwang__all__1.mp3",
+     "text": "삼팔광땡입니다! 굉장한 패예요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__18gwang__bear_m__1.mp3",
+     "text": "허허, 이게 웬일이냐! 일팔광땡! 곰돌이가 해냈다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__18gwang__bear_f__1.mp3",
+     "text": "어머나! 일팔광땡! 믿을 수가 없어요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__18gwang__tiger_m__1.mp3",
+     "text": "어흥! 일팔광땡! 이 호돌이님이 접수한다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__18gwang__tiger_f__1.mp3",
+     "text": "와! 일팔광땡! 호순이가 오늘 다 잡았다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__18gwang__rabbit_m__1.mp3",
+     "text": "우와아! 일팔광땡! 토돌이가 깡충깡충 뛰어요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__18gwang__rabbit_f__1.mp3",
+     "text": "꺄아! 일팔광땡! 토순이가 해냈어요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__18gwang__dog_m__1.mp3",
+     "text": "멍멍멍! 일팔광땡! 꼬리가 멈추질 않아!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__18gwang__dog_f__1.mp3",
+     "text": "왈왈! 일팔광땡! 멍순이 최고예요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "18광땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__18gwang__all__1.mp3",
+     "text": "일팔광땡입니다! 굉장한 패예요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__13gwang__bear_m__1.mp3",
+     "text": "허허, 이게 웬일이냐! 일삼광땡! 곰돌이가 해냈다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__13gwang__bear_f__1.mp3",
+     "text": "어머나! 일삼광땡! 믿을 수가 없어요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__13gwang__tiger_m__1.mp3",
+     "text": "어흥! 일삼광땡! 이 호돌이님이 접수한다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__13gwang__tiger_f__1.mp3",
+     "text": "와! 일삼광땡! 호순이가 오늘 다 잡았다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__13gwang__rabbit_m__1.mp3",
+     "text": "우와아! 일삼광땡! 토돌이가 깡충깡충 뛰어요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__13gwang__rabbit_f__1.mp3",
+     "text": "꺄아! 일삼광땡! 토순이가 해냈어요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__13gwang__dog_m__1.mp3",
+     "text": "멍멍멍! 일삼광땡! 꼬리가 멈추질 않아!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__13gwang__dog_f__1.mp3",
+     "text": "왈왈! 일삼광땡! 멍순이 최고예요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "13광땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__13gwang__all__1.mp3",
+     "text": "일삼광땡입니다! 굉장한 패예요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 장땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__bear_f__1.mp3",
+     "text": "와아, 장땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__tiger_m__1.mp3",
+     "text": "어흥! 장땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 장땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__rabbit_m__1.mp3",
+     "text": "야호! 장땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__rabbit_f__1.mp3",
+     "text": "와아, 장땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__dog_m__1.mp3",
+     "text": "멍멍! 장땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__dog_f__1.mp3",
+     "text": "왈왈! 장땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__jangddaeng__all__1.mp3",
+     "text": "장땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 일땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__bear_f__1.mp3",
+     "text": "와아, 일땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 일땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 일땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 일땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 일땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 일땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 일땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__1ddaeng__all__1.mp3",
+     "text": "일땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 이땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__bear_f__1.mp3",
+     "text": "와아, 이땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 이땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 이땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 이땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 이땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 이땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 이땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__2ddaeng__all__1.mp3",
+     "text": "이땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 삼땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__bear_f__1.mp3",
+     "text": "와아, 삼땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 삼땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 삼땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 삼땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 삼땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 삼땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 삼땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__3ddaeng__all__1.mp3",
+     "text": "삼땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 사땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__bear_f__1.mp3",
+     "text": "와아, 사땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 사땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 사땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 사땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 사땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 사땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 사땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__4ddaeng__all__1.mp3",
+     "text": "사땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 오땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__bear_f__1.mp3",
+     "text": "와아, 오땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 오땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 오땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 오땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 오땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 오땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 오땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__5ddaeng__all__1.mp3",
+     "text": "오땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 육땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__bear_f__1.mp3",
+     "text": "와아, 육땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 육땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 육땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 육땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 육땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 육땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 육땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__6ddaeng__all__1.mp3",
+     "text": "육땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 칠땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__bear_f__1.mp3",
+     "text": "와아, 칠땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 칠땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 칠땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 칠땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 칠땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 칠땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 칠땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__7ddaeng__all__1.mp3",
+     "text": "칠땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 팔땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__bear_f__1.mp3",
+     "text": "와아, 팔땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 팔땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 팔땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 팔땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 팔땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 팔땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 팔땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__8ddaeng__all__1.mp3",
+     "text": "팔땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__bear_m__1.mp3",
+     "text": "허허, 좋구나! 구땡! 든든하다!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__bear_f__1.mp3",
+     "text": "와아, 구땡! 너무 기뻐요!",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__tiger_m__1.mp3",
+     "text": "어흥! 구땡! 한 방이다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__tiger_f__1.mp3",
+     "text": "좋았어! 구땡! 따라올 테면 따라와 봐!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__rabbit_m__1.mp3",
+     "text": "야호! 구땡! 깡충깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__rabbit_f__1.mp3",
+     "text": "와아, 구땡! 정말 신나요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__dog_m__1.mp3",
+     "text": "멍멍! 구땡! 신난다!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__dog_f__1.mp3",
+     "text": "왈왈! 구땡! 기뻐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "9땡",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__9ddaeng__all__1.mp3",
+     "text": "구땡입니다! 훌륭해요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__gabo__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 갑오!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__gabo__bear_f__1.mp3",
+     "text": "어머, 갑오! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__gabo__tiger_m__1.mp3",
+     "text": "크하하, 갑오! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__gabo__tiger_f__1.mp3",
+     "text": "후후, 갑오! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__gabo__rabbit_m__1.mp3",
+     "text": "오오, 갑오! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__gabo__rabbit_f__1.mp3",
+     "text": "히히, 갑오! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__gabo__dog_m__1.mp3",
+     "text": "멍! 갑오! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__gabo__dog_f__1.mp3",
+     "text": "왈! 갑오! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "갑오",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__gabo__all__1.mp3",
+     "text": "갑오입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__alli__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 알리!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__alli__bear_f__1.mp3",
+     "text": "어머, 알리! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__alli__tiger_m__1.mp3",
+     "text": "크하하, 알리! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__alli__tiger_f__1.mp3",
+     "text": "후후, 알리! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__alli__rabbit_m__1.mp3",
+     "text": "오오, 알리! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__alli__rabbit_f__1.mp3",
+     "text": "히히, 알리! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__alli__dog_m__1.mp3",
+     "text": "멍! 알리! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__alli__dog_f__1.mp3",
+     "text": "왈! 알리! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "알리",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__alli__all__1.mp3",
+     "text": "알리입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__doksa__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 독사!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__doksa__bear_f__1.mp3",
+     "text": "어머, 독사! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__doksa__tiger_m__1.mp3",
+     "text": "크하하, 독사! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__doksa__tiger_f__1.mp3",
+     "text": "후후, 독사! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__doksa__rabbit_m__1.mp3",
+     "text": "오오, 독사! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__doksa__rabbit_f__1.mp3",
+     "text": "히히, 독사! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__doksa__dog_m__1.mp3",
+     "text": "멍! 독사! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__doksa__dog_f__1.mp3",
+     "text": "왈! 독사! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "독사",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__doksa__all__1.mp3",
+     "text": "독사입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__gupping__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 구삥!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__gupping__bear_f__1.mp3",
+     "text": "어머, 구삥! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__gupping__tiger_m__1.mp3",
+     "text": "크하하, 구삥! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__gupping__tiger_f__1.mp3",
+     "text": "후후, 구삥! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__gupping__rabbit_m__1.mp3",
+     "text": "오오, 구삥! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__gupping__rabbit_f__1.mp3",
+     "text": "히히, 구삥! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__gupping__dog_m__1.mp3",
+     "text": "멍! 구삥! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__gupping__dog_f__1.mp3",
+     "text": "왈! 구삥! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구삥",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__gupping__all__1.mp3",
+     "text": "구삥입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__jangpping__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 장삥!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__jangpping__bear_f__1.mp3",
+     "text": "어머, 장삥! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__jangpping__tiger_m__1.mp3",
+     "text": "크하하, 장삥! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__jangpping__tiger_f__1.mp3",
+     "text": "후후, 장삥! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__jangpping__rabbit_m__1.mp3",
+     "text": "오오, 장삥! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__jangpping__rabbit_f__1.mp3",
+     "text": "히히, 장삥! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__jangpping__dog_m__1.mp3",
+     "text": "멍! 장삥! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__jangpping__dog_f__1.mp3",
+     "text": "왈! 장삥! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장삥",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__jangpping__all__1.mp3",
+     "text": "장삥입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__jangsa__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 장사!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__jangsa__bear_f__1.mp3",
+     "text": "어머, 장사! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__jangsa__tiger_m__1.mp3",
+     "text": "크하하, 장사! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__jangsa__tiger_f__1.mp3",
+     "text": "후후, 장사! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__jangsa__rabbit_m__1.mp3",
+     "text": "오오, 장사! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__jangsa__rabbit_f__1.mp3",
+     "text": "히히, 장사! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__jangsa__dog_m__1.mp3",
+     "text": "멍! 장사! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__jangsa__dog_f__1.mp3",
+     "text": "왈! 장사! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "장사",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__jangsa__all__1.mp3",
+     "text": "장사입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__seryuk__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 세륙!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__seryuk__bear_f__1.mp3",
+     "text": "어머, 세륙! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__seryuk__tiger_m__1.mp3",
+     "text": "크하하, 세륙! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__seryuk__tiger_f__1.mp3",
+     "text": "후후, 세륙! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__seryuk__rabbit_m__1.mp3",
+     "text": "오오, 세륙! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__seryuk__rabbit_f__1.mp3",
+     "text": "히히, 세륙! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__seryuk__dog_m__1.mp3",
+     "text": "멍! 세륙! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__seryuk__dog_f__1.mp3",
+     "text": "왈! 세륙! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "세륙",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__seryuk__all__1.mp3",
+     "text": "세륙입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 암행어사!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__bear_f__1.mp3",
+     "text": "어머, 암행어사! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__tiger_m__1.mp3",
+     "text": "크하하, 암행어사! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__tiger_f__1.mp3",
+     "text": "후후, 암행어사! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__rabbit_m__1.mp3",
+     "text": "오오, 암행어사! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__rabbit_f__1.mp3",
+     "text": "히히, 암행어사! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__dog_m__1.mp3",
+     "text": "멍! 암행어사! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__dog_f__1.mp3",
+     "text": "왈! 암행어사! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "암행어사",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__amhaeng__all__1.mp3",
+     "text": "암행어사입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__bear_m__1.mp3",
+     "text": "허허, 괜찮구나. 땡잡이!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__bear_f__1.mp3",
+     "text": "어머, 땡잡이! 좋은 패예요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__tiger_m__1.mp3",
+     "text": "크하하, 땡잡이! 나쁘지 않군!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__tiger_f__1.mp3",
+     "text": "후후, 땡잡이! 감이 좋은걸!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__rabbit_m__1.mp3",
+     "text": "오오, 땡잡이! 좋아요!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__rabbit_f__1.mp3",
+     "text": "히히, 땡잡이! 기분 좋아요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__dog_m__1.mp3",
+     "text": "멍! 땡잡이! 좋은데!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__dog_f__1.mp3",
+     "text": "왈! 땡잡이! 좋아요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "땡잡이",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__ddaengjabi__all__1.mp3",
+     "text": "땡잡이입니다. 좋은 패예요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__bear_m__1.mp3",
+     "text": "허허, 일끗… 다음엔 잘 되겠지.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__bear_f__1.mp3",
+     "text": "아앗, 일끗… 속상해요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__tiger_m__1.mp3",
+     "text": "으윽, 일끗… 호돌이가 이럴 리가!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__tiger_f__1.mp3",
+     "text": "아이참, 일끗… 다음엔 꼭 이겨!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__rabbit_m__1.mp3",
+     "text": "으앙, 일끗… 귀가 축 처져요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__rabbit_f__1.mp3",
+     "text": "흐엥, 일끗… 속상해요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__dog_m__1.mp3",
+     "text": "낑낑, 일끗… 다음엔 잘할 거야.",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__dog_f__1.mp3",
+     "text": "끙, 일끗… 힘이 빠져요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "1끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__1kkeut__all__1.mp3",
+     "text": "일끗입니다. 아쉬워요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__bear_m__1.mp3",
+     "text": "음, 이끗. 나쁘지 않아.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__bear_f__1.mp3",
+     "text": "음, 이끗, 괜찮아요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__tiger_m__1.mp3",
+     "text": "흠, 이끗. 다음엔 더 세게 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__tiger_f__1.mp3",
+     "text": "이끗. 그래도 끝까지 간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__rabbit_m__1.mp3",
+     "text": "이끗! 귀를 쫑긋 세워 볼게요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__rabbit_f__1.mp3",
+     "text": "이끗. 괜찮아요, 괜찮아요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__dog_m__1.mp3",
+     "text": "멍, 이끗. 그래도 열심히 할게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__dog_f__1.mp3",
+     "text": "이끗, 멍. 괜찮아요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "2끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__2kkeut__all__1.mp3",
+     "text": "이끗입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__bear_m__1.mp3",
+     "text": "음, 삼끗. 나쁘지 않아.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__bear_f__1.mp3",
+     "text": "음, 삼끗, 괜찮아요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__tiger_m__1.mp3",
+     "text": "흠, 삼끗. 다음엔 더 세게 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__tiger_f__1.mp3",
+     "text": "삼끗. 그래도 끝까지 간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__rabbit_m__1.mp3",
+     "text": "삼끗! 귀를 쫑긋 세워 볼게요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__rabbit_f__1.mp3",
+     "text": "삼끗. 괜찮아요, 괜찮아요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__dog_m__1.mp3",
+     "text": "멍, 삼끗. 그래도 열심히 할게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__dog_f__1.mp3",
+     "text": "삼끗, 멍. 괜찮아요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "3끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__3kkeut__all__1.mp3",
+     "text": "삼끗입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__bear_m__1.mp3",
+     "text": "음, 사끗. 나쁘지 않아.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__bear_f__1.mp3",
+     "text": "음, 사끗, 괜찮아요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__tiger_m__1.mp3",
+     "text": "흠, 사끗. 다음엔 더 세게 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__tiger_f__1.mp3",
+     "text": "사끗. 그래도 끝까지 간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__rabbit_m__1.mp3",
+     "text": "사끗! 귀를 쫑긋 세워 볼게요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__rabbit_f__1.mp3",
+     "text": "사끗. 괜찮아요, 괜찮아요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__dog_m__1.mp3",
+     "text": "멍, 사끗. 그래도 열심히 할게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__dog_f__1.mp3",
+     "text": "사끗, 멍. 괜찮아요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "4끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__4kkeut__all__1.mp3",
+     "text": "사끗입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__bear_m__1.mp3",
+     "text": "음, 오끗. 나쁘지 않아.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__bear_f__1.mp3",
+     "text": "음, 오끗, 괜찮아요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__tiger_m__1.mp3",
+     "text": "흠, 오끗. 다음엔 더 세게 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__tiger_f__1.mp3",
+     "text": "오끗. 그래도 끝까지 간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__rabbit_m__1.mp3",
+     "text": "오끗! 귀를 쫑긋 세워 볼게요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__rabbit_f__1.mp3",
+     "text": "오끗. 괜찮아요, 괜찮아요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__dog_m__1.mp3",
+     "text": "멍, 오끗. 그래도 열심히 할게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__dog_f__1.mp3",
+     "text": "오끗, 멍. 괜찮아요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "5끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__5kkeut__all__1.mp3",
+     "text": "오끗입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__bear_m__1.mp3",
+     "text": "음, 육끗. 나쁘지 않아.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__bear_f__1.mp3",
+     "text": "음, 육끗, 괜찮아요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__tiger_m__1.mp3",
+     "text": "흠, 육끗. 다음엔 더 세게 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__tiger_f__1.mp3",
+     "text": "육끗. 그래도 끝까지 간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__rabbit_m__1.mp3",
+     "text": "육끗! 귀를 쫑긋 세워 볼게요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__rabbit_f__1.mp3",
+     "text": "육끗. 괜찮아요, 괜찮아요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__dog_m__1.mp3",
+     "text": "멍, 육끗. 그래도 열심히 할게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__dog_f__1.mp3",
+     "text": "육끗, 멍. 괜찮아요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "6끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__6kkeut__all__1.mp3",
+     "text": "육끗입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__bear_m__1.mp3",
+     "text": "음, 칠끗. 나쁘지 않아.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__bear_f__1.mp3",
+     "text": "음, 칠끗, 괜찮아요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__tiger_m__1.mp3",
+     "text": "흠, 칠끗. 다음엔 더 세게 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__tiger_f__1.mp3",
+     "text": "칠끗. 그래도 끝까지 간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__rabbit_m__1.mp3",
+     "text": "칠끗! 귀를 쫑긋 세워 볼게요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__rabbit_f__1.mp3",
+     "text": "칠끗. 괜찮아요, 괜찮아요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__dog_m__1.mp3",
+     "text": "멍, 칠끗. 그래도 열심히 할게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__dog_f__1.mp3",
+     "text": "칠끗, 멍. 괜찮아요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "7끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__7kkeut__all__1.mp3",
+     "text": "칠끗입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__bear_m__1.mp3",
+     "text": "음, 팔끗. 나쁘지 않아.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__bear_f__1.mp3",
+     "text": "음, 팔끗, 괜찮아요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__tiger_m__1.mp3",
+     "text": "흠, 팔끗. 다음엔 더 세게 간다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__tiger_f__1.mp3",
+     "text": "팔끗. 그래도 끝까지 간다!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__rabbit_m__1.mp3",
+     "text": "팔끗! 귀를 쫑긋 세워 볼게요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__rabbit_f__1.mp3",
+     "text": "팔끗. 괜찮아요, 괜찮아요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__dog_m__1.mp3",
+     "text": "멍, 팔끗. 그래도 열심히 할게!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__dog_f__1.mp3",
+     "text": "팔끗, 멍. 괜찮아요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "8끗",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__8kkeut__all__1.mp3",
+     "text": "팔끗입니다.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__mangtong__bear_m__1.mp3",
+     "text": "허허, 망통… 다음엔 잘 되겠지.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__mangtong__bear_f__1.mp3",
+     "text": "아앗, 망통… 속상해요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__mangtong__tiger_m__1.mp3",
+     "text": "으윽, 망통… 호돌이가 이럴 리가!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__mangtong__tiger_f__1.mp3",
+     "text": "아이참, 망통… 다음엔 꼭 이겨!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__mangtong__rabbit_m__1.mp3",
+     "text": "으앙, 망통… 귀가 축 처져요.",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__mangtong__rabbit_f__1.mp3",
+     "text": "흐엥, 망통… 속상해요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__mangtong__dog_m__1.mp3",
+     "text": "낑낑, 망통… 다음엔 잘할 거야.",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__mangtong__dog_f__1.mp3",
+     "text": "끙, 망통… 힘이 빠져요.",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "망통",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__mangtong__all__1.mp3",
+     "text": "망통입니다. 아쉬워요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__gusa__bear_m__1.mp3",
+     "text": "허허, 구사! 어쩔 수 없지, 다시 하자.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__gusa__bear_f__1.mp3",
+     "text": "어머, 구사! 다시 해야 해요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__gusa__tiger_m__1.mp3",
+     "text": "어흥! 구사! 승부는 다시다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__gusa__tiger_f__1.mp3",
+     "text": "앗, 구사! 다시 한 판 가자!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__gusa__rabbit_m__1.mp3",
+     "text": "앗, 구사! 다시 해야 해요, 깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__gusa__rabbit_f__1.mp3",
+     "text": "어라, 구사! 다시 해요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__gusa__dog_m__1.mp3",
+     "text": "멍! 구사! 다시 하자!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__gusa__dog_f__1.mp3",
+     "text": "왈! 구사! 다시 해 봐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "구사",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__gusa__all__1.mp3",
+     "text": "구사입니다. 다시 해야 해요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__bear_m__1.mp3",
+     "text": "허허, 멍텅구리구사! 어쩔 수 없지, 다시 하자.",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__bear_f__1.mp3",
+     "text": "어머, 멍텅구리구사! 다시 해야 해요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__tiger_m__1.mp3",
+     "text": "어흥! 멍텅구리구사! 승부는 다시다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__tiger_f__1.mp3",
+     "text": "앗, 멍텅구리구사! 다시 한 판 가자!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__rabbit_m__1.mp3",
+     "text": "앗, 멍텅구리구사! 다시 해야 해요, 깡충!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__rabbit_f__1.mp3",
+     "text": "어라, 멍텅구리구사! 다시 해요!",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__dog_m__1.mp3",
+     "text": "멍! 멍텅구리구사! 다시 하자!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__dog_f__1.mp3",
+     "text": "왈! 멍텅구리구사! 다시 해 봐요!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "jokbo",
+   "hand": "멍텅구리구사",
+   "char": "all",
+   "files": [
+    {
+     "file": "jokbo__meongteongguri_gusa__all__1.mp3",
+     "text": "멍텅구리구사입니다. 다시 해야 해요.",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  }
+ ]
+}
