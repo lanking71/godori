@@ -23,6 +23,8 @@ var mat_rotate_180 := false
 ## 볼트래커가 "프로젝터 그림의 네 모서리" 로 매트를 맞췄을 때 true.
 ## 그러면 볼트래커 mm 매트 = 프로젝터 그림 전체라서 C 키 맞추기가 필요 없어요.
 var mat_full_window := false
+## C 맞추기의 "자동 정렬" 을 사다리꼴까지 허용할지 (false = 직사각형, 기본)
+var align_trapezoid := false
 ## 2번 화면 아래 작은 안내 글씨(연결 상태, 키 설명)를 보일지. 터치 모니터에서는 끄는 게 깔끔해요.
 var show_info := false
 ## 2번 화면 방향: 0 = 자동 (모니터 모양 보고), 1 = 가로, 2 = 세로 (기본), 3 = 세로 (반대로 돌림)
@@ -44,6 +46,7 @@ func load_saved() -> void:
 	mat_rotate_180 = bool(SettingsStore.get_value("display", "mat_rotate_180", mat_rotate_180))
 	mat_full_window = bool(SettingsStore.get_value("display", "mat_full_window", mat_full_window))
 	show_info = bool(SettingsStore.get_value("display", "show_info", show_info))
+	align_trapezoid = bool(SettingsStore.get_value("display", "align_trapezoid", align_trapezoid))
 	main_orientation = int(SettingsStore.get_value("display", "main_orientation", main_orientation))
 	if main_orientation == ORIENT_AUTO:
 		main_orientation = ORIENT_PORTRAIT  # 우리 매장은 세로 모니터가 기본이에요
@@ -74,6 +77,7 @@ func reset_screens() -> void:
 	main_screen = 0
 	control_screen = CONTROL_AUTO
 	test_mode = false
+	align_trapezoid = false
 	main_orientation = ORIENT_PORTRAIT
 	mat_screen_rect = Rect2i()
 	main_screen_rect = Rect2i()
@@ -135,6 +139,7 @@ func save() -> void:
 		"mat_rotate_180": mat_rotate_180,
 		"mat_full_window": mat_full_window,
 		"show_info": show_info,
+		"align_trapezoid": align_trapezoid,
 		"main_orientation": main_orientation,
 		"mat_screen_rect": mat_screen_rect,
 		"main_screen_rect": main_screen_rect,

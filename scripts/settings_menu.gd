@@ -30,6 +30,7 @@ var _voice_check: CheckBox
 var _voice_note: Label
 var _status_label: Label
 var _orientation_choice: OptionButton
+var _align_choice: OptionButton
 var _dim: ColorRect
 var _panel: PanelContainer
 var _screens_label: Label
@@ -59,6 +60,7 @@ func open() -> void:
 	_backup_dialog.visible = false
 	visible = true
 	_apply_fit()
+	_apply_fit.call_deferred()  # 긴 글씨 줄바꿈이 끝난 뒤의 키로 한 번 더 맞춰요 (아래가 안 잘리게)
 
 
 func close() -> void:
@@ -103,6 +105,7 @@ func _refresh() -> void:
 		_full_check.button_pressed = _settings.mat_full_window
 		_info_check.button_pressed = _settings.show_info
 		_orientation_choice.select(maxi(_orientation_choice.get_item_index(_settings.main_orientation), 0))
+		_align_choice.select(1 if _settings.align_trapezoid else 0)
 	_refresh_voice()
 	_where_label.text = SettingsStore.describe()
 	_backup_note.text = ""
@@ -137,6 +140,7 @@ func _on_apply() -> void:
 		_settings.mat_full_window = _full_check.button_pressed
 		_settings.show_info = _info_check.button_pressed
 		_settings.main_orientation = _orientation_choice.get_selected_id()
+		_settings.align_trapezoid = _align_choice.get_selected_id() == 1
 	close()
 	applied.emit()
 
@@ -213,6 +217,11 @@ func _build() -> void:
 	_orientation_choice.add_item("세로 (반대로 돌림)", 3)
 	_orientation_choice.add_item("가로", 1)
 	box.add_child(_row("2번 화면 방향", _orientation_choice))
+
+	_align_choice = OptionButton.new()
+	_align_choice.add_item("직사각형 (기본)", 0)
+	_align_choice.add_item("사다리꼴 허용", 1)
+	box.add_child(_row("자동 정렬 (C 맞추기)", _align_choice))
 
 	_rotate_check = CheckBox.new()
 	_rotate_check.text = "1번 화면(매트) 그림을 180도 돌리기"

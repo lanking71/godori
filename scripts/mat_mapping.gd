@@ -218,6 +218,49 @@ func set_corners(new_corners: PackedVector2Array) -> void:
 	changed.emit()
 
 
+## "자동 정렬": 손으로 얼추 맞춘 네 모서리를 반듯하게 정리한 새 모서리를 돌려줘요.
+## 두 점씩 평균 자리로 옮기기 때문에 점이 아주 조금만 움직여요.
+##   직사각형 (기본): 위·아래 선은 수평, 왼쪽·오른쪽 선은 수직
+##   사다리꼴 허용: 마주 보는 두 선만 반듯하게 (길이가 더 많이 다른 쪽), 나머지 두 선의 기울기는 그대로
+static func aligned_quad(source: PackedVector2Array, allow_trapezoid := false) -> PackedVector2Array:
+	var result := source.duplicate()
+	if result.size() != 4:
+		return result
+	var top := source[1] - source[0]
+	var bottom := source[2] - source[3]
+	var left := source[3] - source[0]
+	var right := source[2] - source[1]
+	# 보통은 1→2 선이 가로예요. 그림이 90° 돌아가 있으면 1→2 선이 세로가 돼요.
+	var sideways := absf(top.x + bottom.x) < absf(top.y + bottom.y)
+	# "1-2 / 4-3 선" 과 "1-4 / 2-3 선" 을 각각 반듯하게 할지
+	var do_first := true
+	var do_second := true
+	if allow_trapezoid:
+		var first_diff := absf(top.length() - bottom.length()) / maxf(top.length() + bottom.length(), 1.0)
+		var second_diff := absf(left.length() - right.length()) / maxf(left.length() + right.length(), 1.0)
+		do_first = first_diff >= second_diff
+		do_second = not do_first
+	var first_axis := 0 if sideways else 1  # 0 = x 를 똑같이 (세로 선), 1 = y 를 똑같이 (가로 선)
+	if do_first:
+		_level(result, 0, 1, first_axis)
+		_level(result, 3, 2, first_axis)
+	if do_second:
+		_level(result, 0, 3, 1 - first_axis)
+		_level(result, 1, 2, 1 - first_axis)
+	return result
+
+
+## 두 점의 x(axis 0) 또는 y(axis 1) 를 둘의 평균으로 맞춰요.
+static func _level(points: PackedVector2Array, i: int, j: int, axis: int) -> void:
+	var a := points[i]
+	var b := points[j]
+	var middle := (a[axis] + b[axis]) / 2.0
+	a[axis] = middle
+	b[axis] = middle
+	points[i] = a
+	points[j] = b
+
+
 ## 맞춘 모서리를 저장해요. (다음에 켜도 그대로)
 func save() -> void:
 	calibrated = true

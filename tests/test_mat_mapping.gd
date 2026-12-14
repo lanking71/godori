@@ -84,6 +84,31 @@ func _initialize() -> void:
 		failed += 1
 		print("  실패: 빈 목록")
 
+	# 자동 정렬: 삐뚤게 찍은 네 점 → 반듯한 직사각형 (두 점씩 평균)
+	var rough := PackedVector2Array([Vector2(100, 90), Vector2(1800, 110), Vector2(1820, 1000), Vector2(120, 980)])
+	var rect := MatMapping.aligned_quad(rough)
+	var rect_expect := PackedVector2Array([Vector2(110, 100), Vector2(1810, 100), Vector2(1810, 990), Vector2(110, 990)])
+	for i in range(4):
+		near(rect[i], rect_expect[i], "직사각형 정렬 %d" % (i + 1))
+	# 사다리꼴 허용: 위가 좁은 모양이면 위·아래만 수평, 옆선 기울기는 그대로
+	var keystone := PackedVector2Array([Vector2(300, 95), Vector2(1600, 105), Vector2(1800, 1010), Vector2(100, 990)])
+	var trap := MatMapping.aligned_quad(keystone, true)
+	var trap_expect := PackedVector2Array([Vector2(300, 100), Vector2(1600, 100), Vector2(1800, 1000), Vector2(100, 1000)])
+	for i in range(4):
+		near(trap[i], trap_expect[i], "사다리꼴 정렬 (위아래) %d" % (i + 1))
+	# 왼쪽이 짧은 모양이면 왼쪽·오른쪽만 수직
+	var side := PackedVector2Array([Vector2(95, 250), Vector2(1800, 100), Vector2(1810, 1000), Vector2(105, 850)])
+	var side_trap := MatMapping.aligned_quad(side, true)
+	var side_expect := PackedVector2Array([Vector2(100, 250), Vector2(1805, 100), Vector2(1805, 1000), Vector2(100, 850)])
+	for i in range(4):
+		near(side_trap[i], side_expect[i], "사다리꼴 정렬 (좌우) %d" % (i + 1))
+	# 그림이 90° 돌아가 있어도 (1→2 선이 세로) 찌그러지지 않고 직사각형
+	var turned := PackedVector2Array([Vector2(990, 100), Vector2(1010, 900), Vector2(210, 910), Vector2(190, 90)])
+	var turned_rect := MatMapping.aligned_quad(turned)
+	var turned_expect := PackedVector2Array([Vector2(1000, 95), Vector2(1000, 905), Vector2(200, 905), Vector2(200, 95)])
+	for i in range(4):
+		near(turned_rect[i], turned_expect[i], "90° 돌린 정렬 %d" % (i + 1))
+
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")

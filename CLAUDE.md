@@ -97,6 +97,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_hand_evaluator.gd
    godot --headless -s res://tests/test_game_manager.gd
    godot --headless -s res://tests/test_mat_mapping.gd
+   godot --headless -s res://tests/test_mat_calibration.gd
    godot --headless -s res://tests/test_display_settings.gd
    godot --headless -s res://tests/test_character_picker.gd
    godot --headless -s res://tests/test_tournament.gd
@@ -116,7 +117,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | --- | --- |
 | F2 | 화면 설정 (Esc 로 닫기) |
 | F11 | 시험 모드(작은 창) ↔ 실전 모드(전체화면) |
-| C | 매트 좌표 맞추기 (빨간 모서리 점 + 주황 공 점). Tab = 홀컵, Backspace = 마지막 점 지우기 |
+| C | 매트 좌표 맞추기 (빨간 모서리 점 + 주황 공 점). Tab = 홀컵, Backspace = 마지막 점 지우기, A = 빨간 점 자동 정렬(직사각형 / F2 에서 사다리꼴 허용), Z = 정렬 전으로 |
 | K | 볼트래커 맞추기용 노란 십자 1~4 |
 | + / - | 패 크기 (지금 난이도 것) |
 | [ / ] | 패 간격 |

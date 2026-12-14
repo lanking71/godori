@@ -14,10 +14,15 @@ extends Node2D
 ## 방법 3) 모서리 맞추기
 ##   빨간 점 4개를 매트 네 모서리에 맞춰요.
 ##   1 = 왼쪽 위, 2 = 오른쪽 위, 3 = 오른쪽 아래, 4 = 왼쪽 아래 (golf_traker 화면 기준)
+##
+## 자동 정렬 (방법 1, 3 에서): 빨간 점을 얼추 맞춘 뒤 A 키나 "자동 정렬" 버튼을 누르면 반듯해져요.
+## 바로 한 번 더 누르거나 Z 키를 누르면 정렬 전으로 되돌려요.
 
 signal finished
 ## 방법이 바뀌었거나 점이 늘었어요 (모니터 안내 글씨를 바꿔요)
 signal mode_changed
+## 화면의 "자동 정렬" 버튼을 눌렀어요 (main 이 F2 설정을 보고 toggle_align 을 불러요)
+signal align_pressed
 
 enum Mode { BALL, HOLES, CORNERS }
 
@@ -39,11 +44,24 @@ var _moved: Array[bool] = []
 ## 공 맞추기: 앞의 4개는 매트 모서리(보이지 않는 받침점), 그 뒤가 공 점이에요
 const BALL_ANCHORS := 4
 var _dragging := -1
+## 마지막 자동 정렬 바로 전 모습 (비어 있으면 되돌릴 것이 없어요)
+var _before_align := {}
+## 정렬한 뒤 아직 아무것도 안 바꿨는지 (그러면 A 를 한 번 더 누를 때 되돌려요)
+var _just_aligned := false
+var _align_button := Button.new()
 
 
 func _ready() -> void:
 	visible = false
 	z_index = 20
+	# 화면의 "자동 정렬" 버튼 (마우스로 점을 맞추다가 바로 누를 수 있게 매트 아래 가운데에 둬요)
+	_align_button.position = Vector2(760, 950)
+	_align_button.size = Vector2(400, 66)
+	_align_button.focus_mode = Control.FOCUS_NONE
+	_align_button.add_theme_font_size_override("font_size", 30)
+	_align_button.pressed.connect(func(): align_pressed.emit())
+	add_child(_align_button)
+	_refresh_align_button()
 
 
 ## 맞추기 시작: 홀컵을 받았으면 홀컵 맞추기, 아니면 공 맞추기
@@ -73,6 +91,7 @@ func ball_count() -> int:
 func _start_mode(new_mode: int) -> void:
 	mode = new_mode
 	_dragging = -1
+	_forget_align()
 	_points = PackedVector2Array()
 	_mm.clear()
 	_moved.clear()
@@ -85,6 +104,7 @@ func _start_mode(new_mode: int) -> void:
 				_add_handle(uv * mapping.mat_mm)
 		Mode.CORNERS:
 			_points = mapping.corners.duplicate()
+	_refresh_align_button()
 	queue_redraw()
 	mode_changed.emit()
 
@@ -100,6 +120,11 @@ func add_ball_stop(mm: Vector2) -> void:
 	if not active or mode != Mode.BALL or mm.x < 0:
 		return
 	_add_handle(mm)
+	if can_undo_align():  # 정렬 전 모습에도 새 공 점을 넣어 둬야 되돌려도 안 없어져요
+		_before_align.points.append(_points[-1])
+		_before_align.mm.append(mm)
+		_before_align.moved.append(false)
+	_edited()
 	queue_redraw()
 	mode_changed.emit()
 
@@ -135,9 +160,100 @@ func remove_last() -> void:
 	_points.remove_at(_points.size() - 1)
 	_mm.pop_back()
 	_moved.pop_back()
+	if can_undo_align():
+		_before_align.points.resize(_points.size())
+		_before_align.mm.resize(_points.size())
+		_before_align.moved.resize(_points.size())
+	_edited()
 	_fit()
 	queue_redraw()
 	mode_changed.emit()
+
+
+## 자동 정렬을 할 수 있는 화면인지 (빨간 점이 있는 방법만)
+func can_align() -> bool:
+	return active and mode != Mode.HOLES
+
+
+func can_undo_align() -> bool:
+	return not _before_align.is_empty()
+
+
+## A 키 / "자동 정렬" 버튼: 정렬해요. 방금 정렬했고 아무것도 안 바꿨으면 되돌려요.
+func toggle_align(allow_trapezoid := false) -> void:
+	if _just_aligned:
+		undo_align()
+	else:
+		align(allow_trapezoid)
+
+
+## 빨간 점 4개를 반듯하게 정리해요.
+func align(allow_trapezoid := false) -> void:
+	if not can_align():
+		return
+	_before_align = {"points": Array(_points), "mm": _mm.duplicate(),
+		"moved": _moved.duplicate(), "corners": mapping.corners.duplicate()}
+	_dragging = -1
+	var quad := MatMapping.aligned_quad(_points.slice(0, 4), allow_trapezoid)
+	mapping.set_corners(quad)
+	for i in range(4):
+		_points[i] = quad[i]
+	if mode == Mode.BALL:
+		for i in range(BALL_ANCHORS):
+			_moved[i] = true
+		# 공 점은 반듯해진 격자를 따라가요 (되돌리면 맞춰 둔 자리도 돌아와요)
+		for i in range(BALL_ANCHORS, _points.size()):
+			_moved[i] = false
+			_points[i] = mapping.mm_to_pixel(_mm[i])
+	_just_aligned = true
+	_refresh_align_button()
+	queue_redraw()
+	mode_changed.emit()
+
+
+## Z 키: 마지막 자동 정렬 전으로 되돌려요. (정렬 뒤에 마우스로 고친 것도 같이 되돌아가요)
+func undo_align() -> void:
+	if not active or not can_undo_align():
+		return
+	_points = PackedVector2Array(_before_align.points)
+	_mm = _before_align.mm
+	_moved = _before_align.moved
+	mapping.set_corners(_before_align.corners)
+	_dragging = -1
+	_forget_align()
+	queue_redraw()
+	mode_changed.emit()
+
+
+func _forget_align() -> void:
+	_before_align = {}
+	_just_aligned = false
+	_refresh_align_button()
+
+
+## 정렬 뒤에 뭔가 바꿨어요: 이제 A 는 "다시 정렬" 이에요. (Z 로는 여전히 되돌릴 수 있어요)
+func _edited() -> void:
+	if _just_aligned:
+		_just_aligned = false
+		_refresh_align_button()
+
+
+func _refresh_align_button() -> void:
+	_align_button.text = "정렬 전으로 (A / Z)" if _just_aligned else "자동 정렬 (A)"
+	_align_button.visible = mode != Mode.HOLES
+
+
+## 손잡이를 끌어 옮겨요. (마우스)
+func drag_handle(index: int, pixel: Vector2) -> void:
+	_edited()
+	if mode != Mode.CORNERS:
+		_moved[index] = true
+	_points[index] = pixel
+	if mode == Mode.CORNERS:
+		mapping.set_corners(_points)  # 움직이는 동안 바로 반영
+	else:
+		_fit()
+	queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -153,12 +269,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dragging = -1
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _dragging != -1:
-		_points[_dragging] = get_canvas_transform().affine_inverse() * event.position
-		if mode == Mode.CORNERS:
-			mapping.set_corners(_points)  # 움직이는 동안 바로 반영
-		else:
-			_fit()
-		queue_redraw()
+		drag_handle(_dragging, get_canvas_transform().affine_inverse() * event.position)
 		get_viewport().set_input_as_handled()
 
 
@@ -178,14 +289,15 @@ func _draw() -> void:
 		return
 	var white := Color(1, 1, 1, 0.9)
 	# 매트 테두리와 격자 (매트 mm 를 10칸 × 5칸으로 나눠서 그려요)
+	# 선 하나는 끝에서 끝까지 한 번에 그리고, 계단처럼 보이지 않게 가장자리를 부드럽게(true) 해요
 	for i in range(11):
 		var x := mapping.mat_mm.x * i / 10.0
 		draw_line(mapping.mm_to_pixel(Vector2(x, 0)), mapping.mm_to_pixel(Vector2(x, mapping.mat_mm.y)),
-			Color(1, 1, 1, 0.25 if i % 10 else 0.9), 2.0)
+			Color(1, 1, 1, 0.25 if i % 10 else 0.9), 2.0, true)
 	for j in range(6):
 		var y := mapping.mat_mm.y * j / 5.0
 		draw_line(mapping.mm_to_pixel(Vector2(0, y)), mapping.mm_to_pixel(Vector2(mapping.mat_mm.x, y)),
-			Color(1, 1, 1, 0.25 if j % 5 else 0.9), 2.0)
+			Color(1, 1, 1, 0.25 if j % 5 else 0.9), 2.0, true)
 	var font := ThemeDB.fallback_font
 	var help := ""
 	match mode:
@@ -210,16 +322,16 @@ func _draw() -> void:
 
 
 func _draw_handle(font: Font, at: Vector2, label: String, color: Color) -> void:
-	draw_arc(at, HANDLE_RADIUS, 0, TAU, 32, color, 5.0)
-	draw_line(at - Vector2(10, 0), at + Vector2(10, 0), color, 2.0)
-	draw_line(at - Vector2(0, 10), at + Vector2(0, 10), color, 2.0)
+	draw_arc(at, HANDLE_RADIUS, 0, TAU, 32, color, 5.0, true)
+	draw_line(at - Vector2(10, 0), at + Vector2(10, 0), color, 2.0, true)
+	draw_line(at - Vector2(0, 10), at + Vector2(0, 10), color, 2.0, true)
 	draw_string(font, at + Vector2(HANDLE_RADIUS + 4, -HANDLE_RADIUS), label,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 32, color)
 
 
 func _draw_corner(font: Font, i: int, white: Color) -> void:
 	draw_circle(_points[i], HANDLE_RADIUS, Color(0.9, 0.1, 0.1, 0.85))
-	draw_arc(_points[i], HANDLE_RADIUS, 0, TAU, 32, white, 3.0)
+	draw_arc(_points[i], HANDLE_RADIUS, 0, TAU, 32, white, 3.0, true)
 	var label_pos := _points[i] + Vector2(-60, -HANDLE_RADIUS - 12)
 	label_pos.x = clampf(label_pos.x, 10, 1700)
 	label_pos.y = clampf(label_pos.y, 30, 1060)

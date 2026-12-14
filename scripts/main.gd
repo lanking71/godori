@@ -177,6 +177,7 @@ func _ready() -> void:
 	tracker_client.connection_changed.connect(_on_tracker_connection_changed)
 	calibration.finished.connect(_on_calibration_finished)
 	calibration.mode_changed.connect(_show_calibration_help)
+	calibration.align_pressed.connect(_toggle_align)
 	input_source.ball_stopped.connect(_on_ball_stopped)
 	input_source.ball_lost.connect(_on_ball_lost)
 	input_source.notice.connect(_on_notice)
@@ -460,6 +461,10 @@ func _handle_key(event: InputEvent) -> void:
 				info_label.text = "홀컵 맞추기를 쓸 수 없어요\n" + _holes_missing_text()
 		elif event.keycode == KEY_BACKSPACE:
 			calibration.remove_last()
+		elif event.keycode == KEY_A:
+			_toggle_align()
+		elif event.keycode == KEY_Z:
+			calibration.undo_align()
 		return
 	if start_menu.visible:
 		# 홀 수 고르는 중: 백스페이스 = 뒤로
@@ -613,15 +618,27 @@ func _toggle_calibration() -> void:
 	_show_calibration_help()
 
 
+## A 키 / "자동 정렬" 버튼: 빨간 점을 반듯하게 (F2 에서 고른 직사각형 / 사다리꼴 허용)
+func _toggle_align() -> void:
+	if not calibration.can_align():
+		info_label.text = "자동 정렬은 빨간 점이 있을 때 해요 (Tab 으로 바꿔 주세요)"
+		return
+	calibration.toggle_align(display.align_trapezoid)
+
+
 func _show_calibration_help() -> void:
 	match calibration.mode:
 		MatCalibration.Mode.BALL:
-			info_label.text = "매트 맞추기: 빨간 점 4개를 매트 모서리에 끌어 맞추고 C 저장\n(더 정확히: 공을 쳐서 생긴 주황 동그라미를 진짜 공 위로 · 지금 %d번)" \
-				% calibration.ball_count()
+			info_label.text = "매트 맞추기: 빨간 점을 모서리에 맞추고 C 저장\n%s · 공 맞추기 %d번" \
+				% [_align_help(), calibration.ball_count()]
 		MatCalibration.Mode.HOLES:
 			info_label.text = "홀컵 맞추기\n파란 동그라미를 진짜 홀컵 위로 끌어요 · C 저장 · Tab 바꾸기"
 		_:
-			info_label.text = "모서리 맞추기\n빨간 점 4개를 매트 모서리에 맞춰요 · C 저장 · Tab 바꾸기"
+			info_label.text = "모서리 맞추기 · C 저장 · Tab 바꾸기\n" + _align_help()
+
+
+func _align_help() -> String:
+	return "정렬했어요 (Z: 되돌리기)" if calibration.can_undo_align() else "A: 자동 정렬"
 
 
 ## 홀컵 맞추기를 못 쓰는 까닭
