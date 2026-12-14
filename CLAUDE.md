@@ -17,6 +17,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 
 - **Godot 4.7 (2D, GDScript)** 로 만든 **섯다 퍼팅 게임**이에요. 1~4명이 해요 (`MAX_PLAYERS = 4`).
 - 프로젝터가 매트 위에 **뒤집힌 화투패**를 비춰요. 골프공을 퍼팅해서 공이 멈춘 자리의 패를 가져가요. 한 사람이 2장씩 가져가고, **족보**로 승패를 정해요.
+- 난이도별 패 크기 = 자리 × `level_sizes`(+ / - 키) × `level_boosts`(F2, 기본 아마 1.3). 커진 패는 `Deck` 이 간격을 벌리고, 안 들어가면 덜 키워요.
 - 시작 화면에서 **인원**과 **난이도(아마 / 프로 / 투어)** 를 골라요. 난이도마다 패 크기와 "맞았다고 쳐주는 여유(hit margin)"가 달라요.
 - 빗나감 규칙: 한 사람당 **빗나감 3번**까지. 넘으면 차례가 끝나요.
 
@@ -105,6 +106,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_voice_bank.gd
    godot --headless -s res://tests/test_voice_lines.gd
    godot --headless -s res://tests/test_card_ratio.gd
+   godot --headless -s res://tests/test_deck_boost.gd
    godot --headless -s res://tests/test_sound_board.gd
    godot --headless -s res://tests/test_hand_guide.gd
    godot --headless -s res://tests/test_settings_store.gd

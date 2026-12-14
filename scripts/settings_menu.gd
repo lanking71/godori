@@ -31,6 +31,10 @@ var _voice_note: Label
 var _status_label: Label
 var _orientation_choice: OptionButton
 var _align_choice: OptionButton
+## 난이도별 패 크기 배율 (main 이 Deck 을 넣어 줘요)
+var deck: Deck
+var _boost_choices: Array[OptionButton] = []
+const BOOST_STEPS := [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6]
 var _dim: ColorRect
 var _panel: PanelContainer
 var _screens_label: Label
@@ -107,8 +111,28 @@ func _refresh() -> void:
 		_orientation_choice.select(maxi(_orientation_choice.get_item_index(_settings.main_orientation), 0))
 		_align_choice.select(1 if _settings.align_trapezoid else 0)
 	_refresh_voice()
+	_refresh_boosts()
 	_where_label.text = SettingsStore.describe()
 	_backup_note.text = ""
+
+
+## 패 크기 배율 칸. settings 파일에 직접 적은 값(예: 1.25)도 목록에 넣어서 보여 줘요.
+func _refresh_boosts() -> void:
+	if deck == null:
+		return
+	for i in range(_boost_choices.size()):
+		var values: Array = BOOST_STEPS.duplicate()
+		var now: float = deck.level_boosts[i]
+		if not values.any(func(v): return is_equal_approx(v, now)):
+			values.append(now)
+			values.sort()
+		var choice := _boost_choices[i]
+		choice.clear()
+		for value in values:
+			choice.add_item("%s %s배" % [Deck.LEVEL_NAMES[i], String.num(value, 2)])
+			choice.set_item_metadata(choice.item_count - 1, value)
+			if is_equal_approx(value, now):
+				choice.select(choice.item_count - 1)
 
 
 ## AI 음성 멘트 칸: 목소리 파일이 없으면 회색으로 두고 안내해요.
@@ -141,6 +165,11 @@ func _on_apply() -> void:
 		_settings.show_info = _info_check.button_pressed
 		_settings.main_orientation = _orientation_choice.get_selected_id()
 		_settings.align_trapezoid = _align_choice.get_selected_id() == 1
+	if deck:
+		var values := []
+		for choice in _boost_choices:
+			values.append(choice.get_selected_metadata())
+		deck.set_boosts(values)
 	close()
 	applied.emit()
 
@@ -222,6 +251,24 @@ func _build() -> void:
 	_align_choice.add_item("직사각형 (기본)", 0)
 	_align_choice.add_item("사다리꼴 허용", 1)
 	box.add_child(_row("자동 정렬 (C 맞추기)", _align_choice))
+
+	var boosts := HBoxContainer.new()
+	boosts.add_theme_constant_override("separation", 10)
+	for i in range(3):
+		var choice := OptionButton.new()
+		choice.add_theme_font_size_override("font_size", 26)
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		boosts.add_child(choice)
+		_boost_choices.append(choice)
+	var boost_row := HBoxContainer.new()
+	boost_row.add_theme_constant_override("separation", 20)
+	var boost_label := _label("패 크기 배율", 30, Color.WHITE)
+	boost_label.custom_minimum_size = Vector2(420, 0)
+	boost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	boost_row.add_child(boost_label)
+	boosts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	boost_row.add_child(boosts)
+	box.add_child(boost_row)
 
 	_rotate_check = CheckBox.new()
 	_rotate_check.text = "1번 화면(매트) 그림을 180도 돌리기"

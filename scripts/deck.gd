@@ -54,6 +54,16 @@ var gap_mm: Vector2 = Vector2(120, 100)
 
 ## mm → 매트 화면 픽셀 번역기 (main 이 넣어줘요)
 var mapping: MatMapping = MatMapping.new()
+## 카드 가운데에서 옆 카드 가운데까지의 거리 (mm). fit_to_mat() 이 계산해요.
+var pitch_mm := Vector2.ZERO
+## 카드 묶음 가운데 (mm)
+var _block_center := Vector2.ZERO
+## 지금 실제로 쓰는 배율 (다 안 들어가면 level_boosts 보다 작아요)
+var applied_boost := 1.0
+## 커진 패 사이에 최소한 남길 틈 (mm)
+const MIN_CARD_GAP_MM := 30.0
+## 커진 패와 출발 원 사이에 최소한 남길 거리 (mm)
+const MIN_START_GAP_MM := 100.0
 ## 지금 깔려 있는 카드들
 var cards: Array[Card] = []
 
@@ -151,7 +161,8 @@ func pile_mm() -> Vector2:
 ## 매트 크기에 맞춰 카드 크기와 간격을 정해요.
 ## 1) 카드 4줄이 매트 위아래 안에 들어가게
 ## 2) 카드 묶음이 시작 구역 동그라미를 가리지 않게
-## 3) 너무 커지지 않게 (max_card_mm) 4) 마지막에 size_factor 를 곱해요
+## 3) 너무 커지지 않게 (max_card_mm) 4) 마지막에 size_factor 를 곱하고, 난이도 배율(level_boosts)만큼 더 키워요.
+##    키운 패는 서로 안 겹치게 간격을 벌리고, 다 안 들어가면 들어가는 만큼만 키워요.
 func fit_to_mat() -> void:
 	var mat := mapping.mat_mm
 	var aspect := max_card_mm.x / max_card_mm.y
@@ -171,34 +182,110 @@ func fit_to_mat() -> void:
 	# 그래서 패를 줄여도 매트 위에 넓게 퍼진 자리는 그대로예요.
 	slot_mm = Vector2(height * aspect, height)
 	gap_mm = Vector2(height * gap_ratio.x, height * gap_ratio.y)
-	card_mm = slot_mm * size_factor
+	_apply_boost(zone)
+
+
+## 난이도 배율만큼 패를 키우고, 패 사이 거리와 묶음 위치를 정해요.
+func _apply_boost(zone: Vector3) -> void:
+	var want: float = level_boosts[level]
+	var base := _layout_for(minf(want, 1.0))
+	var best := base
+	applied_boost = minf(want, 1.0)
+	if want > 1.0:
+		var full := _layout_for(want)
+		var old_holes := _holes_in(base)
+		if _fits(full, zone, old_holes):
+			best = full
+			applied_boost = want
+		else:
+			# 들어가는 가장 큰 배율을 반씩 좁혀 가며 찾아요
+			var low := 1.0
+			var high := want
+			for i in range(20):
+				var mid := (low + high) / 2.0
+				var trial := _layout_for(mid)
+				if _fits(trial, zone, old_holes):
+					low = mid
+					best = trial
+				else:
+					high = mid
+			applied_boost = low
+	card_mm = best["card"]
+	pitch_mm = best["pitch"]
+	_block_center = best["center"]
+
+
+## boost 배율일 때의 {"card": 패 크기, "pitch": 패 사이 거리, "center": 묶음 가운데} (mm)
+func _layout_for(boost: float) -> Dictionary:
+	var mat := mapping.mat_mm
+	var card := slot_mm * size_factor * boost
+	# 평소 간격 (간격 배율 [ / ] 적용). 패가 그보다 커지면 겹치지 않게 벌려요.
+	var step := (slot_mm + gap_mm) * spread_factor
+	var pitch := Vector2(maxf(step.x, card.x + MIN_CARD_GAP_MM), maxf(step.y, card.y + MIN_CARD_GAP_MM))
+	var block := Vector2(columns, rows) * slot_mm + Vector2(columns - 1, rows - 1) * gap_mm
+	var center := Vector2(mat.x * (1.0 - right_margin_ratio) - block.x / 2.0, mat.y / 2.0)
+	# 넓어진 묶음이 매트 오른쪽·위·아래 여백을 넘으면 안쪽으로 밀어요
+	var half := (Vector2(columns - 1, rows - 1) * pitch + card) / 2.0
+	center.x = minf(center.x, mat.x * (1.0 - right_margin_ratio) - half.x)
+	center.y = clampf(center.y, minf(mat.y * edge_margin_ratio + half.y, mat.y / 2.0),
+		maxf(mat.y * (1.0 - edge_margin_ratio) - half.y, mat.y / 2.0))
+	return {"card": card, "pitch": pitch, "center": center}
+
+
+## 이 배치의 i 번째 패 네모 (mm)
+func _rect_in(layout: Dictionary, i: int) -> Rect2:
+	var offset := Vector2(i % columns, i / columns) - Vector2(columns - 1, rows - 1) / 2.0
+	var center: Vector2 = layout["center"] + offset * layout["pitch"]
+	return Rect2(center - layout["card"] / 2.0, layout["card"])
+
+
+## 매트 안에 있고, 출발 원과 떨어져 있고, 새로 닿는 홀컵이 없으면 true
+func _fits(layout: Dictionary, zone: Vector3, allowed_holes: Array) -> bool:
+	var mat := mapping.mat_mm
+	var all := _rect_in(layout, 0).merge(_rect_in(layout, rows * columns - 1))
+	if all.position.y < mat.y * edge_margin_ratio - 0.5 or all.end.y > mat.y * (1.0 - edge_margin_ratio) + 0.5:
+		return false
+	if all.end.x > mat.x * (1.0 - right_margin_ratio) + 0.5 or all.position.x < 0.0:
+		return false
+	if all.position.x < zone.x + zone.z + MIN_START_GAP_MM:
+		return false
+	for id in _holes_in(layout):
+		if id not in allowed_holes:
+			return false
+	return true
+
+
+## 이 배치에서 패가 닿는 홀컵 id 목록
+func _holes_in(layout: Dictionary) -> Array:
+	var result: Array = []
+	var reach := MatMapping.HOLE_RADIUS_MM + hole_clearance_mm
+	for hole in mapping.holes:
+		var hole_mm := Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
+		for i in range(rows * columns):
+			if _rect_in(layout, i).grow(reach).has_point(hole_mm):
+				result.append(hole.get("id"))
+				break
+	return result
+
+
+## 난이도 배율만큼 다 못 키웠을 때 알려 줄 글 (다 키웠으면 빈 글씨)
+func boost_note() -> String:
+	if applied_boost >= level_boosts[level] - 0.005:
+		return ""
+	return "패가 다 안 들어가서 %.2f배까지만 키웠어요 (설정 %.2f배)" % [applied_boost, level_boosts[level]]
 
 
 ## i 번째 카드 가운데의 매트 위치 (mm). 0 = 1줄 1칸, 줄은 위→아래, 칸은 왼쪽→오른쪽
 func card_center_mm(i: int) -> Vector2:
-	var step := slot_mm + gap_mm
-	var block := Vector2(columns, rows) * slot_mm + Vector2(columns - 1, rows - 1) * gap_mm
-	var right := mapping.mat_mm.x * (1.0 - right_margin_ratio)
-	var top := (mapping.mat_mm.y - block.y) / 2.0
-	var first := Vector2(right - block.x, top) + slot_mm / 2.0
-	var full := first + Vector2(i % columns, i / columns) * step
-	# 간격 배율: 묶음 가운데 쪽으로 모아요
-	var block_center := Vector2(right - block.x / 2.0, top + block.y / 2.0)
-	return block_center + (full - block_center) * spread_factor
+	var offset := Vector2(i % columns, i / columns) - Vector2(columns - 1, rows - 1) / 2.0
+	return _block_center + offset * pitch_mm
 
 
 ## 카드가 닿는 홀컵 id 목록 (홀컵 동그라미 + 여유 거리가 카드 사각형과 겹치면 닿은 거예요)
 func touched_holes() -> Array:
-	var result: Array = []
-	for hole in mapping.holes:
-		var hole_mm := Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
-		var reach := MatMapping.HOLE_RADIUS_MM + hole_clearance_mm
-		for i in range(cards.size()):
-			var rect := Rect2(card_center_mm(i) - card_mm / 2.0, card_mm).grow(reach)
-			if rect.has_point(hole_mm):
-				result.append(hole.get("id"))
-				break
-	return result
+	if cards.is_empty():
+		return []
+	return _holes_in({"card": card_mm, "pitch": pitch_mm, "center": _block_center})
 
 
 ## 난이도: 0 = 아마(패가 커요), 1 = 프로(보통), 2 = 투어프로(아주 작아요)
@@ -206,6 +293,11 @@ const LEVEL_NAMES := ["아마", "프로", "투어프로"]
 ## 난이도마다 패 크기 배율 (자리 크기의 몇 %). + / - 키로 지금 난이도 크기를 바꾸면 저장돼요.
 var level_sizes: Array[float] = [0.8, 0.4, 0.25]
 var level := 1
+## 난이도마다 한 번 더 곱하는 배율 (F2 설정이나 settings 파일의 boost_ama / boost_pro / boost_tour)
+var level_boosts: Array[float] = [1.3, 1.0, 1.0]
+const BOOST_MIN := 0.5
+const BOOST_MAX := 2.0
+const BOOST_KEYS := ["boost_ama", "boost_pro", "boost_tour"]
 ## 난이도마다 "조금 빗나가도 인정" 거리 (mm). 어려울수록 정확히 맞혀야 해요.
 const LEVEL_MARGINS := [40.0, 25.0, 10.0]
 
@@ -216,6 +308,8 @@ func _ready() -> void:
 	level_sizes[2] = float(SettingsStore.get_value("deck", "size_tour", level_sizes[2]))
 	for i in range(level_sizes.size()):
 		level_sizes[i] = clampf(level_sizes[i], 0.2, 1.0)
+	for i in range(level_boosts.size()):
+		level_boosts[i] = clampf(float(SettingsStore.get_value("deck", BOOST_KEYS[i], level_boosts[i])), BOOST_MIN, BOOST_MAX)
 	level = clampi(int(SettingsStore.get_value("deck", "level", level)), 0, 2)
 	size_factor = level_sizes[level]
 	hit_margin_mm = LEVEL_MARGINS[level]
@@ -248,13 +342,22 @@ func set_level(value: int) -> void:
 	relayout()
 
 
+## 난이도별 배율을 바꾸고 저장해요. (F2 설정)
+func set_boosts(values: Array) -> void:
+	for i in range(level_boosts.size()):
+		level_boosts[i] = clampf(float(values[i]), BOOST_MIN, BOOST_MAX)
+	_save()
+	relayout()
+
+
 func level_name() -> String:
 	return LEVEL_NAMES[level]
 
 
 func _save() -> void:
 	SettingsStore.set_values("deck", {"size_pro": level_sizes[1], "size_ama": level_sizes[0],
-		"size_tour": level_sizes[2], "level": level, "card_spread": spread_factor})
+		"size_tour": level_sizes[2], "level": level, "card_spread": spread_factor,
+		"boost_ama": level_boosts[0], "boost_pro": level_boosts[1], "boost_tour": level_boosts[2]})
 
 
 ## 섞지 않고 자리와 크기만 다시 맞춰요. (매트 크기나 좌표 맞추기가 바뀌었을 때)

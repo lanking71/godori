@@ -159,6 +159,7 @@ func _ready() -> void:
 	display.load_saved()
 	_apply_window_mode.call_deferred()  # 창이 다 만들어진 다음에 옮겨요
 	settings_menu.setup(display)
+	settings_menu.deck = deck  # F2 에서 난이도별 패 크기 배율
 	settings_menu.voice_bank = voice_bank  # F2 에서 AI 음성 켜고 끄기
 	settings_menu.applied.connect(_on_display_settings_applied)
 	settings_menu.calibrate_requested.connect(_toggle_calibration)
@@ -275,7 +276,9 @@ func _choose_level(value: int, with_sound := true) -> void:
 		button.modulate = Color.WHITE if on else Color(0.6, 0.6, 0.6)
 		var name_label: Label = button.get_child(1)
 		name_label.text = ("✔ " if on else "") + Deck.LEVEL_NAMES[i]
-	start_menu.get_node("Panel/Hint").text = "난이도 %s · 인원을 누르면 캐릭터를 골라요" % deck.level_name()
+	var note := deck.boost_note()
+	start_menu.get_node("Panel/Hint").text = "난이도 %s · 인원을 누르면 캐릭터를 골라요" % deck.level_name() \
+		+ ("" if note == "" else "\n" + note)
 
 
 ## 인원 고르기 화면(Panel)을 보여 주고 캐릭터 고르기 화면은 숨겨요.
@@ -436,7 +439,9 @@ func _handle_key(event: InputEvent) -> void:
 	if event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
 		var step := -0.05 if event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT] else 0.05
 		var factor := deck.change_size(step)
-		info_label.text = "%s 패 크기 %d%% (+ / - 키)" % [deck.level_name(), roundi(factor * 100)] + _hole_warning()
+		var note := deck.boost_note()
+		info_label.text = "%s 패 크기 %d%% (+ / - 키)" % [deck.level_name(), roundi(factor * 100)] \
+			+ ("" if note == "" else "\n" + note) + _hole_warning()
 		return
 	if event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 		var spread := deck.change_spread(-0.05 if event.keycode == KEY_BRACKETLEFT else 0.05)
@@ -1094,6 +1099,10 @@ func _on_display_settings_applied() -> void:
 	display.save()
 	_apply_window_mode()
 	info_label.text = "화면 설정을 저장했어요 (F2: 화면 설정)"
+	if start_menu.visible:
+		_choose_level(_selected_level, false)  # "다 안 들어가요" 안내를 새로 써요
+	elif deck.boost_note() != "":
+		info_label.text += "\n" + deck.boost_note()
 
 
 ## 저장된 화면 설정대로 두 창을 놓아요.
