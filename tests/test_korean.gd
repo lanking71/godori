@@ -48,6 +48,10 @@ func _initialize() -> void:
 	check(Korean.i_ga("2"), "2가")
 	check(Korean.i_ga("9"), "9가")
 	check(Korean.i_ga(""), "가")
+	# 몇 번째
+	check(Korean.nth(1), "첫 번째")
+	check(Korean.nth(3), "세 번째")
+	check(Korean.nth(5), "다섯 번째")
 
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	print("모두 통과!" if failed == 0 else "고칠 것이 있어요")

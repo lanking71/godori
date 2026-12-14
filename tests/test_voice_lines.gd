@@ -53,7 +53,35 @@ func _initialize() -> void:
 	for text in texts:
 		check(made.get(text, 0) == texts[text], "음성을 다시 만들어야 해요: " + text)
 
+	_check_miss_and_win(manifest)
+
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")
 	quit(1 if failed > 0 else 0)
+
+
+## 낙장 멘트와 우승 멘트: 예전 말("빗나갔", "내가 이겼")이 표나 음성 목록에 남으면 실패해요.
+func _check_miss_and_win(manifest: Dictionary) -> void:
+	var banned := RegEx.create_from_string("빗나|(내가|제가) ?(이겼|이긴|해냈|최종)")
+	for found in banned.search_all(FileAccess.get_file_as_string(CSV_PATH)):
+		check(false, "표에 예전 말이 남아 있어요: " + found.get_string())
+	for found in banned.search_all(JSON.stringify(manifest)):
+		check(false, "음성에 예전 말이 남아 있어요: " + found.get_string())
+
+	var rows := {}  # "언제|캐릭터" → 멘트
+	var file := FileAccess.open(CSV_PATH, FileAccess.READ)
+	while not file.eof_reached():
+		var cells := file.get_csv_line()
+		if cells.size() >= 3:
+			rows["%s|%s" % [cells[0], cells[1]]] = cells[2]
+	var names := ["곰돌이", "곰순이", "호돌이", "호순이", "토돌이", "토순이", "멍돌이", "멍순이"]
+	for n in range(1, maxi(GameManager.MAX_TRIES, 5) + 1):
+		for who in names + ["전체"]:
+			var text: String = rows.get("놓침_%d|%s" % [n, who], "")
+			check(text.begins_with("낙장 %s" % Korean.nth(n)), "놓침_%d %s: %s" % [n, who, text])
+	for who in names:
+		for when in ["홀우승", "최종우승"]:
+			var text: String = rows.get("%s|%s" % [when, who], "")
+			check(text.contains(Korean.i_ga(who)), "%s %s 멘트에 이름: %s" % [when, who, text])
+			check(not (text.contains("내가") or text.contains("제가") or text.contains("내 거")), "%s %s 는 '내가' 대신 이름: %s" % [when, who, text])

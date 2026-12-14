@@ -551,24 +551,30 @@ func _miss(what: String) -> void:
 			_clear_ball_marks())
 	var who: String = game.current_player()["name"]
 	var who_char: String = game.current_player().get("character", "")
+	var count := int(game.current_player()["misses"]) + 1  # 이 사람의 몇 번째 낙장인지
 	var result := game.on_miss()
 	if game.is_finished:
 		# 마지막 사람이 기회를 다 써서 홀이 끝났어요 (결과 글자가 나와요)
 		_remove_taken_cards()
+		var flow := _flow_id
+		if _say_ai("miss_%d" % count, who_char, "", 0.6):
+			await voice_bank.line_finished  # 낙장 멘트를 다 듣고 홀 결과로 넘어가요
+			if flow != _flow_id:
+				return
 		_hole_over()
 		return
+	var after := ""  # 낙장 다음에 덧붙이는 말
 	if result["forfeit"]:
-		info_label.text = "%s\n%s 차례는 기회 3번을 다 써서 끝났어요" % [what, who]
+		after = "%s 차례는 기회 %d번을 다 써서 끝났어요" % [who, GameManager.MAX_TRIES]
 	elif result["left"] > 0:
-		info_label.text = "%s 기회는 %d회 남았습니다" % [what, result["left"]]
-	else:
-		info_label.text = what
+		after = "기회는 %d회 남았습니다" % result["left"]
+	info_label.text = "낙장 %d번째! %s" % [count, what] + ("" if after == "" else "\n" + after)
 	announcer.stop()
-	if _say_ai("miss", who_char, "", 0.6):
+	if _say_ai("miss_%d" % count, who_char, "", 0.6):
 		if result["forfeit"]:
 			_speak_turn_after_voice()  # 놓침 멘트가 끝나면 다음 사람 차례 멘트
 	else:
-		announcer.say(info_label.text.replace("\n", " "))
+		announcer.say("낙장 %s예요! %s" % [Korean.nth(count), after])
 		if result["forfeit"]:
 			announcer.say(_turn_speech())
 	_update_turn_label()

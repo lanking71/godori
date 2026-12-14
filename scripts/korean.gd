@@ -45,6 +45,12 @@ static func euro(word: String) -> String:
 	return word + ("으로" if info["batchim"] and not info["rieul"] else "로")
 
 
+## 몇 번째인지 말로: 1 → "첫 번째", 2 → "두 번째"
+static func nth(n: int) -> String:
+	const WORDS := ["첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉"]
+	return "%s 번째" % WORDS[n - 1] if n >= 1 and n <= WORDS.size() else "%d번째" % n
+
+
 ## 마지막 글자의 {"batchim": 받침 있는지, "rieul": ㄹ 받침인지}
 static func _last_info(text: String) -> Dictionary:
 	for i in range(text.length() - 1, -1, -1):

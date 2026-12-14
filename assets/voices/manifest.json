@@ -579,171 +579,585 @@
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "bear_m",
    "files": [
     {
-     "file": "miss__bear_m__1.mp3",
-     "text": "허허, 빗나갔구나.",
-     "voice_id": "pNInz6obpgDQGcFmaJgB",
-     "dry": false
-    },
-    {
-     "file": "miss__bear_m__2.mp3",
-     "text": "아쉽지만 다음엔 잘되겠지.",
+     "file": "miss_1__bear_m__1.mp3",
+     "text": "낙장 첫 번째로구나!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "bear_f",
    "files": [
     {
-     "file": "miss__bear_f__1.mp3",
-     "text": "어머, 빗나갔어요.",
-     "voice_id": "EXAVITQu4vr4xnSDxMaL",
-     "dry": false
-    },
-    {
-     "file": "miss__bear_f__2.mp3",
-     "text": "아앗, 아쉬워요.",
+     "file": "miss_1__bear_f__1.mp3",
+     "text": "낙장 첫 번째네요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "tiger_m",
    "files": [
     {
-     "file": "miss__tiger_m__1.mp3",
-     "text": "으윽, 빗나갔다!",
-     "voice_id": "VR6AewLTigWG4xSOukaG",
-     "dry": false
-    },
-    {
-     "file": "miss__tiger_m__2.mp3",
-     "text": "다시 한 번 간다!",
+     "file": "miss_1__tiger_m__1.mp3",
+     "text": "낙장 첫 번째다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "tiger_f",
    "files": [
     {
-     "file": "miss__tiger_f__1.mp3",
-     "text": "아깝다! 다음엔 꼭 맞힌다!",
-     "voice_id": "AZnzlk1XvdvUeBnXmlld",
-     "dry": false
-    },
-    {
-     "file": "miss__tiger_f__2.mp3",
-     "text": "이런, 빗나갔네!",
+     "file": "miss_1__tiger_f__1.mp3",
+     "text": "낙장 첫 번째네!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "rabbit_m",
    "files": [
     {
-     "file": "miss__rabbit_m__1.mp3",
-     "text": "앗, 빗나갔어요!",
-     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
-     "dry": false
-    },
-    {
-     "file": "miss__rabbit_m__2.mp3",
-     "text": "깡충, 다시 해 볼게요!",
+     "file": "miss_1__rabbit_m__1.mp3",
+     "text": "낙장 첫 번째랍니다!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "rabbit_f",
    "files": [
     {
-     "file": "miss__rabbit_f__1.mp3",
-     "text": "흐엥, 빗나갔어요.",
-     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
-     "dry": false
-    },
-    {
-     "file": "miss__rabbit_f__2.mp3",
-     "text": "아쉬워요, 다시 할게요.",
+     "file": "miss_1__rabbit_f__1.mp3",
+     "text": "낙장 첫 번째래요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "dog_m",
    "files": [
     {
-     "file": "miss__dog_m__1.mp3",
-     "text": "멍, 빗나갔네!",
-     "voice_id": "ErXwobaYiN019PkySvjV",
-     "dry": false
-    },
-    {
-     "file": "miss__dog_m__2.mp3",
-     "text": "낑, 다시 해 볼게!",
+     "file": "miss_1__dog_m__1.mp3",
+     "text": "낙장 첫 번째야, 멍!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "dog_f",
    "files": [
     {
-     "file": "miss__dog_f__1.mp3",
-     "text": "왈, 빗나갔어요.",
-     "voice_id": "21m00Tcm4TlvDq8ikWAM",
-     "dry": false
-    },
-    {
-     "file": "miss__dog_f__2.mp3",
-     "text": "낑, 아쉬워요.",
+     "file": "miss_1__dog_f__1.mp3",
+     "text": "낙장 첫 번째예요, 왈!",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
    ]
   },
   {
-   "when": "miss",
+   "when": "miss_1",
    "hand": "",
    "char": "all",
    "files": [
     {
-     "file": "miss__all__1.mp3",
-     "text": "빗나갔어요.",
+     "file": "miss_1__all__1.mp3",
+     "text": "낙장 첫 번째예요!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
-    },
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
     {
-     "file": "miss__all__2.mp3",
-     "text": "아쉽네요. 다시 쳐 주세요.",
+     "file": "miss_2__bear_m__1.mp3",
+     "text": "낙장 두 번째로구나!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "miss_2__bear_f__1.mp3",
+     "text": "낙장 두 번째네요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "miss_2__tiger_m__1.mp3",
+     "text": "낙장 두 번째다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "miss_2__tiger_f__1.mp3",
+     "text": "낙장 두 번째네!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "miss_2__rabbit_m__1.mp3",
+     "text": "낙장 두 번째랍니다!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "miss_2__rabbit_f__1.mp3",
+     "text": "낙장 두 번째래요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "miss_2__dog_m__1.mp3",
+     "text": "낙장 두 번째야, 멍!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "miss_2__dog_f__1.mp3",
+     "text": "낙장 두 번째예요, 왈!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_2",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "miss_2__all__1.mp3",
+     "text": "낙장 두 번째예요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "miss_3__bear_m__1.mp3",
+     "text": "낙장 세 번째로구나!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "miss_3__bear_f__1.mp3",
+     "text": "낙장 세 번째네요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "miss_3__tiger_m__1.mp3",
+     "text": "낙장 세 번째다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "miss_3__tiger_f__1.mp3",
+     "text": "낙장 세 번째네!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "miss_3__rabbit_m__1.mp3",
+     "text": "낙장 세 번째랍니다!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "miss_3__rabbit_f__1.mp3",
+     "text": "낙장 세 번째래요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "miss_3__dog_m__1.mp3",
+     "text": "낙장 세 번째야, 멍!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "miss_3__dog_f__1.mp3",
+     "text": "낙장 세 번째예요, 왈!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_3",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "miss_3__all__1.mp3",
+     "text": "낙장 세 번째예요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "miss_4__bear_m__1.mp3",
+     "text": "낙장 네 번째로구나!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "miss_4__bear_f__1.mp3",
+     "text": "낙장 네 번째네요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "miss_4__tiger_m__1.mp3",
+     "text": "낙장 네 번째다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "miss_4__tiger_f__1.mp3",
+     "text": "낙장 네 번째네!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "miss_4__rabbit_m__1.mp3",
+     "text": "낙장 네 번째랍니다!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "miss_4__rabbit_f__1.mp3",
+     "text": "낙장 네 번째래요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "miss_4__dog_m__1.mp3",
+     "text": "낙장 네 번째야, 멍!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "miss_4__dog_f__1.mp3",
+     "text": "낙장 네 번째예요, 왈!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_4",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "miss_4__all__1.mp3",
+     "text": "낙장 네 번째예요!",
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "bear_m",
+   "files": [
+    {
+     "file": "miss_5__bear_m__1.mp3",
+     "text": "낙장 다섯 번째로구나!",
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "bear_f",
+   "files": [
+    {
+     "file": "miss_5__bear_f__1.mp3",
+     "text": "낙장 다섯 번째네요.",
+     "voice_id": "EXAVITQu4vr4xnSDxMaL",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "tiger_m",
+   "files": [
+    {
+     "file": "miss_5__tiger_m__1.mp3",
+     "text": "낙장 다섯 번째다!",
+     "voice_id": "VR6AewLTigWG4xSOukaG",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "tiger_f",
+   "files": [
+    {
+     "file": "miss_5__tiger_f__1.mp3",
+     "text": "낙장 다섯 번째네!",
+     "voice_id": "AZnzlk1XvdvUeBnXmlld",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "rabbit_m",
+   "files": [
+    {
+     "file": "miss_5__rabbit_m__1.mp3",
+     "text": "낙장 다섯 번째랍니다!",
+     "voice_id": "TxGEqnHWrfWFTfGW9XjX",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "rabbit_f",
+   "files": [
+    {
+     "file": "miss_5__rabbit_f__1.mp3",
+     "text": "낙장 다섯 번째래요.",
+     "voice_id": "MF3mGyEYCl7XYWbV9V6O",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "dog_m",
+   "files": [
+    {
+     "file": "miss_5__dog_m__1.mp3",
+     "text": "낙장 다섯 번째야, 멍!",
+     "voice_id": "ErXwobaYiN019PkySvjV",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "dog_f",
+   "files": [
+    {
+     "file": "miss_5__dog_f__1.mp3",
+     "text": "낙장 다섯 번째예요, 왈!",
+     "voice_id": "21m00Tcm4TlvDq8ikWAM",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "miss_5",
+   "hand": "",
+   "char": "all",
+   "files": [
+    {
+     "file": "miss_5__all__1.mp3",
+     "text": "낙장 다섯 번째예요!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -795,7 +1209,7 @@
    "files": [
     {
      "file": "draw__tiger_f__1.mp3",
-     "text": "비겼네! 다음엔 내가 이긴다!",
+     "text": "비겼네! 다음엔 꼭 이긴다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -990,7 +1404,7 @@
    "files": [
     {
      "file": "hole_win__bear_m__1.mp3",
-     "text": "허허, 이번 홀은 내가 가져가마!",
+     "text": "허허, 이번 홀은 곰돌이가 이겼구나!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -1003,7 +1417,7 @@
    "files": [
     {
      "file": "hole_win__bear_f__1.mp3",
-     "text": "이번 홀은 제가 이겼어요!",
+     "text": "이번 홀은 곰순이가 이겼어요!",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -1016,7 +1430,7 @@
    "files": [
     {
      "file": "hole_win__tiger_m__1.mp3",
-     "text": "어흥! 이번 홀은 내 거다!",
+     "text": "어흥! 이번 홀은 호돌이가 이겼다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -1029,7 +1443,7 @@
    "files": [
     {
      "file": "hole_win__tiger_f__1.mp3",
-     "text": "이겼다! 이번 홀은 내 거야!",
+     "text": "이겼다! 이번 홀은 호순이가 이겼어!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -1042,7 +1456,7 @@
    "files": [
     {
      "file": "hole_win__rabbit_m__1.mp3",
-     "text": "야호! 이번 홀은 제가 이겼어요!",
+     "text": "야호! 이번 홀은 토돌이가 이겼어요!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -1055,7 +1469,7 @@
    "files": [
     {
      "file": "hole_win__rabbit_f__1.mp3",
-     "text": "와아, 이번 홀 이겼어요!",
+     "text": "와아, 이번 홀은 토순이가 이겼어요!",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -1068,7 +1482,7 @@
    "files": [
     {
      "file": "hole_win__dog_m__1.mp3",
-     "text": "멍멍! 이번 홀은 내가 이겼다!",
+     "text": "멍멍! 이번 홀은 멍돌이가 이겼다!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -1081,7 +1495,7 @@
    "files": [
     {
      "file": "hole_win__dog_f__1.mp3",
-     "text": "왈왈! 이번 홀 이겼어요!",
+     "text": "왈왈! 이번 홀은 멍순이가 이겼어요!",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -1107,7 +1521,7 @@
    "files": [
     {
      "file": "final_win__bear_m__1.mp3",
-     "text": "허허, 최종 우승이라니! 모두 고맙네!",
+     "text": "허허, 곰돌이가 최종 우승이라네! 모두 고맙네!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -1120,7 +1534,7 @@
    "files": [
     {
      "file": "final_win__bear_f__1.mp3",
-     "text": "최종 우승이에요! 모두 고마워요!",
+     "text": "곰순이가 최종 우승이에요! 모두 고마워요!",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -1133,7 +1547,7 @@
    "files": [
     {
      "file": "final_win__tiger_m__1.mp3",
-     "text": "어흥! 최종 우승은 이 호돌이다!",
+     "text": "어흥! 호돌이가 최종 우승이다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -1146,7 +1560,7 @@
    "files": [
     {
      "file": "final_win__tiger_f__1.mp3",
-     "text": "최종 우승! 내가 해냈어!",
+     "text": "호순이가 최종 우승이야! 해냈다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -1159,7 +1573,7 @@
    "files": [
     {
      "file": "final_win__rabbit_m__1.mp3",
-     "text": "깡충깡충! 최종 우승이에요!",
+     "text": "깡충깡충! 토돌이가 최종 우승이에요!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -1172,7 +1586,7 @@
    "files": [
     {
      "file": "final_win__rabbit_f__1.mp3",
-     "text": "꺄아, 최종 우승이에요!",
+     "text": "꺄아, 토순이가 최종 우승이에요!",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -1185,7 +1599,7 @@
    "files": [
     {
      "file": "final_win__dog_m__1.mp3",
-     "text": "멍멍멍! 최종 우승이다!",
+     "text": "멍멍멍! 멍돌이가 최종 우승이다!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -1198,7 +1612,7 @@
    "files": [
     {
      "file": "final_win__dog_f__1.mp3",
-     "text": "왈왈왈! 최종 우승이에요!",
+     "text": "왈왈왈! 멍순이가 최종 우승이에요!",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -1211,7 +1625,7 @@
    "files": [
     {
      "file": "final_win__all__1.mp3",
-     "text": "최종 우승자가 나왔습니다. 축하합니다!",
+     "text": "최종 우승이 정해졌습니다. 축하합니다!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }

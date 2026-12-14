@@ -27,6 +27,7 @@ import os
 import struct
 import sys
 import time
+import re
 import urllib.error
 import urllib.request
 import wave
@@ -45,7 +46,7 @@ OUTPUT_FORMAT = "mp3_44100_128"
 
 # 한글 "언제" → 영어 이름표
 WHEN_NAMES = {
-    "게임시작": "start", "패돌리기": "deal", "내차례": "turn", "패선택": "pick", "놓침": "miss",
+    "게임시작": "start", "패돌리기": "deal", "내차례": "turn", "패선택": "pick",
     "비김": "draw", "다시하기": "redeal", "홀우승": "hole_win", "최종우승": "final_win",
 }
 # 한글 족보 → 영어 이름표 (N땡, N끗 은 아래에서 만들어요)
@@ -99,6 +100,9 @@ def parse_when(when, line_no):
     """'족보_삼팔광땡' → ('jokbo', '삼팔광땡', '38gwang'),  '내차례' → ('turn', '', '')"""
     if when in WHEN_NAMES:
         return WHEN_NAMES[when], "", ""
+    miss = re.fullmatch(r"놓침_([1-9])", when)
+    if miss:
+        return "miss_" + miss.group(1), "", ""
     if when.startswith("족보_"):
         hand = when[len("족보_"):]
         if hand not in HAND_NAMES:
@@ -106,7 +110,7 @@ def parse_when(when, line_no):
                              % (line_no, hand, " ".join(HAND_NAMES)))
         return "jokbo", hand, HAND_NAMES[hand]
     raise VoiceError("voice_lines.csv %d번째 줄: 모르는 '언제' 예요 '%s'\n  쓸 수 있는 말: %s, 족보_이름"
-                     % (line_no, when, " ".join(WHEN_NAMES)))
+                     % (line_no, when, " ".join(WHEN_NAMES) + ", 놓침_1~9"))
 
 
 def load_lines(cfg):
@@ -299,7 +303,7 @@ def main():
         print("표를 읽다가 문제가 있어요:", err)
         return 1
     if args.only:
-        items = [it for it in items if it["when_kr"] == args.only or (args.only == "족보" and it["when"] == "jokbo")]
+        items = [it for it in items if it["when_kr"] == args.only or it["when_kr"].startswith(args.only + "_") or (args.only == "족보" and it["when"] == "jokbo")]
         if not items:
             print("'%s' 에 해당하는 멘트가 없어요." % args.only)
             return 1
