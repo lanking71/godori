@@ -34,6 +34,10 @@ var shot_log := ShotLog.new()
 ## 다른 공 점 거르기. 거리(mm)는 설정 파일의 [tracker] max_jump_mm, near_mm 로 바꿔요.
 var filter := ShotFilter.new()
 
+## 낙장 확인용: 마지막 퍼팅에서 볼트래커가 보낸 멈춤 자리와 마지막으로 본 자리 (mm, 모르면 -1)
+var last_engine_stop := Vector2(-1, -1)
+var last_seen_mm := Vector2(-1, -1)
+
 var _tcp := StreamPeerTCP.new()
 var _buffer := PackedByteArray()
 var _connected := false
@@ -160,6 +164,7 @@ func handle_line(line: String) -> void:
 				var x = msg.get("x")
 				var y = msg.get("y")
 				if x != null and y != null:
+					last_seen_mm = Vector2(float(x), float(y))
 					var t = msg.get("t")
 					var taken := filter.push(Vector2(float(x), float(y)), float(t) if t != null else -1.0)
 					if taken.is_empty():
@@ -169,6 +174,8 @@ func handle_line(line: String) -> void:
 		"TRACK":
 			if msg.get("event", "") == "START" and input_source:
 				filter.reset()
+				last_seen_mm = Vector2(-1, -1)
+				last_engine_stop = Vector2(-1, -1)
 				input_source.report_track_started("golf_traker")
 				input_source.report_notice("공이 굴러가요…")
 			elif msg.get("event", "") == "CANCEL" and input_source:
@@ -210,12 +217,18 @@ func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 		push_warning("[golf_traker] 멈춘 자리가 없는 RESULT: %s" % str(msg))
 		return
 	var mm := Vector2(float(stop[0]), float(stop[1]))
+	last_engine_stop = mm
 	# 멈춘 자리가 걸러낸 궤적 끝에서 조금이라도 멀면(흔들림 near 의 1.5배) 다른 공이에요 → 궤적 끝을 써요. (홀인은 컵 자리를 믿어요)
 	var trail := clean if not clean.is_empty() else filter.accepted
 	if reason != "HOLE_IN" and not trail.is_empty() and trail[-1].distance_to(mm) > filter.near * 1.5:
 		_note("멈춘 자리 (%.0f, %.0f) 대신 궤적 끝 (%.0f, %.0f) 을 씀" % [mm.x, mm.y, trail[-1].x, trail[-1].y])
 		mm = trail[-1]
 	input_source.report_ball_stop(mapping.mm_to_pixel(mm), "golf_traker", mm)
+
+
+## 게임이 덧붙이는 설명 줄 (낙장 확인 등)
+func note(text: String) -> void:
+	_note(text)
 
 
 ## 걸러낸 일을 화면(출력 창)과 기록 파일에 남겨요.

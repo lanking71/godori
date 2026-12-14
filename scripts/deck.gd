@@ -437,6 +437,25 @@ func card_at(global_point: Vector2) -> Card:
 	return best
 
 
+## 낙장 확인용: 이 점에서 가장 가까운 패와 거리(mm). 화면에 그려진 패 네모(판정에 쓰는 것과 같아요)로 재요.
+## {"row", "column", "state", "distance_mm", "area": Rect2(mm)}. 패가 없으면 빈 것.
+func nearest_info(global_point: Vector2) -> Dictionary:
+	var best := {}
+	var at_mm := mapping.pixel_to_mm(global_point)
+	var half := Card.CARD_SIZE / 2.0
+	for i in range(cards.size()):
+		var card := cards[i]
+		var edge := card.to_global(card.to_local(global_point).clamp(-half, half))
+		var distance := at_mm.distance_to(mapping.pixel_to_mm(edge))
+		if not best.is_empty() and distance >= best["distance_mm"]:
+			continue
+		var area := Rect2(mapping.pixel_to_mm(card.to_global(-half)), Vector2.ZERO)
+		area = area.expand(mapping.pixel_to_mm(card.to_global(half)))
+		var state := "가져간 자리" if card.is_removed else ("뒤집힌 패" if card.is_face_up else "엎어진 패")
+		best = {"row": i / columns + 1, "column": i % columns + 1, "state": state, "distance_mm": distance, "area": area}
+	return best
+
+
 ## 앞면이 보이는 카드가 몇 장인지 세어요.
 func face_up_count() -> int:
 	var count := 0

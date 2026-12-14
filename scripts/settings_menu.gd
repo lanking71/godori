@@ -28,6 +28,7 @@ var _info_check: CheckBox
 var voice_bank: VoiceBank
 var _voice_check: CheckBox
 var _voice_note: Label
+var _miss_check: CheckBox
 var _status_label: Label
 var _orientation_choice: OptionButton
 var _align_choice: OptionButton
@@ -81,6 +82,7 @@ func toggle() -> void:
 
 ## 지금 연결된 모니터 목록으로 고르기 칸을 다시 채워요. (모니터를 꽂고 빼도 맞게)
 func _refresh() -> void:
+	_miss_check.set_pressed_no_signal(bool(SettingsStore.get_value("tracker", "miss_info", true)))
 	var count := DisplayServer.get_screen_count()
 	var lines: Array[String] = []
 	for choice in [_mat_choice, _main_choice]:
@@ -292,6 +294,12 @@ func _build() -> void:
 	box.add_child(_voice_check)
 	_voice_note = _label("", 22, Color(1.0, 0.72, 0.5))
 	box.add_child(_voice_note)
+
+	_miss_check = CheckBox.new()
+	_miss_check.text = "낙장 때 멈춘 좌표 보여 주기 (현장 확인용)"
+	_miss_check.add_theme_font_size_override("font_size", 28)
+	_miss_check.toggled.connect(func(on): SettingsStore.set_values("tracker", {"miss_info": on}))
+	box.add_child(_miss_check)
 
 	_test_check = CheckBox.new()
 	_test_check.text = "시험 모드 (모든 창을 작은 창으로, F11 과 같아요)"

@@ -23,6 +23,7 @@ func _run() -> void:
 	SettingsStore.configure(tmp.path_join("settings"), tmp.path_join("user"))
 	_test_filter()
 	_test_prediction()
+	_test_dropout()
 	await _test_client(tmp)
 	await process_frame  # 기록 파일이 닫힌 뒤에 지워요
 	_remove_all(tmp)
@@ -105,6 +106,24 @@ func _test_prediction() -> void:
 		bounce.append(path[19] + Vector2(0, 45.0 * i))
 		times.append((19 + i) / 30.0)
 	check(ShotFilter.clean(_points(bounce), 300.0, 40.0, times)[-1] == bounce[-1], "꺾여서 계속 굴러가면 다시 인정")
+
+
+## 카메라가 잠깐 놓쳤다가 다시 찾는 퍼팅 (현장 낙장의 원인)
+func _test_dropout() -> void:
+	var sim = load("res://tests/sim_tracker.gd")
+	var source := InputSource.new()
+	var client := GolfTrackerClient.new()
+	client.enabled = false
+	client.log_enabled = false
+	source.add_child(client)
+	for c in sim.cases():
+		var mm: Vector2 = sim.play(client, source, Vector2(375, 956), c[1])
+		check(mm.distance_to(c[2]) <= 40.0, "%s: 진짜 %s, 게임 %s" % [c[0], str(c[2]), str(mm)])
+	# 너무 오래(1.5초) 안 보인 뒤 멀리서 가만히 나타난 점은 여전히 다른 공
+	var far: Vector2 = sim.play(client, source, Vector2(375, 956),
+		[[Vector2(2400, 960), 2000, 800], ["gap", Vector2(2400, 1500), 1.5]])
+	check(far.distance_to(Vector2(2400, 960)) <= 40.0, "옆 54cm 에 가만히 나타난 공은 버려요 %s" % str(far))
+	source.free()
 
 
 func _test_client(tmp: String) -> void:

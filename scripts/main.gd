@@ -514,6 +514,7 @@ func _on_ball_stopped(point: Vector2, source: String) -> void:
 	var card := deck.card_at(point)
 	_note_stop_result("빈 곳" if card == null else ("이미 뒤집힌 패" if card.is_face_up else card.card_name))
 	if card == null or card.is_face_up:
+		_show_miss_info(point, source)
 		_miss("빈 곳이에요!" if card == null else "이미 뒤집힌 패예요!")
 		return
 	input_source.accepting = false  # 뒤집고 좌악~ 연출이 끝날 때까지 다음 공을 받지 않아요
@@ -527,6 +528,7 @@ func _on_ball_lost(_source: String) -> void:
 		ball_trail.finish()
 	if game.is_finished or start_menu.visible:
 		return
+	_show_lost_info()
 	_miss("공이 매트 밖으로 나갔어요!")
 
 
@@ -633,8 +635,15 @@ func _setup_log_warning() -> void:
 	_log_warning.position = Vector2(12, 4)
 	var layer := CanvasLayer.new()  # 시작 화면의 어두운 막보다 위에
 	layer.layer = 100
+	layer.follow_viewport_enabled = true  # 세로 모니터용 90° 돌리기를 같이 따라가요
 	add_child(layer)
 	layer.add_child(_log_warning)
+	_miss_info.add_theme_font_size_override("font_size", 20)
+	_miss_info.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	_miss_info.add_theme_constant_override("outline_size", 6)
+	_miss_info.add_theme_color_override("font_outline_color", Color.BLACK)
+	_miss_info.visible = false
+	layer.add_child(_miss_info)
 	tracker_client.shot_log.status_changed.connect(_show_log_status)
 	_show_log_status()
 
@@ -643,6 +652,55 @@ func _show_log_status() -> void:
 	_log_warning.visible = not tracker_client.shot_log.ok
 	_log_warning.text = "⚠ 궤적 기록 실패 (F2 에서 파일 경로를 확인해 주세요)"
 	_update_tracker_label()
+
+
+## 낙장 확인용 안내 (F2 에서 끄고 켜요). 로그에는 항상 남겨요.
+var _miss_info := Label.new()
+var _miss_tween: Tween
+const MISS_INFO_SECONDS := 6.0
+
+
+func _show_miss_info(point: Vector2, source: String) -> void:
+	var near := deck.nearest_info(point)
+	if near.is_empty():
+		return
+	var mm := tracker_client.mapping.pixel_to_mm(point)
+	var text := "낙장 확인 · 멈춘 자리 (%.0f, %.0f)mm\n%s" % [mm.x, mm.y, _near_text(near)]
+	var raw := tracker_client.last_engine_stop
+	if source != "마우스" and raw.x >= 0 and raw.distance_to(mm) > 1.0:
+		text += "\n볼트래커가 보낸 자리 (%.0f, %.0f) 를 게임이 고쳤어요" % [raw.x, raw.y]
+	_put_miss_info(text, near)
+
+
+func _show_lost_info() -> void:
+	var text := "낙장 확인 · 볼트래커가 '매트 밖(LOST)' 이라고 했어요"
+	var mm := tracker_client.last_seen_mm
+	var near := {}
+	if mm.x >= 0:
+		near = deck.nearest_info(tracker_client.mapping.mm_to_pixel(mm))
+		text += "\n마지막으로 본 자리 (%.0f, %.0f)mm\n%s" % [mm.x, mm.y, _near_text(near)]
+	_put_miss_info(text, near)
+
+
+func _near_text(near: Dictionary) -> String:
+	return "가장 가까운 패: %d줄 %d칸 (%s) · 거리 %.0fmm" % [near["row"], near["column"], near["state"], near["distance_mm"]]
+
+
+func _put_miss_info(text: String, near: Dictionary) -> void:
+	var line := text.replace("\n", " · ")
+	if not near.is_empty():
+		var area: Rect2 = near["area"]
+		line += " · 패 영역 x %.0f~%.0f, y %.0f~%.0f" % [area.position.x, area.end.x, area.position.y, area.end.y]
+	tracker_client.note(line)
+	if not bool(SettingsStore.get_value("tracker", "miss_info", true)):
+		return
+	_miss_info.text = text
+	_miss_info.visible = true
+	if _miss_tween:
+		_miss_tween.kill()
+	_miss_tween = create_tween()
+	_miss_tween.tween_interval(MISS_INFO_SECONDS)
+	_miss_tween.tween_callback(_miss_info.hide)
 
 
 ## C 키: 매트 좌표 맞추기를 켜고 끄기
@@ -1209,6 +1267,8 @@ func _apply_layout(portrait: bool, rotation: int = 0) -> void:
 
 	_screen_size = screen
 	_portrait = portrait
+	# 낙장 확인 글씨는 아래쪽 한구석에 (제목·캐릭터를 안 가리게)
+	_miss_info.position = Vector2(40, 1690) if portrait else Vector2(60, 985)
 	_layout_turn()
 	_layout_scorecard()
 	hole_overlay.fit_screen(screen)

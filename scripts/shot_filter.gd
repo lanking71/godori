@@ -25,6 +25,9 @@ const SPEED_WINDOW := 0.08
 const FRAME := 1.0 / 30.0
 ## 예상할 때 쓰는 점 사이 시간의 끝값. 다른 공이 오래 보여도 예상 자리가 멀어지지 않게 해요.
 const MAX_DT := 0.1
+## 카메라가 공을 아예 놓친 시간(점이 하나도 안 온 시간)은 이만큼까지 더 쳐줘요.
+## (손·그림자·프로젝터 빛 때문에 잠깐 놓쳤다가, 더 굴러간 자리에서 다시 찾는 경우)
+const MAX_GAP := 0.6
 ## 굴러간다고 보는 점 사이 거리 (mm)
 const MOVING_MM := 15.0
 ## 이만큼 이어서 움직이면 진짜 공
@@ -35,6 +38,8 @@ var near := DEFAULT_NEAR
 ## 지금까지 인정한 점
 var accepted := PackedVector2Array()
 var _times: Array[float] = []
+## 마지막으로 점이 온 시각 (버린 점도 포함)
+var _seen_t := 0.0
 ## 버린 점 중에 "굴러가는 중일 수도 있는" 점
 var _pending := PackedVector2Array()
 var _pending_times: Array[float] = []
@@ -48,6 +53,7 @@ func _init(jump := DEFAULT_MAX_JUMP, near_mm := DEFAULT_NEAR) -> void:
 func reset() -> void:
 	accepted.clear()
 	_times.clear()
+	_seen_t = 0.0
 	_pending.clear()
 	_pending_times.clear()
 
@@ -62,7 +68,9 @@ func push(mm: Vector2, t := -1.0) -> PackedVector2Array:
 		elif not _times.is_empty():
 			last_t = _times[-1] + FRAME
 		t = last_t
-	if accepted.is_empty() or _fits(mm, t):
+	var gap := t - _seen_t
+	_seen_t = t
+	if accepted.is_empty() or _fits(mm, t, gap):
 		_drop_pending()
 		accepted.append(mm)
 		_times.append(t)
@@ -88,7 +96,7 @@ func _drop_pending() -> void:
 
 
 ## 이 점이 굴러오던 공의 다음 자리로 말이 되는지
-func _fits(mm: Vector2, t: float) -> bool:
+func _fits(mm: Vector2, t: float, gap: float) -> bool:
 	var move := mm - accepted[-1]
 	var distance := move.length()
 	if distance <= near:
@@ -97,7 +105,8 @@ func _fits(mm: Vector2, t: float) -> bool:
 	if launching:
 		return distance <= max_jump
 	var velocity := _velocity()
-	var expected := velocity.length() * clampf(t - _times[-1], 0.01, MAX_DT)  # 이번에 갈 거리
+	var limit := clampf(gap, MAX_DT, MAX_GAP)  # 놓친 동안에도 공은 굴러가요
+	var expected := velocity.length() * clampf(t - _times[-1], 0.01, limit)  # 이번에 갈 거리
 	if distance > max_jump and distance > expected * SPEED_UP + near:
 		return false
 	var direction := velocity.normalized()

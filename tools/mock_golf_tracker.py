@@ -12,6 +12,7 @@
   lost         → 매트 밖으로 나감 (LOST)
   cancel       → 자리만 고침 (TRACK CANCEL, 결과 없음)
   other 2 2    → 2줄 2칸으로 굴러갔는데, 끝에 매트의 다른 공이 잡힘 (궤적 끝과 stop 이 다른 공 자리)
+  gap 2 2      → 2줄 2칸으로 가는데 끝에서 카메라가 0.5초 놓쳤다가, 멈춘 공을 다시 찾음
   side 2 2     → 같은데, 다른 공이 멈춘 자리 바로 옆 15cm 에 있음
   q            → 끝내기
 
@@ -136,7 +137,7 @@ def read_loop(sock: socket.socket) -> None:
 OTHER_BALL_MM = (1500.0, 300.0)
 
 
-def putt(stop_mm, reason: str = "STOP", hole=None, other=None) -> None:
+def putt(stop_mm, reason: str = "STOP", hole=None, other=None, gap=False) -> None:
     """공 놓기 → 퍼팅 → 굴러감 → 결과 순서로 메시지를 보내요."""
     sx, sy = START_ZONE["x_mm"], START_ZONE["y_mm"]
     broadcast({"cmd": "INIT", "event": "AUTO", "x": sx, "y": sy})
@@ -161,6 +162,10 @@ def putt(stop_mm, reason: str = "STOP", hole=None, other=None) -> None:
         x = sx + dx * k + nx * bend
         y = sy + dy * k + ny * bend
         inside = 0 <= x <= MAT_W_MM and 0 <= y <= MAT_H_MM
+        if gap and i > 30:
+            broadcast(status("TRACKING", None, None, round(i / 30, 3)))  # 카메라가 공을 놓침
+            time.sleep(1 / 30)
+            continue
         broadcast(status("TRACKING", round(x, 1) if inside else None, round(y, 1) if inside else None,
                          round(i / 30, 3)))
         if inside:
@@ -168,6 +173,12 @@ def putt(stop_mm, reason: str = "STOP", hole=None, other=None) -> None:
         if i == 4:
             broadcast({"cmd": "TRACK", "event": "LAUNCH", "speed": 1500.0, "angle": 0.0})
         time.sleep(1 / 30)
+    if gap:
+        # 멈춘 공을 다시 찾음
+        for i in range(1, 11):
+            broadcast(status("TRACKING", round(tx, 1), round(ty, 1), round((steps + i) / 30, 3)))
+            time.sleep(1 / 30)
+        path.append([round(tx, 1), round(ty, 1), round((steps + 1) / 30, 3)])
     if other:
         # 진짜 볼트래커처럼: 멈출 때 검출이 다른 공으로 옮겨 가서 STATUS·points·stop 이 모두 그 자리가 돼요
         for i in range(1, 31):
@@ -208,6 +219,8 @@ def main() -> None:
                 putt(None, "LOST")
             elif line == "cancel":
                 putt(None, "CANCEL")
+            elif len(parts) == 3 and parts[0] == "gap":
+                putt(card_center_mm(int(parts[1]), int(parts[2])), gap=True)
             elif len(parts) == 3 and parts[0] == "other":
                 putt(card_center_mm(int(parts[1]), int(parts[2])), other=OTHER_BALL_MM)
             elif len(parts) == 3 and parts[0] == "side":

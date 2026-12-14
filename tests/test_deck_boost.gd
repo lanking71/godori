@@ -67,6 +67,46 @@ func check_half(deck: Deck, label: String, split := 0.5) -> void:
 	check_clean(deck, label)
 
 
+## 그려진 패와 판정이 같은지: 패 안쪽 끝, 배치를 바꾼 뒤, 기울여 맞춘 화면, 가져간 자리, 살짝 걸침
+func _test_judging() -> void:
+	var tilted := PackedVector2Array([Vector2(405, 204), Vector2(1609, 230), Vector2(1590, 780), Vector2(420, 759)])
+	for level in [0, 1, 2]:
+		var deck := make(level, [0.8, 0.4, 0.25][level])
+		for step in ["처음", "배치 바꾼 뒤", "기울여 맞춘 뒤"]:
+			if step == "배치 바꾼 뒤":
+				deck.split_percent = 40.0
+				deck.relayout()
+			elif step == "기울여 맞춘 뒤":
+				deck.mapping.set_corners(tilted)
+				deck.relayout()
+			var wrong := 0
+			for i in range(20):
+				var card: Card = deck.cards[i]
+				for spot in [Vector2.ZERO, Vector2(-69, -109), Vector2(69, 109), Vector2(69, -109), Vector2(-69, 109)]:
+					if deck.card_at(card.to_global(spot)) != card:
+						wrong += 1
+			check(wrong == 0, "난이도 %d %s: 그려진 패 위는 그 패 (%d)" % [level, step, wrong])
+		deck.free()
+
+	var ama := make(0, 0.8)
+	var card: Card = ama.cards[7]
+	var center := ama.mapping.pixel_to_mm(card.global_position)
+	var half := ama.card_mm / 2.0
+	var at := func(mm: Vector2): return ama.mapping.mm_to_pixel(mm)
+	var edge_block := ama.mapping.pixel_to_mm(ama.cards[0].global_position).x - half.x
+	var row1_y := ama.mapping.pixel_to_mm(ama.cards[0].global_position).y
+	check(ama.card_at(at.call(Vector2(edge_block - 35.0, row1_y))) == ama.cards[0], "아마: 바깥에서 35mm 걸치면 인정")
+	check(ama.card_at(at.call(Vector2(edge_block - 60.0, row1_y))) == null, "아마: 60mm 밖은 빈 곳")
+	card.is_removed = true
+	check(ama.card_at(at.call(center)) == null, "가져간 자리 가운데는 빈 곳")
+	check(ama.card_at(at.call(center + Vector2(half.x + 10.0, 0))) == ama.cards[8], "가져간 패 옆 틈은 옆 패")
+	var info := ama.nearest_info(at.call(center))
+	check(info["state"] == "가져간 자리" and info["row"] == 2 and info["column"] == 3 and info["distance_mm"] < 1.0, "낙장 안내: 가져간 자리 " + str(info))
+	info = ama.nearest_info(at.call(Vector2(edge_block - 60.0, row1_y)))
+	check(absf(info["distance_mm"] - 60.0) < 1.0 and info["row"] == 1 and info["column"] == 1, "낙장 안내: 거리 " + str(info))
+	ama.free()
+
+
 func _initialize() -> void:
 	var holes := [{"id": 1, "x_mm": 3000.0, "y_mm": 900.0}]
 	for level in [0, 1, 2]:
@@ -120,6 +160,7 @@ func _initialize() -> void:
 
 	for deck in [ama, small, moved, flipped, big]:
 		deck.free()
+	_test_judging()
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")
