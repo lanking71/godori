@@ -21,7 +21,7 @@ var show_corner_marks := false
 ## 출발 원 안에 그리는 그림
 const START_LOGO := "res://assets/ui/start_logo.png"
 var _logo: Texture2D
-## 그림에서 흰 여백을 뺀 동그라미 부분 (0~1). 이 부분이 출발 원에 꽉 차요.
+## 그림에서 여백을 뺀 동그라미 부분 (0~1). 이 부분이 출발 원에 꽉 차요.
 var _logo_uv := Rect2(0, 0, 1, 1)
 const CORNER_NAMES := ["1 왼쪽 위", "2 오른쪽 위", "3 오른쪽 아래", "4 왼쪽 아래"]
 
@@ -36,6 +36,7 @@ func _ready() -> void:
 	_stop_layer.z_index = 15
 	_stop_layer.draw.connect(_draw_stop)
 	add_child(_stop_layer)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 로고를 작게 그려도 매끈하게
 	if ResourceLoader.exists(START_LOGO):
 		_logo = load(START_LOGO)
 		_logo_uv = content_uv(_logo.get_image())
@@ -46,6 +47,11 @@ static func content_uv(image: Image) -> Rect2:
 	if image.is_compressed():
 		image.decompress()
 	var size := image.get_size()
+	if image.detect_alpha() != Image.ALPHA_NONE:
+		# 바탕이 투명한 그림: 보이는 부분 전체가 동그라미예요 (흰 글자·테두리도 포함)
+		var used := image.get_used_rect()
+		if used.size != Vector2i.ZERO:
+			return Rect2(Vector2(used.position) / Vector2(size), Vector2(used.size) / Vector2(size))
 	var low := size
 	var high := Vector2i.ZERO
 	for y in range(size.y):
@@ -71,8 +77,6 @@ func _draw_start_circle() -> void:
 		points.append(mapping.mm_to_pixel(Vector2(circle.x, circle.y) + dir * circle.z))
 		uvs.append(_logo_uv.get_center() + dir * _logo_uv.size / 2.0)
 	draw_colored_polygon(points, Color.WHITE, uvs, _logo)
-	points.append(points[0])
-	draw_polyline(points, Color.BLACK, 2.0, true)  # 가장자리를 매끈하게
 
 
 func show_stop(point: Vector2, text: String) -> void:
