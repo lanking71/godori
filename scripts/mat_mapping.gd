@@ -17,6 +17,10 @@ signal changed
 var mat_mm := Vector2(4420, 1920)
 ## 시작 구역 (mm). golf_traker 의 HELLO 메시지로 받아요. 매트 화면에 동그라미로 그려요.
 var start_zone := {"x_mm": 375.2, "y_mm": 956.4, "radius_mm": 150.0}
+## C 맞추기에서 직접 옮긴 출발 원 (x_mm, y_mm, 반지름 mm). 반지름이 0 이면 볼트래커 시작 구역을 그대로 써요.
+var custom_start := Vector3.ZERO
+const START_RADIUS_MIN := 50.0
+const START_RADIUS_MAX := 600.0
 ## 홀컵 위치들 (mm). golf_traker 의 HELLO 메시지로 받아요. [{"id": 1, "x_mm": .., "y_mm": ..}, ...]
 var holes: Array = []
 ## HELLO 에 들어 있던 홀컵 개수 (mm 가 비어 있는 것까지). holes 보다 많으면 볼트래커 쪽 홀컵 위치가 아직 안 정해진 거예요.
@@ -261,6 +265,26 @@ static func _level(points: PackedVector2Array, i: int, j: int, axis: int) -> voi
 	points[j] = b
 
 
+## 지금 그릴 출발 원 (x_mm, y_mm, 반지름 mm)
+func start_circle() -> Vector3:
+	if custom_start.z > 0.0:
+		return custom_start
+	return Vector3(float(start_zone.get("x_mm", 0.0)), float(start_zone.get("y_mm", 0.0)),
+		float(start_zone.get("radius_mm", 150.0)))
+
+
+## 출발 원을 옮기거나 키워요. 매트 밖으로 나가거나 너무 작고 커지지 않게 해요.
+func set_start_circle(center: Vector2, radius: float) -> void:
+	var c := center.clamp(Vector2.ZERO, mat_mm)
+	custom_start = Vector3(c.x, c.y, clampf(radius, START_RADIUS_MIN, START_RADIUS_MAX))
+	changed.emit()
+
+
+func save_start_circle() -> void:
+	if custom_start.z > 0.0:
+		SettingsStore.set_values("mat", {"start_circle": custom_start.snappedf(0.01)})
+
+
 ## 맞춘 모서리를 저장해요. (다음에 켜도 그대로)
 func save() -> void:
 	calibrated = true
@@ -277,6 +301,9 @@ static func rounded_corners(source: PackedVector2Array) -> PackedVector2Array:
 
 ## 저장된 모서리가 있으면 불러와요.
 func load_saved() -> bool:
+	var circle = SettingsStore.get_value("mat", "start_circle", null)
+	if circle is Vector3:
+		custom_start = circle
 	var saved = SettingsStore.get_value("mat", "corners", null)
 	if saved is PackedVector2Array and saved.size() == 4:
 		calibrated = true

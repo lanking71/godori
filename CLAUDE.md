@@ -66,7 +66,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `game_manager.gd` | 게임 규칙 (차례, 빗나감 3번) |
 | `hand_evaluator.gd`, `house_rules.gd` | 족보 계산, 집마다 다른 규칙 |
 | `deck.gd`, `card.gd`, `card_data.gd` | 패 배치(4줄 × 5칸, 90° 돌림), 패 돌리기 연출, 뒤집기 |
-| `mat_window.gd`, `mat_view.gd` | 프로젝터 창 |
+| `mat_window.gd`, `mat_view.gd` | 프로젝터 창. 출발 원 로고(`assets/ui/start_logo.png`)는 `mat_view.gd`, 위치·크기는 `MatMapping.start_circle()` (C 맞추기에서 끌어 바꾸고 SettingsStore `mat`/`start_circle`). 공 멈춤 십자는 K 를 켰을 때만 |
 | `control_window.gd` | 터치 모니터 창 |
 | `input_source.gd`, `golf_tracker_client.gd`, `mouse_simulator.gd` | 공 위치 받기 (볼트래커 또는 마우스) |
 | `mat_mapping.gd`, `mat_calibration.gd` | 매트 mm → 화면 픽셀 바꾸기, C 키 맞추기 |
@@ -75,7 +75,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `settings_store.gd` | 설정 저장 상자 (저장 위치 정하기, 예전 설정 옮기기, 깨진 파일 복구, 백업/되돌리기) |
 | `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
 | `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
-| `hand_guide.gd` | "족보 보기" 화면 (센 순서 족보표 + 특별 규칙 칸, 지금 `HouseRules` 에 맞춰 꺼진 규칙은 "이 게임에선 안 씀"). 모니터와 터치 창에 하나씩. 열려 있는 동안 `InputSource.blocked` 로 공 입력을 막아요. 홀 결과의 "왜 이겼나" 한 줄은 `HandEvaluator.explain` |
+| `hand_guide.gd` | "족보 보기" 화면 (센 순서 족보표: 광땡, 땡, 갑오~한 끗, 망통만. 중간 족보와 특별 규칙 칸은 사용자 요청으로 뺐어요). 모니터와 터치 창에 하나씩. 열려 있는 동안 `InputSource.blocked` 로 공 입력을 막아요. 홀 결과의 "왜 이겼나" 한 줄은 `HandEvaluator.explain` |
 | `hand_fx.gd` | 패 2장을 다 가져갔을 때 모니터에 나오는 족보 공개 연출. 등급(끗 / 좋은 끗 / 땡 / 광땡, `HandEvaluator.tier_of`)마다 화려함이 달라요. 연출 중에는 공 입력을 안 받아요. 매트(프로젝터)에는 `Card.glow()` 반짝임만 |
 | `audio_balance.gd`, `sound_board.gd` | 효과음. 소리 파일은 새 소리 `이름.mp3`(ElevenLabs, `tools/make_sfx.py` 로 만들고 `--pick` 으로 고른 것) → 없으면 예전 `이름.wav` 순서로 써요 (**예전 wav 는 지우지 마세요**). 새 이름 `select`/`cancel`/`start` 가 없으면 flip/turn 으로 대신해요. 소리 크기는 `assets/sounds/sfx_gain.json` (`python tools/make_sfx.py --balance` 가 효과음·음성 멘트를 직접 재서 맞춰요) |
 | `voice_bank.gd` | AI 음성 멘트 틀기. 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 `false` (그러면 예전 Windows 음성/효과음). 새 멘트가 나오면 앞 멘트는 멈춰요. 멘트는 효과음·연출이 끝난 뒤에 말하게 `delay` 와 `line_finished` 로 순서를 맞춰요. F2 "AI 음성 멘트" 칸은 `settings_menu.gd` |

@@ -50,15 +50,15 @@ WHEN_NAMES = {
 }
 # 한글 족보 → 영어 이름표 (N땡, N끗 은 아래에서 만들어요)
 HAND_NAMES = {
-    "38광땡": "38gwang", "18광땡": "18gwang", "13광땡": "13gwang", "장땡": "jangddaeng",
+    "삼팔광땡": "38gwang", "일팔광땡": "18gwang", "일삼광땡": "13gwang", "장땡": "jangddaeng",
     "갑오": "gabo", "알리": "alli", "독사": "doksa", "구삥": "gupping", "장삥": "jangpping",
     "장사": "jangsa", "세륙": "seryuk", "암행어사": "amhaeng", "땡잡이": "ddaengjabi",
     "구사": "gusa", "멍텅구리구사": "meongteongguri_gusa", "망통": "mangtong",
 }
-for _n in range(1, 10):
-    HAND_NAMES["%d땡" % _n] = "%dddaeng" % _n
-for _n in range(1, 9):
-    HAND_NAMES["%d끗" % _n] = "%dkkeut" % _n
+for _n, _name in enumerate("삥 이 삼 사 오 육 칠 팔 구".split(), 1):
+    HAND_NAMES[_name + "땡"] = "%dddaeng" % _n  # 파일 이름은 예전 그대로 숫자로
+for _n, _name in enumerate("한 두 세 네 다섯 여섯 일곱 여덟".split(), 1):
+    HAND_NAMES[_name + " 끗"] = "%dkkeut" % _n
 
 
 class VoiceError(Exception):
@@ -96,7 +96,7 @@ def load_config():
 
 
 def parse_when(when, line_no):
-    """'족보_38광땡' → ('jokbo', '38광땡', '38gwang'),  '내차례' → ('turn', '', '')"""
+    """'족보_삼팔광땡' → ('jokbo', '삼팔광땡', '38gwang'),  '내차례' → ('turn', '', '')"""
     if when in WHEN_NAMES:
         return WHEN_NAMES[when], "", ""
     if when.startswith("족보_"):

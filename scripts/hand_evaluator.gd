@@ -6,13 +6,17 @@ extends RefCounted
 ## 카드는 month(몇 월)와 is_special(광/열끗인지)만 있으면 돼요.
 ## Card 노드도 되고, {"month": 3, "is_special": true} 같은 사전도 돼요.
 
+# ---- 화면과 음성에서 부르는 이름 ----
+const DDAENG_NAMES := ["", "삥땡", "이땡", "삼땡", "사땡", "오땡", "육땡", "칠땡", "팔땡", "구땡"]
+const KKEUT_NAMES := ["망통", "한 끗", "두 끗", "세 끗", "네 끗", "다섯 끗", "여섯 끗", "일곱 끗", "여덟 끗", "갑오"]
+
 # ---- 점수표 (클수록 세요) ----
-const SCORE_38_GWANG := 1000      ## 38광땡
-const SCORE_18_GWANG := 910       ## 18광땡 (규칙에 따라 900)
-const SCORE_13_GWANG := 900       ## 13광땡
-const SCORE_AMHAENG_CATCH := 950  ## 암행어사가 13·18광땡을 잡았을 때
+const SCORE_38_GWANG := 1000      ## 삼팔광땡
+const SCORE_18_GWANG := 910       ## 일팔광땡 (규칙에 따라 900)
+const SCORE_13_GWANG := 900       ## 일삼광땡
+const SCORE_AMHAENG_CATCH := 950  ## 암행어사가 13·일팔광땡을 잡았을 때
 const SCORE_JANG_DDAENG := 800    ## 장땡 (10땡)
-const SCORE_DDAENGJABI_CATCH := 750  ## 땡잡이가 1땡 ~ 9땡을 잡았을 때
+const SCORE_DDAENGJABI_CATCH := 750  ## 땡잡이가 1땡 ~ 구땡을 잡았을 때
 const SCORE_DDAENG_BASE := 700    ## N땡 = 700 + N
 const SCORE_ALLI := 600           ## 알리 (1 + 2)
 const SCORE_DOKSA := 590          ## 독사 (1 + 4)
@@ -24,10 +28,10 @@ const SCORE_KKEUT_BASE := 100     ## N끗 = 100 + N (갑오 109, 망통 100)
 
 ## 패 공개 연출 등급 (클수록 화려해요)
 enum Tier {
-	KKEUT,   ## 끗 (1끗 ~ 8끗, 망통, 구사)
+	KKEUT,   ## 끗 (한 끗 ~ 여덟 끗, 망통, 구사)
 	GOOD,    ## 좋은 끗 (갑오, 알리, 독사, 구삥, 장삥, 장사, 세륙, 암행어사, 땡잡이)
-	DDAENG,  ## 땡 (1땡 ~ 9땡, 장땡)
-	GWANG,   ## 광땡 (13 · 18 · 38광땡)
+	DDAENG,  ## 땡 (1땡 ~ 구땡, 장땡)
+	GWANG,   ## 광땡 (13 · 18 · 삼팔광땡)
 }
 ## 등급 이름 (화면에 보여 줄 때)
 const TIER_NAMES := ["끗", "좋은 끗", "땡", "광땡"]
@@ -47,17 +51,17 @@ static func evaluate(a, b, rules: HouseRules = null) -> Dictionary:
 	# 1) 광땡: 광 2장
 	if both_special and _is_gwang(low) and _is_gwang(high):
 		if m1 == 3 and m2 == 8:
-			return _hand("38광땡", SCORE_38_GWANG)
+			return _hand("삼팔광땡", SCORE_38_GWANG)
 		if m1 == 1 and m2 == 8:
-			return _hand("18광땡", SCORE_18_GWANG if rules.eighteen_beats_thirteen else SCORE_13_GWANG)
+			return _hand("일팔광땡", SCORE_18_GWANG if rules.eighteen_beats_thirteen else SCORE_13_GWANG)
 		if m1 == 1 and m2 == 3:
-			return _hand("13광땡", SCORE_13_GWANG)
+			return _hand("일삼광땡", SCORE_13_GWANG)
 
 	# 2) 땡: 같은 달 2장
 	if m1 == m2:
 		if m1 == 10:
 			return _hand("장땡", SCORE_JANG_DDAENG)
-		return _hand("%d땡" % m1, SCORE_DDAENG_BASE + m1)
+		return _hand(DDAENG_NAMES[m1], SCORE_DDAENG_BASE + m1)
 
 	# 3) 특별한 패 (기본 점수는 끗으로 계산하고 표시만 해 둬요)
 	if m1 == 4 and m2 == 7 and both_special:
@@ -92,7 +96,7 @@ static func tier_of(hand: Dictionary) -> int:
 	var score := int(hand.get("score", 0))
 	if score >= SCORE_13_GWANG:
 		return Tier.GWANG
-	if score > SCORE_DDAENG_BASE:  # 1땡 ~ 9땡 (701 ~ 709), 장땡 (800)
+	if score > SCORE_DDAENG_BASE:  # 1땡 ~ 구땡 (701 ~ 709), 장땡 (800)
 		return Tier.DDAENG
 	var special: String = hand.get("special", "")
 	if special == "amhaeng" or special == "ddaengjabi":
@@ -157,7 +161,7 @@ static func decide(hands: Array, rules: HouseRules = null, names: Array = []) ->
 
 
 ## 결과를 "왜 이겼나" 한 줄로 풀어 줘요. (decided = decide() 가 돌려준 값, names = 사람 이름 목록)
-##   예: "곰돌이 3땡 > 호순이 알리 (땡이 알리보다 세요)"
+##   예: "곰돌이 삼땡 > 호순이 알리 (땡이 알리보다 세요)"
 ##       "토돌이 땡잡이! 땡을 잡았어요"
 ## 혼자 하거나, 다시 하기(redeal)면 빈 글씨예요.
 static func explain(decided: Dictionary, names: Array = []) -> String:
@@ -225,12 +229,7 @@ static func _kkeut_score(m1: int, m2: int) -> int:
 
 
 static func _kkeut_name(m1: int, m2: int) -> String:
-	var kkeut := (m1 + m2) % 10
-	if kkeut == 9:
-		return "갑오"
-	if kkeut == 0:
-		return "망통"
-	return "%d끗" % kkeut
+	return KKEUT_NAMES[(m1 + m2) % 10]
 
 
 static func _best_other_score(results: Array[Dictionary], me: int) -> int:

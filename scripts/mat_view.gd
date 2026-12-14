@@ -1,6 +1,6 @@
 class_name MatView
 extends Node2D
-## 1번 매트 화면 바탕을 그려요: 시작 구역 동그라미.
+## 1번 매트 화면 바탕을 그려요: 공을 놓는 출발 원(로고 그림).
 ## 프로젝터 빛이 매트를 너무 밝히지 않도록 나머지는 검은색이에요.
 ## 매트 네 꼭짓점에 작은 십자를 그려요. (홀컵 동그라미와 테두리 선은 그리지 않아요)
 
@@ -18,6 +18,11 @@ var turn_color := Color.BLACK
 var _stop_layer := Node2D.new()
 ## K 키: 볼트래커 매트 맞추기용 모서리 표시 (매트 네 모서리에 밝은 ㄱ자 + 번호)
 var show_corner_marks := false
+## 출발 원 안에 그리는 그림
+const START_LOGO := "res://assets/ui/start_logo.png"
+var _logo: Texture2D
+## 그림에서 흰 여백을 뺀 동그라미 부분 (0~1). 이 부분이 출발 원에 꽉 차요.
+var _logo_uv := Rect2(0, 0, 1, 1)
 const CORNER_NAMES := ["1 왼쪽 위", "2 오른쪽 위", "3 오른쪽 아래", "4 왼쪽 아래"]
 
 
@@ -31,6 +36,43 @@ func _ready() -> void:
 	_stop_layer.z_index = 15
 	_stop_layer.draw.connect(_draw_stop)
 	add_child(_stop_layer)
+	if ResourceLoader.exists(START_LOGO):
+		_logo = load(START_LOGO)
+		_logo_uv = content_uv(_logo.get_image())
+
+
+## 그림에서 흰색(또는 투명)이 아닌 부분을 0~1 좌표로 찾아요.
+static func content_uv(image: Image) -> Rect2:
+	if image.is_compressed():
+		image.decompress()
+	var size := image.get_size()
+	var low := size
+	var high := Vector2i.ZERO
+	for y in range(size.y):
+		for x in range(size.x):
+			var c := image.get_pixel(x, y)
+			if c.a > 0.5 and c.get_luminance() < 0.9:
+				low = Vector2i(mini(low.x, x), mini(low.y, y))
+				high = Vector2i(maxi(high.x, x + 1), maxi(high.y, y + 1))
+	if high.x <= low.x or high.y <= low.y:
+		return Rect2(0, 0, 1, 1)
+	return Rect2(Vector2(low) / Vector2(size), Vector2(high - low) / Vector2(size))
+
+
+## 출발 원: 매트 mm 위의 동그라미를 그대로 옮겨 그려서, 프로젝터가 기울어져도 매트에서는 동그랗게 보여요.
+func _draw_start_circle() -> void:
+	if _logo == null:
+		return
+	var circle := mapping.start_circle()
+	var points := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in range(96):
+		var dir := Vector2.from_angle(TAU * i / 96.0)
+		points.append(mapping.mm_to_pixel(Vector2(circle.x, circle.y) + dir * circle.z))
+		uvs.append(_logo_uv.get_center() + dir * _logo_uv.size / 2.0)
+	draw_colored_polygon(points, Color.WHITE, uvs, _logo)
+	points.append(points[0])
+	draw_polyline(points, Color.BLACK, 2.0, true)  # 가장자리를 매끈하게
 
 
 func show_stop(point: Vector2, text: String) -> void:
@@ -53,8 +95,8 @@ func clear_stop() -> void:
 func _draw_stop() -> void:
 	if show_corner_marks and mapping != null:
 		_draw_corner_marks()
-	# 마지막 멈춤 자리: 흰 십자 + mm 글씨
-	if stop_point.x >= 0:
+	# 마지막 멈춤 자리(흰 동그라미 + 십자 + mm): 게임 중에는 안 보이고, K 로 맞추기를 확인할 때만 보여요
+	if show_corner_marks and stop_point.x >= 0:
 		var white := Color(1, 1, 1, 0.9)
 		_stop_layer.draw_arc(stop_point, 22, 0, TAU, 32, white, 3.0)
 		_stop_layer.draw_line(stop_point - Vector2(34, 0), stop_point + Vector2(34, 0), white, 2.0)
@@ -80,7 +122,7 @@ func _draw() -> void:
 		draw_line(p - Vector2(24, 0), p + Vector2(24, 0), Color(1, 1, 1, 0.8), 3.0)
 		draw_line(p - Vector2(0, 24), p + Vector2(0, 24), Color(1, 1, 1, 0.8), 3.0)
 		draw_circle(p, 4, Color.RED)
-	# 시작 구역 동그라미는 그리지 않아요 (사용자 요청). 패 자리는 여전히 시작 구역을 피해서 놓아요.
+	_draw_start_circle()
 
 
 ## 매트 네 모서리에 밝은 십자 표시. 십자 가운데가 바로 매트 모서리예요.

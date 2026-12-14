@@ -59,7 +59,7 @@ var _hole_ending := false
 var _hole_speech := false
 ## 홀 결과 설명 (스코어카드 화면 부제) / 스코어카드 화면이 끝나면 할 일: "hole" = 다음 홀, "final" = 우승 발표
 var _hole_summary := ""
-## 홀 결과에 보여 줄 "왜 이겼나" 한 줄 (예: "곰돌이 3땡 > 호순이 알리 (땡이 알리보다 세요)")
+## 홀 결과에 보여 줄 "왜 이겼나" 한 줄 (예: "곰돌이 삼땡 > 호순이 알리 (땡이 알리보다 세요)")
 var _hole_reason := ""
 var _overlay_mode := "hole"
 var _overlay_quit := false
@@ -867,10 +867,10 @@ func _preview_hand_fx() -> void:
 	if start_menu.visible or hand_fx.playing or hole_overlay.visible or calibration.active or not input_source.accepting:
 		return
 	var samples := [
-		{"tier": HandEvaluator.Tier.KKEUT, "name": "5끗", "a": "02_1", "b": "03_2"},
+		{"tier": HandEvaluator.Tier.KKEUT, "name": "다섯 끗", "a": "02_1", "b": "03_2"},
 		{"tier": HandEvaluator.Tier.GOOD, "name": "갑오", "a": "04_2", "b": "05_1"},
-		{"tier": HandEvaluator.Tier.DDAENG, "name": "6땡", "a": "06_1", "b": "06_2"},
-		{"tier": HandEvaluator.Tier.GWANG, "name": "38광땡", "a": "03_1", "b": "08_1"},
+		{"tier": HandEvaluator.Tier.DDAENG, "name": "육땡", "a": "06_1", "b": "06_2"},
+		{"tier": HandEvaluator.Tier.GWANG, "name": "삼팔광땡", "a": "03_1", "b": "08_1"},
 	]
 	var sample: Dictionary = samples[_preview_tier % samples.size()]
 	_preview_tier += 1

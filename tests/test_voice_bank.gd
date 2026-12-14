@@ -25,8 +25,8 @@ func _init() -> void:
 		{"when": "turn", "hand": "", "char": "bear_m", "files": [{"file": "turn__bear_m__1.mp3"}, {"file": "turn__bear_m__2.mp3"}]},
 		{"when": "turn", "hand": "", "char": "all", "files": [{"file": "turn__all__1.mp3"}]},
 		{"when": "miss", "hand": "", "char": "all", "files": [{"file": "miss__all__1.mp3"}]},
-		{"when": "jokbo", "hand": "38광땡", "char": "all", "files": [{"file": "jokbo__38gwang__all__1.mp3"}]},
-		{"when": "jokbo", "hand": "38광땡", "char": "dog_f", "files": [{"file": "jokbo__38gwang__dog_f__1.mp3"}]},
+		{"when": "jokbo", "hand": "삼팔광땡", "char": "all", "files": [{"file": "jokbo__38gwang__all__1.mp3"}]},
+		{"when": "jokbo", "hand": "삼팔광땡", "char": "dog_f", "files": [{"file": "jokbo__38gwang__dog_f__1.mp3"}]},
 		{"when": "pick", "hand": "", "char": "bear_f", "files": []},
 	]})
 	_report(bank.has_files(), "목록을 읽으면 파일 있음")
@@ -53,9 +53,9 @@ func _init() -> void:
 	_report(bank.pick_file("pick", "bear_f") == "", "파일 목록이 빈 칸은 없는 것과 같음")
 
 	# 4) 족보는 족보 이름까지 맞아야 해요
-	_report(bank.pick_file("jokbo", "dog_f", "38광땡") == "jokbo__38gwang__dog_f__1.mp3", "멍순이 38광땡 → 멍순이 멘트")
-	_report(bank.pick_file("jokbo", "bear_m", "38광땡") == "jokbo__38gwang__all__1.mp3", "곰돌이 38광땡 → 전체 멘트")
-	_report(bank.pick_file("jokbo", "bear_m", "6땡") == "", "6땡은 멘트가 없음")
+	_report(bank.pick_file("jokbo", "dog_f", "삼팔광땡") == "jokbo__38gwang__dog_f__1.mp3", "멍순이 삼팔광땡 → 멍순이 멘트")
+	_report(bank.pick_file("jokbo", "bear_m", "삼팔광땡") == "jokbo__38gwang__all__1.mp3", "곰돌이 삼팔광땡 → 전체 멘트")
+	_report(bank.pick_file("jokbo", "bear_m", "육땡") == "", "육땡은 멘트가 없음")
 	_report(bank.pick_file("jokbo", "bear_m") == "", "족보 이름 없이 찾으면 못 찾음")
 
 	# 5) 꺼 두면 쓸 수 없어요

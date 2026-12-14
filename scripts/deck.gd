@@ -160,8 +160,9 @@ func fit_to_mat() -> void:
 	var height := usable_h / (rows + (rows - 1) * gap_ratio.y)
 	height = minf(height, max_card_mm.y)
 	# 가로: 시작 구역 오른쪽 끝 + 비워 둘 거리 ~ 오른쪽 여백 사이에 들어가야 해요.
-	var zone := mapping.start_zone
-	var zone_right := float(zone.get("x_mm", 0.0)) + float(zone.get("radius_mm", 0.0))
+	var zone := mapping.start_circle()
+	# 출발 원을 오른쪽 멀리 옮겨도 패가 아주 작아지지는 않게, 매트의 35% 까지만 피해요
+	var zone_right := minf(zone.x + zone.z, mat.x * 0.35)
 	var usable_w := mat.x * (1.0 - right_margin_ratio) - zone_right - start_clearance_mm
 	var width_per_height := columns * aspect + (columns - 1) * gap_ratio.x
 	if usable_w > 0.0:

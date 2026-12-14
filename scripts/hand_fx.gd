@@ -9,7 +9,7 @@ extends CanvasLayer
 ##   광땡    : + 어두워지며 스포트라이트 + 금색 빛줄기 + 불꽃놀이 + 글씨가 한 글자씩 천천히 (3초)
 ##
 ## 연출은 이 창(모니터)에만 나와요. 연출 중에는 main 이 다음 퍼팅을 받지 않아요.
-## 쓰는 법: hand_fx.play(HandEvaluator.Tier.DDAENG, "6땡", [카드 정보 2개], "곰돌이", "bear_m")
+## 쓰는 법: hand_fx.play(HandEvaluator.Tier.DDAENG, "육땡", [카드 정보 2개], "곰돌이", "bear_m")
 ##          카드 정보 = {"image": 그림 파일 경로, "name": "6월"}
 
 ## 연출이 끝났어요 (cancel 로 멈출 때는 알리지 않아요)

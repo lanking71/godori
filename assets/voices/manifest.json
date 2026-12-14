@@ -1219,7 +1219,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "bear_m",
    "files": [
     {
@@ -1232,7 +1232,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "bear_f",
    "files": [
     {
@@ -1245,7 +1245,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "tiger_m",
    "files": [
     {
@@ -1258,7 +1258,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "tiger_f",
    "files": [
     {
@@ -1271,7 +1271,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -1284,7 +1284,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -1297,7 +1297,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "dog_m",
    "files": [
     {
@@ -1310,7 +1310,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "dog_f",
    "files": [
     {
@@ -1323,12 +1323,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "38광땡",
+   "hand": "삼팔광땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__38gwang__all__1.mp3",
-     "text": "삼팔광땡입니다! 굉장한 패예요!",
+     "text": "삼팔 광땡! 최고예요!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -1336,7 +1336,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "bear_m",
    "files": [
     {
@@ -1349,7 +1349,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "bear_f",
    "files": [
     {
@@ -1362,7 +1362,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "tiger_m",
    "files": [
     {
@@ -1375,7 +1375,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "tiger_f",
    "files": [
     {
@@ -1388,7 +1388,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -1401,7 +1401,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -1414,7 +1414,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "dog_m",
    "files": [
     {
@@ -1427,7 +1427,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "dog_f",
    "files": [
     {
@@ -1440,12 +1440,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "18광땡",
+   "hand": "일팔광땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__18gwang__all__1.mp3",
-     "text": "일팔광땡입니다! 굉장한 패예요!",
+     "text": "일팔 광땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -1453,7 +1453,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "bear_m",
    "files": [
     {
@@ -1466,7 +1466,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "bear_f",
    "files": [
     {
@@ -1479,7 +1479,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "tiger_m",
    "files": [
     {
@@ -1492,7 +1492,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "tiger_f",
    "files": [
     {
@@ -1505,7 +1505,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -1518,7 +1518,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -1531,7 +1531,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "dog_m",
    "files": [
     {
@@ -1544,7 +1544,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "dog_f",
    "files": [
     {
@@ -1557,12 +1557,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "13광땡",
+   "hand": "일삼광땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__13gwang__all__1.mp3",
-     "text": "일삼광땡입니다! 굉장한 패예요!",
+     "text": "일삼 광땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -1679,7 +1679,7 @@
    "files": [
     {
      "file": "jokbo__jangddaeng__all__1.mp3",
-     "text": "장땡입니다! 훌륭해요!",
+     "text": "장땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -1687,7 +1687,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "bear_m",
    "files": [
     {
@@ -1700,7 +1700,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "bear_f",
    "files": [
     {
@@ -1713,7 +1713,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "tiger_m",
    "files": [
     {
@@ -1726,7 +1726,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "tiger_f",
    "files": [
     {
@@ -1739,7 +1739,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -1752,7 +1752,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -1765,7 +1765,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "dog_m",
    "files": [
     {
@@ -1778,7 +1778,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "dog_f",
    "files": [
     {
@@ -1791,12 +1791,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "1땡",
+   "hand": "삥땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__1ddaeng__all__1.mp3",
-     "text": "일땡입니다! 훌륭해요!",
+     "text": "삥땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -1804,7 +1804,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "bear_m",
    "files": [
     {
@@ -1817,7 +1817,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "bear_f",
    "files": [
     {
@@ -1830,7 +1830,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "tiger_m",
    "files": [
     {
@@ -1843,7 +1843,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "tiger_f",
    "files": [
     {
@@ -1856,7 +1856,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -1869,7 +1869,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -1882,7 +1882,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "dog_m",
    "files": [
     {
@@ -1895,7 +1895,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "dog_f",
    "files": [
     {
@@ -1908,12 +1908,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "2땡",
+   "hand": "이땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__2ddaeng__all__1.mp3",
-     "text": "이땡입니다! 훌륭해요!",
+     "text": "이땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -1921,7 +1921,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "bear_m",
    "files": [
     {
@@ -1934,7 +1934,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "bear_f",
    "files": [
     {
@@ -1947,7 +1947,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "tiger_m",
    "files": [
     {
@@ -1960,7 +1960,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "tiger_f",
    "files": [
     {
@@ -1973,7 +1973,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -1986,7 +1986,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -1999,7 +1999,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "dog_m",
    "files": [
     {
@@ -2012,7 +2012,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "dog_f",
    "files": [
     {
@@ -2025,12 +2025,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "3땡",
+   "hand": "삼땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__3ddaeng__all__1.mp3",
-     "text": "삼땡입니다! 훌륭해요!",
+     "text": "삼땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -2038,7 +2038,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "bear_m",
    "files": [
     {
@@ -2051,7 +2051,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "bear_f",
    "files": [
     {
@@ -2064,7 +2064,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "tiger_m",
    "files": [
     {
@@ -2077,7 +2077,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "tiger_f",
    "files": [
     {
@@ -2090,7 +2090,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -2103,7 +2103,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -2116,7 +2116,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "dog_m",
    "files": [
     {
@@ -2129,7 +2129,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "dog_f",
    "files": [
     {
@@ -2142,12 +2142,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "4땡",
+   "hand": "사땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__4ddaeng__all__1.mp3",
-     "text": "사땡입니다! 훌륭해요!",
+     "text": "사땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -2155,7 +2155,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "bear_m",
    "files": [
     {
@@ -2168,7 +2168,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "bear_f",
    "files": [
     {
@@ -2181,7 +2181,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "tiger_m",
    "files": [
     {
@@ -2194,7 +2194,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "tiger_f",
    "files": [
     {
@@ -2207,7 +2207,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -2220,7 +2220,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -2233,7 +2233,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "dog_m",
    "files": [
     {
@@ -2246,7 +2246,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "dog_f",
    "files": [
     {
@@ -2259,12 +2259,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "5땡",
+   "hand": "오땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__5ddaeng__all__1.mp3",
-     "text": "오땡입니다! 훌륭해요!",
+     "text": "오땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -2272,7 +2272,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "bear_m",
    "files": [
     {
@@ -2285,7 +2285,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "bear_f",
    "files": [
     {
@@ -2298,7 +2298,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "tiger_m",
    "files": [
     {
@@ -2311,7 +2311,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "tiger_f",
    "files": [
     {
@@ -2324,7 +2324,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -2337,7 +2337,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -2350,7 +2350,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "dog_m",
    "files": [
     {
@@ -2363,7 +2363,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "dog_f",
    "files": [
     {
@@ -2376,12 +2376,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "6땡",
+   "hand": "육땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__6ddaeng__all__1.mp3",
-     "text": "육땡입니다! 훌륭해요!",
+     "text": "육땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -2389,7 +2389,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "bear_m",
    "files": [
     {
@@ -2402,7 +2402,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "bear_f",
    "files": [
     {
@@ -2415,7 +2415,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "tiger_m",
    "files": [
     {
@@ -2428,7 +2428,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "tiger_f",
    "files": [
     {
@@ -2441,7 +2441,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -2454,7 +2454,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -2467,7 +2467,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "dog_m",
    "files": [
     {
@@ -2480,7 +2480,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "dog_f",
    "files": [
     {
@@ -2493,12 +2493,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "7땡",
+   "hand": "칠땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__7ddaeng__all__1.mp3",
-     "text": "칠땡입니다! 훌륭해요!",
+     "text": "칠땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -2506,7 +2506,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "bear_m",
    "files": [
     {
@@ -2519,7 +2519,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "bear_f",
    "files": [
     {
@@ -2532,7 +2532,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "tiger_m",
    "files": [
     {
@@ -2545,7 +2545,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "tiger_f",
    "files": [
     {
@@ -2558,7 +2558,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -2571,7 +2571,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -2584,7 +2584,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "dog_m",
    "files": [
     {
@@ -2597,7 +2597,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "dog_f",
    "files": [
     {
@@ -2610,12 +2610,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "8땡",
+   "hand": "팔땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__8ddaeng__all__1.mp3",
-     "text": "팔땡입니다! 훌륭해요!",
+     "text": "팔땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -2623,7 +2623,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "bear_m",
    "files": [
     {
@@ -2636,7 +2636,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "bear_f",
    "files": [
     {
@@ -2649,7 +2649,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "tiger_m",
    "files": [
     {
@@ -2662,7 +2662,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "tiger_f",
    "files": [
     {
@@ -2675,7 +2675,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "rabbit_m",
    "files": [
     {
@@ -2688,7 +2688,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "rabbit_f",
    "files": [
     {
@@ -2701,7 +2701,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "dog_m",
    "files": [
     {
@@ -2714,7 +2714,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "dog_f",
    "files": [
     {
@@ -2727,12 +2727,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "9땡",
+   "hand": "구땡",
    "char": "all",
    "files": [
     {
      "file": "jokbo__9ddaeng__all__1.mp3",
-     "text": "구땡입니다! 훌륭해요!",
+     "text": "구땡!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -2849,7 +2849,7 @@
    "files": [
     {
      "file": "jokbo__gabo__all__1.mp3",
-     "text": "갑오입니다. 좋은 패예요.",
+     "text": "갑오!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -3793,7 +3793,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "bear_m",
    "files": [
     {
@@ -3806,7 +3806,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "bear_f",
    "files": [
     {
@@ -3819,7 +3819,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -3832,7 +3832,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -3845,7 +3845,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -3858,7 +3858,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -3871,7 +3871,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "dog_m",
    "files": [
     {
@@ -3884,7 +3884,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "dog_f",
    "files": [
     {
@@ -3897,12 +3897,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "1끗",
+   "hand": "한 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__1kkeut__all__1.mp3",
-     "text": "일끗입니다. 아쉬워요.",
+     "text": "한 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -3910,7 +3910,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "bear_m",
    "files": [
     {
@@ -3923,7 +3923,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "bear_f",
    "files": [
     {
@@ -3936,7 +3936,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -3949,7 +3949,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -3962,7 +3962,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -3975,7 +3975,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -3988,7 +3988,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "dog_m",
    "files": [
     {
@@ -4001,7 +4001,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "dog_f",
    "files": [
     {
@@ -4014,12 +4014,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "2끗",
+   "hand": "두 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__2kkeut__all__1.mp3",
-     "text": "이끗입니다.",
+     "text": "두 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -4027,7 +4027,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "bear_m",
    "files": [
     {
@@ -4040,7 +4040,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "bear_f",
    "files": [
     {
@@ -4053,7 +4053,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -4066,7 +4066,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -4079,7 +4079,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -4092,7 +4092,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -4105,7 +4105,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "dog_m",
    "files": [
     {
@@ -4118,7 +4118,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "dog_f",
    "files": [
     {
@@ -4131,12 +4131,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "3끗",
+   "hand": "세 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__3kkeut__all__1.mp3",
-     "text": "삼끗입니다.",
+     "text": "세 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -4144,7 +4144,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "bear_m",
    "files": [
     {
@@ -4157,7 +4157,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "bear_f",
    "files": [
     {
@@ -4170,7 +4170,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -4183,7 +4183,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -4196,7 +4196,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -4209,7 +4209,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -4222,7 +4222,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "dog_m",
    "files": [
     {
@@ -4235,7 +4235,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "dog_f",
    "files": [
     {
@@ -4248,12 +4248,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "4끗",
+   "hand": "네 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__4kkeut__all__1.mp3",
-     "text": "사끗입니다.",
+     "text": "네 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -4261,7 +4261,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "bear_m",
    "files": [
     {
@@ -4274,7 +4274,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "bear_f",
    "files": [
     {
@@ -4287,7 +4287,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -4300,7 +4300,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -4313,7 +4313,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -4326,7 +4326,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -4339,7 +4339,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "dog_m",
    "files": [
     {
@@ -4352,7 +4352,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "dog_f",
    "files": [
     {
@@ -4365,12 +4365,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "5끗",
+   "hand": "다섯 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__5kkeut__all__1.mp3",
-     "text": "오끗입니다.",
+     "text": "다섯 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -4378,7 +4378,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "bear_m",
    "files": [
     {
@@ -4391,7 +4391,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "bear_f",
    "files": [
     {
@@ -4404,7 +4404,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -4417,7 +4417,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -4430,7 +4430,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -4443,7 +4443,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -4456,7 +4456,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "dog_m",
    "files": [
     {
@@ -4469,7 +4469,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "dog_f",
    "files": [
     {
@@ -4482,12 +4482,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "6끗",
+   "hand": "여섯 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__6kkeut__all__1.mp3",
-     "text": "육끗입니다.",
+     "text": "여섯 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -4495,7 +4495,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "bear_m",
    "files": [
     {
@@ -4508,7 +4508,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "bear_f",
    "files": [
     {
@@ -4521,7 +4521,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -4534,7 +4534,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -4547,7 +4547,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -4560,7 +4560,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -4573,7 +4573,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "dog_m",
    "files": [
     {
@@ -4586,7 +4586,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "dog_f",
    "files": [
     {
@@ -4599,12 +4599,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "7끗",
+   "hand": "일곱 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__7kkeut__all__1.mp3",
-     "text": "칠끗입니다.",
+     "text": "일곱 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -4612,7 +4612,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "bear_m",
    "files": [
     {
@@ -4625,7 +4625,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "bear_f",
    "files": [
     {
@@ -4638,7 +4638,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "tiger_m",
    "files": [
     {
@@ -4651,7 +4651,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "tiger_f",
    "files": [
     {
@@ -4664,7 +4664,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "rabbit_m",
    "files": [
     {
@@ -4677,7 +4677,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "rabbit_f",
    "files": [
     {
@@ -4690,7 +4690,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "dog_m",
    "files": [
     {
@@ -4703,7 +4703,7 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "dog_f",
    "files": [
     {
@@ -4716,12 +4716,12 @@
   },
   {
    "when": "jokbo",
-   "hand": "8끗",
+   "hand": "여덟 끗",
    "char": "all",
    "files": [
     {
      "file": "jokbo__8kkeut__all__1.mp3",
-     "text": "팔끗입니다.",
+     "text": "여덟 끗!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -4838,7 +4838,7 @@
    "files": [
     {
      "file": "jokbo__mangtong__all__1.mp3",
-     "text": "망통입니다. 아쉬워요.",
+     "text": "망통!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }

@@ -94,6 +94,25 @@ func _initialize() -> void:
 	cal.align()
 	check(same(map.corners, rough) and not cal.can_undo_align(), "홀컵 맞추기에서는 정렬 안 함")
 
+	# 출발 원: 안쪽 끌기 = 옮기기, 가장자리 끌기 = 크기 (저장은 하지 않아요)
+	map = MatMapping.new(Vector2(1920, 1080))
+	cal.begin(map)
+	var start := map.start_circle()
+	var center := Vector2(start.x, start.y)
+	check(cal.grab_circle(map.mm_to_pixel(center)) and cal._circle_drag == "move", "원 가운데를 잡으면 옮기기")
+	cal.drag_circle(map.mm_to_pixel(center + Vector2(200, 100)))
+	var moved := map.start_circle()
+	check(near(Vector2(moved.x, moved.y), center + Vector2(200, 100)) and is_equal_approx(moved.z, start.z), "옮겨도 크기는 그대로")
+	var at := Vector2(moved.x, moved.y)
+	check(cal.grab_circle(map.mm_to_pixel(at + Vector2(moved.z, 0))) and cal._circle_drag == "size", "가장자리를 잡으면 크기")
+	cal.drag_circle(map.mm_to_pixel(at + Vector2(300, 0)))
+	check(absf(map.start_circle().z - 300.0) < 1.0, "반지름 300mm")
+	cal.drag_circle(map.mm_to_pixel(at + Vector2(5000, 0)))
+	check(is_equal_approx(map.start_circle().z, MatMapping.START_RADIUS_MAX), "너무 커지지 않음")
+	check(not cal.grab_circle(map.mm_to_pixel(Vector2(3000, 300))), "원 밖은 안 잡힘")
+	map.start_zone = {"x_mm": 900, "y_mm": 900, "radius_mm": 100}
+	check(is_equal_approx(map.start_circle().z, MatMapping.START_RADIUS_MAX), "직접 맞춘 원은 볼트래커 값에 안 덮여요")
+
 	cal.free()
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:

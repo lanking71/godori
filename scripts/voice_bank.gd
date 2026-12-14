@@ -3,7 +3,7 @@ extends Node
 ## AI 음성 멘트 담당이에요. (tools/make_voices.py 가 미리 만들어 둔 mp3 를 틀어 줘요)
 ##
 ## 쓰는 법:  voice_bank.say("turn", "bear_m")            → 곰돌이의 "내 차례" 멘트 중 하나를 무작위로
-##           voice_bank.say("jokbo", "bear_m", "38광땡")  → 곰돌이의 38광땡 멘트
+##           voice_bank.say("jokbo", "bear_m", "삼팔광땡")  → 곰돌이의 삼팔광땡 멘트
 ## 멘트를 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 false 를 돌려줘요.
 ##   false 이면 부르는 쪽이 예전 방식(Windows 음성, 효과음)을 쓰면 돼요.
 ##

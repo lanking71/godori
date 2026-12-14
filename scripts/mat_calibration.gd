@@ -15,6 +15,8 @@ extends Node2D
 ##   빨간 점 4개를 매트 네 모서리에 맞춰요.
 ##   1 = 왼쪽 위, 2 = 오른쪽 위, 3 = 오른쪽 아래, 4 = 왼쪽 아래 (golf_traker 화면 기준)
 ##
+## 출발 원(로고): 원 안쪽을 끌면 옮기고, 가장자리를 끌면 크기가 바뀌어요. 저장은 C.
+##
 ## 자동 정렬 (방법 1, 3 에서): 빨간 점을 얼추 맞춘 뒤 A 키나 "자동 정렬" 버튼을 누르면 반듯해져요.
 ## 바로 한 번 더 누르거나 Z 키를 누르면 정렬 전으로 되돌려요.
 
@@ -44,6 +46,12 @@ var _moved: Array[bool] = []
 ## 공 맞추기: 앞의 4개는 매트 모서리(보이지 않는 받침점), 그 뒤가 공 점이에요
 const BALL_ANCHORS := 4
 var _dragging := -1
+## 출발 원을 끄는 중인지: "" / "move" / "size"
+var _circle_drag := ""
+## 옮길 때 잡은 자리와 원 가운데의 차이 (mm)
+var _grab := Vector2.ZERO
+## 가장자리를 잡았다고 쳐주는 두께 (픽셀)
+const RIM_PX := 30.0
 ## 마지막 자동 정렬 바로 전 모습 (비어 있으면 되돌릴 것이 없어요)
 var _before_align := {}
 ## 정렬한 뒤 아직 아무것도 안 바꿨는지 (그러면 A 를 한 번 더 누를 때 되돌려요)
@@ -67,6 +75,7 @@ func _ready() -> void:
 ## 맞추기 시작: 홀컵을 받았으면 홀컵 맞추기, 아니면 공 맞추기
 func begin(map: MatMapping) -> void:
 	mapping = map
+	_circle_drag = ""
 	active = true
 	visible = true
 	_start_mode(Mode.HOLES if has_holes() else Mode.BALL)
@@ -147,9 +156,11 @@ func end() -> void:
 	active = false
 	visible = false
 	_dragging = -1
+	_circle_drag = ""
 	if mode == Mode.CORNERS:
 		mapping.set_corners(_points)
 	mapping.save()
+	mapping.save_start_circle()
 	finished.emit()
 
 
@@ -256,6 +267,33 @@ func drag_handle(index: int, pixel: Vector2) -> void:
 	queue_redraw()
 
 
+## 마우스로 출발 원을 잡아요. 가장자리 = 크기, 안쪽 = 옮기기. 잡았으면 true.
+func grab_circle(pixel: Vector2) -> bool:
+	var circle := mapping.start_circle()
+	var center := Vector2(circle.x, circle.y)
+	var mm := mapping.pixel_to_mm(pixel)
+	var px_per_mm := mapping.mm_to_pixel(center).distance_to(mapping.mm_to_pixel(center + Vector2(circle.z, 0))) / circle.z
+	var from_rim := (mm.distance_to(center) - circle.z) * px_per_mm
+	if from_rim > RIM_PX:
+		return false
+	_circle_drag = "size" if from_rim > -RIM_PX else "move"
+	_grab = mm - center
+	return true
+
+
+func drag_circle(pixel: Vector2) -> void:
+	if _circle_drag == "":
+		return
+	var circle := mapping.start_circle()
+	var center := Vector2(circle.x, circle.y)
+	var mm := mapping.pixel_to_mm(pixel)
+	if _circle_drag == "size":
+		mapping.set_start_circle(center, mm.distance_to(center))
+	else:
+		mapping.set_start_circle(mm - _grab, circle.z)
+	queue_redraw()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
@@ -265,11 +303,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dragging = _nearest_handle(point)
 			if _dragging != -1 and mode != Mode.CORNERS:
 				_moved[_dragging] = true
+			elif _dragging == -1:
+				grab_circle(point)  # 빨간 점이 먼저, 그다음 출발 원
 		else:
 			_dragging = -1
+			_circle_drag = ""
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _dragging != -1:
 		drag_handle(_dragging, get_canvas_transform().affine_inverse() * event.position)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _circle_drag != "":
+		drag_circle(get_canvas_transform().affine_inverse() * event.position)
 		get_viewport().set_input_as_handled()
 
 
@@ -300,6 +344,14 @@ func _draw() -> void:
 			Color(1, 1, 1, 0.25 if j % 5 else 0.9), 2.0, true)
 	var font := ThemeDB.fallback_font
 	var help := ""
+	# 출발 원: 노란 테두리와 설명
+	var circle := mapping.start_circle()
+	var ring := PackedVector2Array()
+	for i in range(97):
+		ring.append(mapping.mm_to_pixel(Vector2(circle.x, circle.y) + Vector2.from_angle(TAU * i / 96.0) * circle.z))
+	draw_polyline(ring, Color(1, 0.9, 0.3), 4.0, true)
+	draw_string(font, mapping.mm_to_pixel(Vector2(circle.x, circle.y + circle.z)) + Vector2(-200, 34),
+		"안쪽 끌기: 옮기기 · 테두리 끌기: 크기", HORIZONTAL_ALIGNMENT_CENTER, 400, 22, Color(1, 0.9, 0.4))
 	match mode:
 		Mode.BALL:
 			for i in range(BALL_ANCHORS):
