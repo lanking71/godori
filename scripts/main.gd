@@ -556,6 +556,7 @@ func _miss(what: String) -> void:
 	if game.is_finished:
 		# 마지막 사람이 기회를 다 써서 홀이 끝났어요 (결과 글자가 나와요)
 		_remove_taken_cards()
+		info_label.text = "낙장 %d번째! %s" % [count, info_label.text]
 		var flow := _flow_id
 		if _say_ai("miss_%d" % count, who_char, "", 0.6):
 			await voice_bank.line_finished  # 낙장 멘트를 다 듣고 홀 결과로 넘어가요
