@@ -9,6 +9,7 @@ extends Node
 ##   - RESULT : points 에 공이 지나간 길 전체가 있어요 (있으면 궤적을 정확하게 다시 그려요)
 ##              reason 이 STOP / HOLE_IN 이면 stop [x_mm, y_mm] 자리에 공이 멈춘 거예요
 ##              LOST 면 매트 밖으로 나간 거예요
+##   - 매트의 다른 공이 섞인 점은 ShotFilter 로 버리고, STATUS / RESULT 는 ShotLog 로 파일에 남겨요
 ##   - 명령은 보내지 않아요 (ALIGN, SET_ADDR 를 보내면 엔진 설정이 바뀔 수 있어서요)
 ##
 ## 반드시 InputSource 노드의 자식으로 넣어 주세요.
@@ -27,6 +28,12 @@ signal connection_changed(connected: bool, text: String)
 ## mm → 매트 화면 픽셀 번역기. main 이 넣어줘요.
 var mapping: MatMapping = MatMapping.new()
 
+## STATUS / RESULT 원본 줄을 남기는 기록장
+var shot_log := ShotLog.new()
+@export var log_enabled: bool = true
+## 튀는 점 거르기. 거리(mm)는 설정 파일의 [tracker] max_jump_mm 로 바꿔요.
+var filter := ShotFilter.new()
+
 var _tcp := StreamPeerTCP.new()
 var _buffer := PackedByteArray()
 var _connected := false
@@ -34,6 +41,12 @@ var _retry_timer := 0.0
 
 
 func _ready() -> void:
+	var jump = SettingsStore.get_value("tracker", "max_jump_mm", null)
+	if jump == null:
+		# 설정 파일에서 보고 고칠 수 있게 기본값을 적어 둬요
+		SettingsStore.set_values("tracker", {"max_jump_mm": ShotFilter.DEFAULT_MAX_JUMP})
+	elif (jump is float or jump is int) and jump > 0:
+		filter.max_jump = float(jump)
 	if enabled:
 		_connect_now()
 		# 처음 상태: 아직 연결 전이라는 것을 화면에 알려요
@@ -101,6 +114,8 @@ func handle_line(line: String) -> void:
 		push_warning("[golf_traker] 읽을 수 없는 메시지: %s" % line)
 		return
 	var input_source := get_parent() as InputSource
+	if log_enabled and msg.get("cmd", "") in ["STATUS", "RESULT"]:
+		shot_log.write(line)
 	match msg.get("cmd", ""):
 		"HELLO":
 			if msg.get("start_zone") is Dictionary:
@@ -129,14 +144,20 @@ func handle_line(line: String) -> void:
 			if msg.get("event", "") == "AUTO" and input_source:
 				input_source.report_notice("공이 준비됐어요. 퍼팅하세요!")
 		"STATUS":
+			if msg.get("state", "") in ["READY", "ARMED"]:
+				filter.reset()
 			if msg.get("state", "") == "TRACKING" and input_source:
 				var x = msg.get("x")
 				var y = msg.get("y")
 				if x != null and y != null:
-					var point := mapping.mm_to_pixel(Vector2(float(x), float(y)))
-					input_source.report_ball_moved(point, "golf_traker")
+					var taken := filter.push(Vector2(float(x), float(y)))
+					if taken.is_empty():
+						_note("버린 점 (%.0f, %.0f): 앞 점에서 %.0fmm 넘게 튐" % [float(x), float(y), filter.max_jump])
+					for mm in taken:
+						input_source.report_ball_moved(mapping.mm_to_pixel(mm), "golf_traker")
 		"TRACK":
 			if msg.get("event", "") == "START" and input_source:
+				filter.reset()
 				input_source.report_track_started("golf_traker")
 				input_source.report_notice("공이 굴러가요…")
 			elif msg.get("event", "") == "CANCEL" and input_source:
@@ -153,13 +174,20 @@ func handle_line(line: String) -> void:
 			if msg.has("result"):
 				return
 			_handle_result(msg, input_source)
+			filter.reset()
 
 
 func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 	if input_source == null:
 		return
-	var path := _result_points(msg)
-	if path.size() >= 2:
+	var raw := _result_points(msg)
+	var clean := ShotFilter.clean(raw, filter.max_jump)
+	if clean.size() < raw.size():
+		_note("RESULT 점 %d개 중 %d개를 버림" % [raw.size(), raw.size() - clean.size()])
+	if clean.size() >= 2:
+		var path := PackedVector2Array()
+		for point in clean:
+			path.append(mapping.mm_to_pixel(point))
 		input_source.report_ball_path(path, "golf_traker")
 	var reason: String = msg.get("reason", "")
 	if reason == "LOST":
@@ -170,10 +198,22 @@ func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 		push_warning("[golf_traker] 멈춘 자리가 없는 RESULT: %s" % str(msg))
 		return
 	var mm := Vector2(float(stop[0]), float(stop[1]))
+	# 멈춘 자리가 걸러낸 궤적 끝에서 너무 멀면 다른 공이에요 → 궤적 끝을 써요. (홀인은 컵 자리를 믿어요)
+	var trail := clean if not clean.is_empty() else filter.accepted
+	if reason != "HOLE_IN" and not trail.is_empty() and trail[-1].distance_to(mm) > filter.max_jump:
+		_note("멈춘 자리 (%.0f, %.0f) 대신 궤적 끝 (%.0f, %.0f) 을 씀" % [mm.x, mm.y, trail[-1].x, trail[-1].y])
+		mm = trail[-1]
 	input_source.report_ball_stop(mapping.mm_to_pixel(mm), "golf_traker", mm)
 
 
-## RESULT 의 points ([x, y, t, dist, speed] 목록)를 매트 화면 좌표 목록으로 바꿔요.
+## 걸러낸 일을 화면(출력 창)과 기록 파일에 남겨요.
+func _note(text: String) -> void:
+	print("[golf_traker] " + text)
+	if log_enabled:
+		shot_log.write("# " + text)
+
+
+## RESULT 의 points ([x, y, t, dist, speed] 목록)를 매트 mm 목록으로 바꿔요.
 func _result_points(msg: Dictionary) -> PackedVector2Array:
 	var path := PackedVector2Array()
 	var points = msg.get("points")
@@ -187,5 +227,5 @@ func _result_points(msg: Dictionary) -> PackedVector2Array:
 		yi = fields.find("y")
 	for p in points:
 		if p is Array and p.size() > maxi(xi, yi) and p[xi] != null and p[yi] != null:
-			path.append(mapping.mm_to_pixel(Vector2(float(p[xi]), float(p[yi]))))
+			path.append(Vector2(float(p[xi]), float(p[yi])))
 	return path

@@ -11,6 +11,7 @@
   hole         → 홀컵에 들어감 (HOLE_IN)
   lost         → 매트 밖으로 나감 (LOST)
   cancel       → 자리만 고침 (TRACK CANCEL, 결과 없음)
+  other 2 2    → 2줄 2칸으로 굴러갔는데, 끝에 매트의 다른 공이 잡힘 (궤적 끝과 stop 이 다른 공 자리)
   q            → 끝내기
 
 ※ 위치는 모두 매트 mm 라서, Godot 에서 매트 좌표 맞추기(C 키)를 해도 그대로 맞아요.
@@ -140,7 +141,11 @@ def read_loop(sock: socket.socket) -> None:
     print("\n  [접속 끊김]")
 
 
-def putt(stop_mm, reason: str = "STOP", hole=None) -> None:
+# "다른 공" 이 놓여 있는 자리 (매트 mm)
+OTHER_BALL_MM = (1500.0, 300.0)
+
+
+def putt(stop_mm, reason: str = "STOP", hole=None, other=None) -> None:
     """공 놓기 → 퍼팅 → 굴러감 → 결과 순서로 메시지를 보내요."""
     sx, sy = START_ZONE["x_mm"], START_ZONE["y_mm"]
     broadcast({"cmd": "INIT", "event": "AUTO", "x": sx, "y": sy})
@@ -171,6 +176,14 @@ def putt(stop_mm, reason: str = "STOP", hole=None) -> None:
         if i == 4:
             broadcast({"cmd": "TRACK", "event": "LAUNCH", "speed": 1500.0, "angle": 0.0})
         time.sleep(1 / 30)
+    if other:
+        # 진짜 볼트래커처럼: 멈출 때 검출이 다른 공으로 옮겨 가서 STATUS·points·stop 이 모두 그 자리가 돼요
+        for i in range(1, 31):
+            broadcast(status("TRACKING", other[0], other[1]))
+            if i >= 2:
+                path.append([other[0], other[1], round((steps + i) / 30, 3)])
+            time.sleep(1 / 30)
+        tx, ty = other
     broadcast(status("FINISHED"))
     distance = (dx ** 2 + dy ** 2) ** 0.5
     broadcast({"cmd": "RESULT", "reason": reason, "hole": hole, "ts": now_ms(),
@@ -203,6 +216,8 @@ def main() -> None:
                 putt(None, "LOST")
             elif line == "cancel":
                 putt(None, "CANCEL")
+            elif len(parts) == 3 and parts[0] == "other":
+                putt(card_center_mm(int(parts[1]), int(parts[2])), other=OTHER_BALL_MM)
             elif len(parts) == 3 and parts[0] == "mm":
                 putt((float(parts[1]), float(parts[2])))
             elif len(parts) == 2:
