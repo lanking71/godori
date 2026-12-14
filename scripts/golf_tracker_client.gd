@@ -43,6 +43,8 @@ var _retry_timer := 0.0
 func _ready() -> void:
 	filter.max_jump = _setting_mm("max_jump_mm", ShotFilter.DEFAULT_MAX_JUMP)
 	filter.near = _setting_mm("near_mm", ShotFilter.DEFAULT_NEAR)
+	if log_enabled:
+		shot_log.open()  # 켜자마자 파일을 만들어요 (볼트래커가 없어도 첫 줄은 남아요)
 	if enabled:
 		_connect_now()
 		# 처음 상태: 아직 연결 전이라는 것을 화면에 알려요
@@ -75,6 +77,7 @@ func _process(delta: float) -> void:
 	if status == StreamPeerTCP.STATUS_CONNECTED:
 		if not _connected:
 			_connected = true
+			_log_only("# 볼트래커 연결됨 (%s:%d)" % [host, port])
 			connection_changed.emit(true, "golf_traker 연결됨 (%s:%d)" % [host, port])
 		_read_available()
 	elif status == StreamPeerTCP.STATUS_CONNECTING:
@@ -82,6 +85,7 @@ func _process(delta: float) -> void:
 	else:
 		if _connected:
 			_connected = false
+			_log_only("# 볼트래커 연결 끊김")
 			connection_changed.emit(false, "golf_traker 연결 끊김. 다시 접속하는 중…")
 		_retry_timer -= delta
 		if _retry_timer <= 0.0:
@@ -120,8 +124,8 @@ func handle_line(line: String) -> void:
 		push_warning("[golf_traker] 읽을 수 없는 메시지: %s" % line)
 		return
 	var input_source := get_parent() as InputSource
-	if log_enabled and msg.get("cmd", "") in ["STATUS", "RESULT"]:
-		shot_log.write(line)
+	if msg.get("cmd", "") in ["STATUS", "RESULT"]:
+		_log_only(line)
 	match msg.get("cmd", ""):
 		"HELLO":
 			if msg.get("start_zone") is Dictionary:
@@ -217,8 +221,12 @@ func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 ## 걸러낸 일을 화면(출력 창)과 기록 파일에 남겨요.
 func _note(text: String) -> void:
 	print("[golf_traker] " + text)
+	_log_only("# " + text)
+
+
+func _log_only(line: String) -> void:
 	if log_enabled:
-		shot_log.write("# " + text)
+		shot_log.write(line)
 
 
 ## RESULT 의 points ([x, y, t, dist, speed] 목록)를 매트 mm 목록으로 바꿔요.

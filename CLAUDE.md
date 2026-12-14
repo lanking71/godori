@@ -73,7 +73,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `control_window.gd` | 터치 모니터 창 |
 | `input_source.gd`, `golf_tracker_client.gd`, `mouse_simulator.gd` | 공 위치 받기 (볼트래커 또는 마우스) |
 | `mat_mapping.gd`, `mat_calibration.gd` | 매트 mm → 화면 픽셀 바꾸기, C 키 맞추기 |
-| `shot_filter.gd`, `shot_log.gd` | 매트의 다른 공 점 걸러내기(방향·속도로 다음 자리 예상, `[tracker] near_mm` 40 / `max_jump_mm` 300), STATUS/RESULT 원본 줄을 `settings/logs/궤적_날짜.txt` 에 남기기 |
+| `shot_filter.gd`, `shot_log.gd` | 매트의 다른 공 점 걸러내기(방향·속도로 다음 자리 예상, `[tracker] near_mm` 40 / `max_jump_mm` 300), STATUS/RESULT 원본 줄을 `settings/logs/track_YYYYMMDD.txt` 에 남기기(첫 줄 = 버전·시작 시각·경로, F2 에 상태, 실패하면 모니터 경고). 새로 내보낼 때 `game_version.gd` 의 `VERSION` 을 올려요 |
 | `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
 | `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
 | `settings_store.gd` | 설정 저장 상자 (저장 위치 정하기, 예전 설정 옮기기, 깨진 파일 복구, 백업/되돌리기) |

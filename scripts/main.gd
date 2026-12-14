@@ -188,6 +188,7 @@ func _ready() -> void:
 	input_source.ball_moved.connect(func(point, _s): ball_trail.add_point(point))
 	input_source.ball_path.connect(func(path, _s): ball_trail.finish(path))
 	input_source.ball_track_cancelled.connect(func(_s): ball_trail.clear())
+	_setup_log_warning.call_deferred()
 	reveal_spot.reveal_finished.connect(_on_reveal_finished)
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
@@ -616,7 +617,32 @@ func _note_stop_result(text: String) -> void:
 
 func _update_tracker_label() -> void:
 	tracker_label.text = _tracker_text + ("" if _stop_line == "" else "\n" + _stop_line)
-	settings_menu.set_status(tracker_label.text)  # 아래 글씨를 숨겨도 설정 메뉴에서 볼 수 있어요
+	# 아래 글씨를 숨겨도 설정 메뉴에서 볼 수 있어요 (궤적 기록 상태와 파일 경로도)
+	settings_menu.set_status("%s\n%s\n게임 버전 %s" % [tracker_label.text, tracker_client.shot_log.status_text(), GameVersion.text()])
+
+
+## 궤적 기록을 못 하면 모니터 맨 위에 작게 알려요
+var _log_warning := Label.new()
+
+
+func _setup_log_warning() -> void:
+	_log_warning.add_theme_font_size_override("font_size", 20)
+	_log_warning.add_theme_color_override("font_color", Color(1, 0.75, 0.3))
+	_log_warning.add_theme_constant_override("outline_size", 6)
+	_log_warning.add_theme_color_override("font_outline_color", Color.BLACK)
+	_log_warning.position = Vector2(12, 4)
+	var layer := CanvasLayer.new()  # 시작 화면의 어두운 막보다 위에
+	layer.layer = 100
+	add_child(layer)
+	layer.add_child(_log_warning)
+	tracker_client.shot_log.status_changed.connect(_show_log_status)
+	_show_log_status()
+
+
+func _show_log_status() -> void:
+	_log_warning.visible = not tracker_client.shot_log.ok
+	_log_warning.text = "⚠ 궤적 기록 실패 (F2 에서 파일 경로를 확인해 주세요)"
+	_update_tracker_label()
 
 
 ## C 키: 매트 좌표 맞추기를 켜고 끄기
