@@ -49,6 +49,7 @@ func reveal(source: Card, owner_name: String, character_id := "") -> void:
 	card.is_special = source.is_special
 	card.card_name = source.card_name
 	card.image_path = source.image_path
+	card.gwang_size = Card.GWANG_SIZE_BIG
 	add_child(card)
 	card.show_face_up()
 	_current = card

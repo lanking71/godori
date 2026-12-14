@@ -27,6 +27,11 @@ const BACK_IMAGE_PATH := "res://assets/cards/back.png"
 const GWANG_MARK_PATH := "res://assets/ui/gwang_mark.png"
 ## 광 패의 그림 이름. (11월·12월 패는 지금 게임에 없지만, 넣게 되면 같이 붙어요)
 const GWANG_IMAGES := ["01_1", "03_1", "08_1", "11_1", "12_1"]
+## 光 표시 지름 (패 폭에 대한 비율). 작은 패(매트, 점수판, 족보 보기)는 잘 보이게 크게, 모니터 큰 패는 작게.
+const GWANG_SIZE_SMALL := 1.0 / 3.0
+const GWANG_SIZE_BIG := 0.2
+## 이 패에 쓸 光 표시 크기. 큰 패를 만드는 곳은 add_child 하기 전에 GWANG_SIZE_BIG 으로 바꿔요.
+var gwang_size := GWANG_SIZE_SMALL
 
 ## 카드의 원래 크기 배율. 매트 크기에 맞춰 Deck 이 정해줘요. (뒤집기 연출이 여기로 돌아와요)
 var base_scale := Vector2.ONE
@@ -63,7 +68,7 @@ func _load_images() -> void:
 		art.visible = true
 		month_label.visible = false
 		name_label.visible = false
-	add_gwang_mark(art if front_texture else front, image_path)
+	add_gwang_mark(art if front_texture else front, image_path, gwang_size)
 	var back_texture := _load_texture(BACK_IMAGE_PATH)
 	if back_texture:
 		back_art.texture = back_texture
@@ -78,7 +83,7 @@ static func is_gwang_image(path: String) -> bool:
 ## 패 그림(card_face) 위 왼쪽 아래 구석에 光 표시를 얹어요. 광이 아니면 숨겨요.
 ## 그림 파일은 안 고치고 위에 그려요. 패의 자식이라서 같이 움직이고 같이 커져요.
 ## 매트 패, 모니터 큰 패, 족보 연출, 족보 보기, 점수판이 모두 이 함수를 써요.
-static func add_gwang_mark(card_face: Control, path: String) -> void:
+static func add_gwang_mark(card_face: Control, path: String, diameter := GWANG_SIZE_SMALL) -> void:
 	var mark := card_face.get_node_or_null("GwangMark") as TextureRect
 	if not is_gwang_image(path) or not ResourceLoader.exists(GWANG_MARK_PATH):
 		if mark:
@@ -92,8 +97,7 @@ static func add_gwang_mark(card_face: Control, path: String) -> void:
 		mark.stretch_mode = TextureRect.STRETCH_SCALE
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 작아도 매끈하게
-		# 패 크기에 대한 비율로 놓아요: 지름 = 패 폭의 1/5, 빨간 테두리 안쪽 왼쪽 아래
-		var diameter := 0.2
+		# 패 크기에 대한 비율로 놓아요: 지름 = 패 폭 × diameter, 빨간 테두리 안쪽 왼쪽 아래
 		mark.anchor_left = 0.07
 		mark.anchor_right = 0.07 + diameter
 		mark.anchor_bottom = 0.955

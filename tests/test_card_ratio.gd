@@ -27,7 +27,7 @@ func _init() -> void:
 	quit(1 if failed > 0 else 0)
 
 
-## 光 표시: 1·3·8월 광에만, 패 폭의 1/5 크기의 동그라미로
+## 光 표시: 1·3·8월 광에만, 작은 패는 패 폭의 1/3, 큰 패는 1/5 크기의 동그라미로
 func _test_gwang_mark() -> void:
 	var marked: Array = []
 	var scene := load("res://scenes/card.tscn")
@@ -40,12 +40,20 @@ func _test_gwang_mark() -> void:
 		var mark := card.find_child("GwangMark", true, false) as TextureRect
 		if mark != null and mark.visible:
 			marked.append(str(info["image_path"]).get_file())
-			_report(absf(mark.size.x - Card.CARD_SIZE.x * 0.2) < 0.5 and absf(mark.size.x - mark.size.y) < 0.5,
-				"光 표시는 패 폭의 1/5 동그라미 %s" % str(mark.size))
-			_report(mark.position.x < Card.CARD_SIZE.x * 0.3 and mark.position.y > Card.CARD_SIZE.y * 0.7, "光 표시는 왼쪽 아래")
+			_report(absf(mark.size.x - Card.CARD_SIZE.x / 3.0) < 0.5 and absf(mark.size.x - mark.size.y) < 0.5,
+				"작은 패의 光 표시는 패 폭의 1/3 동그라미 %s" % str(mark.size))
+			_report(mark.position.x < Card.CARD_SIZE.x * 0.3 and mark.position.y > Card.CARD_SIZE.y * 0.65, "光 표시는 왼쪽 아래")
 		card.queue_free()
 	marked.sort()
 	_report(marked == ["01_1.png", "03_1.png", "08_1.png"], "光 표시가 붙은 패: %s" % str(marked))
+	var big: Card = scene.instantiate()
+	big.image_path = CardData.IMAGE_DIR + "08_1.png"
+	big.gwang_size = Card.GWANG_SIZE_BIG
+	root.add_child(big)
+	await process_frame
+	var big_mark := big.find_child("GwangMark", true, false) as TextureRect
+	_report(absf(big_mark.size.x - Card.CARD_SIZE.x * 0.2) < 0.5, "큰 패의 光 표시는 1/5 그대로 %s" % str(big_mark.size))
+	big.queue_free()
 
 
 ## fit_scale: 원래 비율을 지키면서 자리 안에 들어가는 가장 큰 배율 하나

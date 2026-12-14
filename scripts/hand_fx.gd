@@ -390,7 +390,7 @@ func _make_card(info: Dictionary) -> Control:
 		text.add_theme_font_size_override("font_size", 28)
 		text.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1))
 		front.add_child(text)
-	Card.add_gwang_mark(front, path)
+	Card.add_gwang_mark(front, path, Card.GWANG_SIZE_BIG)
 
 	var shine := ColorRect.new()
 	shine.name = "Shine"
