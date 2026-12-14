@@ -23,6 +23,11 @@ const HALF_FLIP_TIME := 0.15
 ## 뒷면 그림 파일. 없으면 테두리 있는 녹색 뒷면을 보여줘요.
 const BACK_IMAGE_PATH := "res://assets/cards/back.png"
 
+## 광 패에 붙이는 "光" 표시 (빨간 동그라미 + 흰 글씨)
+const GWANG_MARK_PATH := "res://assets/ui/gwang_mark.png"
+## 광 패의 그림 이름. (11월·12월 패는 지금 게임에 없지만, 넣게 되면 같이 붙어요)
+const GWANG_IMAGES := ["01_1", "03_1", "08_1", "11_1", "12_1"]
+
 ## 카드의 원래 크기 배율. 매트 크기에 맞춰 Deck 이 정해줘요. (뒤집기 연출이 여기로 돌아와요)
 var base_scale := Vector2.ONE
 ## 지금 앞면이 보이는지
@@ -58,11 +63,43 @@ func _load_images() -> void:
 		art.visible = true
 		month_label.visible = false
 		name_label.visible = false
+	add_gwang_mark(art if front_texture else front, image_path)
 	var back_texture := _load_texture(BACK_IMAGE_PATH)
 	if back_texture:
 		back_art.texture = back_texture
 		back_art.visible = true
 		back_mark.visible = false
+
+
+static func is_gwang_image(path: String) -> bool:
+	return path.get_file().get_basename() in GWANG_IMAGES
+
+
+## 패 그림(card_face) 위 왼쪽 아래 구석에 光 표시를 얹어요. 광이 아니면 숨겨요.
+## 그림 파일은 안 고치고 위에 그려요. 패의 자식이라서 같이 움직이고 같이 커져요.
+## 매트 패, 모니터 큰 패, 족보 연출, 족보 보기, 점수판이 모두 이 함수를 써요.
+static func add_gwang_mark(card_face: Control, path: String) -> void:
+	var mark := card_face.get_node_or_null("GwangMark") as TextureRect
+	if not is_gwang_image(path) or not ResourceLoader.exists(GWANG_MARK_PATH):
+		if mark:
+			mark.visible = false
+		return
+	if mark == null:
+		mark = TextureRect.new()
+		mark.name = "GwangMark"
+		mark.texture = load(GWANG_MARK_PATH)
+		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mark.stretch_mode = TextureRect.STRETCH_SCALE
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 작아도 매끈하게
+		# 패 크기에 대한 비율로 놓아요: 지름 = 패 폭의 1/5, 빨간 테두리 안쪽 왼쪽 아래
+		var diameter := 0.2
+		mark.anchor_left = 0.07
+		mark.anchor_right = 0.07 + diameter
+		mark.anchor_bottom = 0.955
+		mark.anchor_top = 0.955 - diameter * CARD_SIZE.x / CARD_SIZE.y
+		card_face.add_child(mark)
+	mark.visible = true
 
 
 static func _load_texture(path: String) -> Texture2D:

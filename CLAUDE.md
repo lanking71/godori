@@ -66,7 +66,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `main.gd` | 전체 진행, 키보드 입력 |
 | `game_manager.gd` | 게임 규칙 (차례, 빗나감 3번) |
 | `hand_evaluator.gd`, `house_rules.gd` | 족보 계산, 집마다 다른 규칙 |
-| `deck.gd`, `card.gd`, `card_data.gd` | 패 배치(4줄 × 5칸, 90° 돌림), 패 돌리기 연출, 뒤집기 |
+| `deck.gd`, `card.gd`, `card_data.gd` | 패 배치(4줄 × 5칸, 90° 돌림), 패 돌리기 연출, 뒤집기. 광 패의 "光" 표시는 `Card.add_gwang_mark` (`assets/ui/gwang_mark.png`). 패 그림을 새로 보여 주는 곳을 만들면 이 함수도 불러요 |
 | `mat_window.gd`, `mat_view.gd` | 프로젝터 창. 출발 원 로고(`assets/ui/start_logo.png`)는 `mat_view.gd`, 위치·크기는 `MatMapping.start_circle()` (C 맞추기에서 끌어 바꾸고 SettingsStore `mat`/`start_circle`). 공 멈춤 십자는 K 를 켰을 때만 |
 | `control_window.gd` | 터치 모니터 창 |
 | `input_source.gd`, `golf_tracker_client.gd`, `mouse_simulator.gd` | 공 위치 받기 (볼트래커 또는 마우스) |

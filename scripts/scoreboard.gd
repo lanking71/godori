@@ -152,12 +152,14 @@ func _set_thumb(thumb: Control, card) -> void:
 	var style: StyleBoxFlat = thumb.get_theme_stylebox("panel")
 	if card == null:
 		picture.texture = null
+		Card.add_gwang_mark(picture, "")
 		text.text = ""
 		style.bg_color = Color(0, 0, 0, 0.35)
 		return
 	var path: String = card.image_path
 	picture.texture = load(path) if path != "" and ResourceLoader.exists(path) else null
 	text.text = "" if picture.texture else "%d월" % card.month
+	Card.add_gwang_mark(picture, path)
 	style.bg_color = Color(0.98, 0.95, 0.88)
 
 

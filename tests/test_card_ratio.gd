@@ -20,10 +20,32 @@ func _init() -> void:
 	_test_fit_scale()
 	_test_deck_layouts()
 	await _test_flip_keeps_ratio()
+	await _test_gwang_mark()
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")
 	quit(1 if failed > 0 else 0)
+
+
+## 光 표시: 1·3·8월 광에만, 패 폭의 1/5 크기의 동그라미로
+func _test_gwang_mark() -> void:
+	var marked: Array = []
+	var scene := load("res://scenes/card.tscn")
+	for info in CardData.all_cards():
+		var card: Card = scene.instantiate()
+		card.month = info["month"]
+		card.image_path = info["image_path"]
+		root.add_child(card)
+		await process_frame
+		var mark := card.find_child("GwangMark", true, false) as TextureRect
+		if mark != null and mark.visible:
+			marked.append(str(info["image_path"]).get_file())
+			_report(absf(mark.size.x - Card.CARD_SIZE.x * 0.2) < 0.5 and absf(mark.size.x - mark.size.y) < 0.5,
+				"光 표시는 패 폭의 1/5 동그라미 %s" % str(mark.size))
+			_report(mark.position.x < Card.CARD_SIZE.x * 0.3 and mark.position.y > Card.CARD_SIZE.y * 0.7, "光 표시는 왼쪽 아래")
+		card.queue_free()
+	marked.sort()
+	_report(marked == ["01_1.png", "03_1.png", "08_1.png"], "光 표시가 붙은 패: %s" % str(marked))
 
 
 ## fit_scale: 원래 비율을 지키면서 자리 안에 들어가는 가장 큰 배율 하나

@@ -163,6 +163,7 @@ func _card_image(path: String) -> TextureRect:
 	img.stretch_mode = TextureRect.STRETCH_SCALE
 	if ResourceLoader.exists(path):
 		img.texture = load(path)
+	Card.add_gwang_mark(img, path)
 	return img
 
 
