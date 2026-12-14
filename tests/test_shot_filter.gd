@@ -24,7 +24,8 @@ func _run() -> void:
 	_test_filter()
 	_test_prediction()
 	await _test_client(tmp)
-	SettingsStore._remove_dir(tmp)
+	await process_frame  # 기록 파일이 닫힌 뒤에 지워요
+	_remove_all(tmp)
 	SettingsStore.reset()
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
@@ -149,3 +150,12 @@ func _test_client(tmp: String) -> void:
 	check(text.contains("# 멈춘 자리"), "고친 내용도 남아요")
 	check(not text.contains('"TRACK"'), "다른 메시지는 안 남겨요")
 	source.queue_free()
+
+
+## 시험용 폴더를 안쪽까지 모두 지워요.
+func _remove_all(path: String) -> void:
+	for sub in DirAccess.get_directories_at(path):
+		_remove_all(path.path_join(sub))
+	for file in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file))
+	DirAccess.remove_absolute(path)

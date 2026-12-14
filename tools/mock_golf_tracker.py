@@ -30,28 +30,38 @@ MAT_W_MM, MAT_H_MM = 4420, 1920
 START_ZONE = {"x_mm": 375.2, "y_mm": 956.4, "radius_mm": 150.0}
 HOLES = [{"id": 1, "x_mm": 4257.0, "y_mm": 996.0}]
 
-# Godot 카드 배치 (scripts/deck.gd 의 fit_to_mat 과 같은 계산). 모두 매트 위 mm 예요.
-# + / - 키(패 크기)는 카드 가운데 위치를 바꾸지 않아서, 여기는 고칠 필요가 없어요.
-MAX_CARD_MM = (420, 300)
-GAP_RATIO = (0.4, 1 / 3)
-EDGE_MARGIN_RATIO = 0.05
+# Godot 아마 난이도의 패 배치 (scripts/deck.gd 의 play_region + _fill_region 과 같은 계산, 매트 mm)
+# 프로·투어는 패가 작고 간격이 달라서 줄/칸 입력이 조금 어긋날 수 있어요. 그때는 mm 입력을 쓰세요.
 START_CLEARANCE_MM = 300
+EDGE_MARGIN_RATIO = 0.05
 RIGHT_MARGIN_RATIO = 0.03
-SPREAD = 0.75  # Godot 에서 [ / ] 키로 간격을 바꿨으면 여기도 같게 바꿔 주세요 (deck.cfg 의 card_spread)
+HOLE_REACH_MM = 54 + 40
+AMA_GAP_MM = (15, 32)  # settings 의 ama_gap_x_mm / ama_gap_y_mm
 ROWS, COLUMNS = 4, 5
 
 
-def card_layout() -> tuple[tuple[float, float], tuple[float, float]]:
-    """(카드 크기, 간격) mm 를 계산해요."""
-    aspect = MAX_CARD_MM[0] / MAX_CARD_MM[1]
-    usable_h = MAT_H_MM * (1 - 2 * EDGE_MARGIN_RATIO)
-    height = min(usable_h / (ROWS + (ROWS - 1) * GAP_RATIO[1]), MAX_CARD_MM[1])
-    zone_right = START_ZONE["x_mm"] + START_ZONE["radius_mm"]
-    usable_w = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO) - zone_right - START_CLEARANCE_MM
-    if usable_w > 0:
-        height = min(height, usable_w / (COLUMNS * aspect + (COLUMNS - 1) * GAP_RATIO[0]))
-    # 카드 자리(가운데 위치)는 100% 크기로 계산해요. (+ / - 키는 카드 그림 크기만 바꿔요)
-    return (height * aspect, height), (height * GAP_RATIO[0], height * GAP_RATIO[1])
+def play_region() -> tuple[float, float, float, float]:
+    """패를 놓는 네모 (왼쪽, 위, 오른쪽, 아래) mm"""
+    left = min(START_ZONE["x_mm"] + START_ZONE["radius_mm"], MAT_W_MM * 0.35) + START_CLEARANCE_MM
+    right, top = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO), MAT_H_MM * EDGE_MARGIN_RATIO
+    bottom = MAT_H_MM * (1 - EDGE_MARGIN_RATIO)
+    middle_right, rightmost = None, None
+    for hole in HOLES:
+        x, y = hole["x_mm"], hole["y_mm"]
+        if x < left:
+            continue
+        rightmost = x if rightmost is None else max(rightmost, x)
+        if y < MAT_H_MM * 0.3:
+            top = max(top, y + HOLE_REACH_MM)
+        elif y > MAT_H_MM * 0.7:
+            bottom = min(bottom, y - HOLE_REACH_MM)
+        elif x > MAT_W_MM * 0.6:
+            middle_right = x - HOLE_REACH_MM if middle_right is None else min(middle_right, x - HOLE_REACH_MM)
+    if middle_right is not None:
+        right = min(right, middle_right)
+    elif rightmost is not None and rightmost > MAT_W_MM * 0.6:
+        right = min(right, rightmost - HOLE_REACH_MM)
+    return left, top, right, bottom
 
 
 clients: list[socket.socket] = []
@@ -59,18 +69,17 @@ lock = threading.Lock()
 
 
 def card_center_mm(row: int, column: int) -> tuple[float, float]:
-    """줄/칸 카드 가운데 위치를 매트 mm 로 계산해요 (Deck.card_center_mm 과 같은 계산)."""
-    card, gap = card_layout()
-    block_w = COLUMNS * card[0] + (COLUMNS - 1) * gap[0]
-    block_h = ROWS * card[1] + (ROWS - 1) * gap[1]
-    first_x = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO) - block_w + card[0] / 2
-    first_y = (MAT_H_MM - block_h) / 2 + card[1] / 2
-    full_x = first_x + (column - 1) * (card[0] + gap[0])
-    full_y = first_y + (row - 1) * (card[1] + gap[1])
-    # 간격 배율: 묶음 가운데 쪽으로 모아요
-    center_x = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO) - block_w / 2
-    center_y = MAT_H_MM / 2
-    return (center_x + (full_x - center_x) * SPREAD, center_y + (full_y - center_y) * SPREAD)
+    """줄/칸 카드 가운데 위치를 매트 mm 로 계산해요."""
+    left, top, right, bottom = play_region()
+    aspect = 220 / 140  # 눕힌 패의 가로 / 세로
+    width = min((right - left - (COLUMNS - 1) * AMA_GAP_MM[0]) / COLUMNS,
+                (bottom - top - (ROWS - 1) * AMA_GAP_MM[1]) / ROWS * aspect)
+    height = width / aspect
+    pitch_x, pitch_y = width + AMA_GAP_MM[0], height + AMA_GAP_MM[1]
+    center_x = right - ((COLUMNS - 1) * pitch_x + width) / 2
+    center_y = (top + bottom) / 2
+    return (center_x + (column - 1 - (COLUMNS - 1) / 2) * pitch_x,
+            center_y + (row - 1 - (ROWS - 1) / 2) * pitch_y)
 
 
 def now_ms() -> int:

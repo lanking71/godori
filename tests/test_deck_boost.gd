@@ -50,17 +50,59 @@ func check_clean(deck: Deck, label: String) -> void:
 	check(is_equal_approx(c.scale.x, c.scale.y), label + ": 패 비율 그대로")
 
 
+## 화면에 그려진 i 번째 패의 네모 (픽셀). 패는 90도 눕혀 있어요.
+func drawn(deck: Deck, i: int) -> Rect2:
+	var size := Vector2(Card.CARD_SIZE.y, Card.CARD_SIZE.x) * deck.cards[i].base_scale.x
+	return Rect2(deck.cards[i].position - size / 2.0, size)
+
+
+func holes_around() -> Array:
+	var list := []
+	for at in [Vector2(1900, 150), Vector2(3000, 200), Vector2(4000, 150), Vector2(1900, 1770),
+			Vector2(3000, 1720), Vector2(4000, 1770), Vector2(4250, 960)]:
+		list.append({"id": list.size() + 11, "x_mm": at.x, "y_mm": at.y})
+	return list
+
+
 func _initialize() -> void:
-	# 아마: 배율 1.0 일 때보다 딱 1.3배, 다른 난이도는 그대로
-	var ama := make(0, 0.8)
-	var plain := make(0, 0.8)
-	plain.level_boosts[0] = 1.0
-	plain.relayout()
-	check(is_equal_approx(ama.applied_boost, 1.3), "아마 1.3배 (%f)" % ama.applied_boost)
-	check(ama.card_mm.is_equal_approx(plain.card_mm * 1.3), "패 크기 1.3배")
-	check(absf(ama.cards[0].scale.x / plain.cards[0].scale.x - 1.3) < 0.001, "화면에서도 1.3배")
-	check(ama.boost_note() == "", "다 들어가면 안내 없음")
-	check_clean(ama, "아마")
+	# 아마: 영역을 꽉 채우고 틈은 설정값, 패 비율 그대로
+	for holes in [[], holes_around()]:
+		var label := "아마 홀 %d개" % holes.size()
+		var ama := make(0, 0.8, Vector2(4420, 1920), holes)
+		var region := ama.play_region()
+		var all := rect(ama, 0).merge(rect(ama, 19))
+		check(region.grow(0.5).encloses(all), label + ": 패 영역 안")
+		check(absf(all.size.y - region.size.y) < 1.0 or absf(all.size.x - region.size.x) < 1.0, label + ": 꽉 채움")
+		check(absf(all.get_center().y - region.get_center().y) < 0.5, label + ": 위아래 가운데")
+		var gap_x := drawn(ama, 1).position.x - drawn(ama, 0).end.x
+		var gap_y := drawn(ama, 5).position.y - drawn(ama, 0).end.y
+		var px := ama.mapping.mm_size_to_pixel(all.get_center(), Vector2(100, 100)) / 100.0
+		check(absf(gap_x / px.x - 15.0) < 1.0 and absf(gap_y / px.y - 32.0) < 1.0,
+			"%s: 화면 틈 가로 %.1f 세로 %.1f mm" % [label, gap_x / px.x, gap_y / px.y])
+		check(ama.touched_holes().is_empty(), label + ": 홀컵에 안 닿음")
+		check_clean(ama, label)
+		# 틈에 멈추면 가까운 패
+		var a := drawn(ama, 6)
+		var between := Vector2(a.end.x + gap_x * 0.3, a.get_center().y)
+		check(ama.card_at(between) == ama.cards[6], label + ": 틈은 가까운 패")
+		check(ama.card_at(Vector2(a.end.x + gap_x * 0.7, a.get_center().y)) == ama.cards[7], label + ": 틈은 가까운 패 (오른쪽)")
+		check(ama.card_at(Vector2(a.get_center().x, a.end.y + gap_y * 0.3)) == ama.cards[6], label + ": 위아래 틈")
+		ama.cards[6].is_removed = true
+		check(ama.card_at(a.get_center()) == null, label + ": 가져간 자리는 빈 곳")
+		check(ama.card_at(between) == null or ama.card_at(between) == ama.cards[7], label + ": 가져간 패는 안 골라요")
+		var small := make(0, 0.6, Vector2(4420, 1920), holes)
+		check(small.card_mm.x < ama.card_mm.x, label + ": - 키로 작아짐")
+		ama.free()
+		small.free()
+
+	# 홀컵이 바뀌면(다른 현장) 패 영역도 따라가요
+	var narrow := make(0, 0.8, Vector2(4420, 1920), [{"id": 1, "x_mm": 3000.0, "y_mm": 400.0},
+		{"id": 2, "x_mm": 3000.0, "y_mm": 1500.0}, {"id": 3, "x_mm": 3800.0, "y_mm": 1000.0}])
+	var box := narrow.play_region()
+	check(box.position.y > 450.0 and box.end.y < 1450.0 and box.end.x < 3750.0, "홀 안쪽 영역 %s" % str(box))
+	check(narrow.touched_holes().is_empty(), "좁은 현장에서도 안 닿음")
+
+	# 프로·투어: 크기와 간격은 그대로, 홀 안쪽 위아래 가운데
 	for setup in [[1, 0.4, "프로"], [2, 0.25, "투어프로"]]:
 		var deck := make(setup[0], setup[1])
 		check(deck.card_mm.is_equal_approx(deck.slot_mm * setup[1]), setup[2] + ": 크기 그대로")
@@ -68,28 +110,19 @@ func _initialize() -> void:
 		check_clean(deck, setup[2])
 		deck.free()
 
-	# 간격을 아주 좁게 해도 안 겹침
-	ama.spread_factor = 0.4
-	ama.relayout()
-	check_clean(ama, "간격 40%")
+	for level in [1, 2]:
+		var factor: float = [0.4, 0.25][level - 1]
+		var plain := make(level, factor)
+		var holed := make(level, factor, Vector2(4420, 1920), holes_around())
+		check(holed.card_mm.is_equal_approx(plain.card_mm) and holed.pitch_mm.is_equal_approx(plain.pitch_mm), "홀이 있어도 크기·간격 그대로")
+		var all := rect(holed, 0).merge(rect(holed, 19))
+		check(holed.play_region().grow(0.5).encloses(all), "패 영역 안")
+		check(absf(all.get_center().y - holed.play_region().get_center().y) < 0.5, "위아래 가운데")
+		check(holed.touched_holes().is_empty(), "홀컵에 안 닿음")
+		plain.free()
+		holed.free()
 
-	# 다 안 들어가면 들어가는 만큼만 키우고 알려 줘요
-	var big := make(0, 1.0)
-	big.level_boosts[0] = 2.0
-	big.relayout()
-	check(big.applied_boost > 1.0 and big.applied_boost < 2.0, "들어가는 만큼만 (%f)" % big.applied_boost)
-	check(big.boost_note() != "", "안내 글이 있음")
-	check_clean(big, "2배 요청")
-
-	# 홀컵: 원래 안 닿던 홀컵에 닿을 만큼은 안 키워요
-	var bottom := rect(plain, 17)
-	var hole := {"id": 7, "x_mm": bottom.get_center().x, "y_mm": bottom.end.y + MatMapping.HOLE_RADIUS_MM + 45.0}
-	var near_hole := make(0, 0.8, Vector2(4420, 1920), [hole])
-	check(near_hole.applied_boost < 1.3, "홀컵 때문에 덜 키움 (%f)" % near_hole.applied_boost)
-	check(near_hole.touched_holes().is_empty(), "홀컵에 안 닿음")
-
-	for deck in [ama, plain, big, near_hole]:
-		deck.free()
+	narrow.free()
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")
