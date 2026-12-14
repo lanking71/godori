@@ -106,6 +106,25 @@ func _test_judging() -> void:
 	check(absf(info["distance_mm"] - 60.0) < 1.0 and info["row"] == 1 and info["column"] == 1, "낙장 안내: 거리 " + str(info))
 	ama.free()
 
+	# 틈에서 가까운 쪽이 이미 뒤집힌 패여도: 아마는 옆의 엎어진 패, 프로는 그대로
+	for level in [0, 1]:
+		var deck := make(level, [0.8, 1.0][level])
+		var taken: Card = deck.cards[7]
+		taken.show_face_up()
+		var mm := deck.mapping.pixel_to_mm(taken.global_position)
+		var near_taken := deck.mapping.mm_to_pixel(mm + Vector2(deck.card_mm.x / 2.0 + 4.0, 0))
+		if level == 0:
+			check(deck.card_at(near_taken) == deck.cards[8], "아마: 뒤집힌 패 옆 틈은 엎어진 옆 패")
+			check(deck.card_at(taken.global_position) == taken, "아마: 뒤집힌 패 위는 그대로")
+			var above := deck.mapping.mm_to_pixel(mm - Vector2(0, deck.card_mm.y / 2.0 + 4.0))
+			check(deck.card_at(above) == deck.cards[2], "아마: 위아래 틈도 같아요")
+			for i in [2, 6, 8, 12, 1, 3, 11, 13]:
+				deck.cards[i].show_face_up()
+			check(deck.card_at(near_taken).is_face_up, "아마: 거리 안에 남은 패가 없으면 낙장")
+		else:
+			check(deck.card_at(near_taken) == taken, "프로: 가까운 패 그대로")
+		deck.free()
+
 
 func _initialize() -> void:
 	var holes := [{"id": 1, "x_mm": 3000.0, "y_mm": 900.0}]

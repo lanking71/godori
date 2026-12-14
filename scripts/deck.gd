@@ -431,6 +431,9 @@ func card_at(global_point: Vector2) -> Card:
 	for card in cards:
 		if card.contains_point(global_point, margin):
 			var dist := card.global_position.distance_to(global_point)
+			# 아마: 틈에서는 이미 뒤집힌 패가 더 가까워도, 거리 안에 엎어진 패가 있으면 그 패예요
+			if level == 0 and card.is_face_up:
+				dist += 1.0e9
 			if dist < best_dist:
 				best = card
 				best_dist = dist
