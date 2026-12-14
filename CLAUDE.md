@@ -71,7 +71,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `control_window.gd` | 터치 모니터 창 |
 | `input_source.gd`, `golf_tracker_client.gd`, `mouse_simulator.gd` | 공 위치 받기 (볼트래커 또는 마우스) |
 | `mat_mapping.gd`, `mat_calibration.gd` | 매트 mm → 화면 픽셀 바꾸기, C 키 맞추기 |
-| `shot_filter.gd`, `shot_log.gd` | 매트의 다른 공 점 걸러내기(`[tracker] max_jump_mm`, 기본 300), STATUS/RESULT 원본 줄을 `settings/logs/궤적_날짜.txt` 에 남기기 |
+| `shot_filter.gd`, `shot_log.gd` | 매트의 다른 공 점 걸러내기(방향·속도로 다음 자리 예상, `[tracker] near_mm` 40 / `max_jump_mm` 300), STATUS/RESULT 원본 줄을 `settings/logs/궤적_날짜.txt` 에 남기기 |
 | `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
 | `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
 | `settings_store.gd` | 설정 저장 상자 (저장 위치 정하기, 예전 설정 옮기기, 깨진 파일 복구, 백업/되돌리기) |
@@ -91,7 +91,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 
 1. **게임 켜기**: Godot 4.7 에서 `project.godot` 를 열고 오른쪽 위 ▶ 버튼.
 2. **볼트래커 없이 시험**: 명령 창에서 `python tools/mock_golf_tracker.py`
-   - 입력 예: `1 3` (1줄 3칸 패에서 멈춤), `mm 2000 900`, `hole`, `lost`, `cancel`, `other 2 2` (끝에 다른 공이 섞임), `q`
+   - 입력 예: `1 3` (1줄 3칸 패에서 멈춤), `mm 2000 900`, `hole`, `lost`, `cancel`, `other 2 2` (끝에 다른 공이 섞임), `side 2 2` (다른 공이 옆 15cm), `q`
    - ⚠️ 진짜 볼트래커와 **같은 포트 9000** 을 써서 **둘을 같이 켜면 안 돼요.**
    - 볼트래커의 시뮬레이터(`run_sim.bat`)로도 시험할 수 있어요.
 3. **자동 테스트** (프로젝트 폴더에서):

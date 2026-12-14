@@ -12,6 +12,7 @@
   lost         → 매트 밖으로 나감 (LOST)
   cancel       → 자리만 고침 (TRACK CANCEL, 결과 없음)
   other 2 2    → 2줄 2칸으로 굴러갔는데, 끝에 매트의 다른 공이 잡힘 (궤적 끝과 stop 이 다른 공 자리)
+  side 2 2     → 같은데, 다른 공이 멈춘 자리 바로 옆 15cm 에 있음
   q            → 끝내기
 
 ※ 위치는 모두 매트 mm 라서, Godot 에서 매트 좌표 맞추기(C 키)를 해도 그대로 맞아요.
@@ -93,9 +94,9 @@ def broadcast(message: dict) -> None:
         send(sock, message)
 
 
-def status(state: str, x=None, y=None) -> dict:
+def status(state: str, x=None, y=None, t=None) -> dict:
     return {"cmd": "STATUS", "state": state, "calibrated": True, "camera": "OK",
-            "x": x, "y": y, "t": None, "ts": now_ms(), "frame": 0}
+            "x": x, "y": y, "t": t, "ts": now_ms(), "frame": 0}
 
 
 def accept_loop(server: socket.socket) -> None:
@@ -170,7 +171,8 @@ def putt(stop_mm, reason: str = "STOP", hole=None, other=None) -> None:
         x = sx + dx * k + nx * bend
         y = sy + dy * k + ny * bend
         inside = 0 <= x <= MAT_W_MM and 0 <= y <= MAT_H_MM
-        broadcast(status("TRACKING", round(x, 1) if inside else None, round(y, 1) if inside else None))
+        broadcast(status("TRACKING", round(x, 1) if inside else None, round(y, 1) if inside else None,
+                         round(i / 30, 3)))
         if inside:
             path.append([round(x, 1), round(y, 1), round(i / 30, 3)])
         if i == 4:
@@ -179,7 +181,7 @@ def putt(stop_mm, reason: str = "STOP", hole=None, other=None) -> None:
     if other:
         # 진짜 볼트래커처럼: 멈출 때 검출이 다른 공으로 옮겨 가서 STATUS·points·stop 이 모두 그 자리가 돼요
         for i in range(1, 31):
-            broadcast(status("TRACKING", other[0], other[1]))
+            broadcast(status("TRACKING", other[0], other[1], round((steps + i) / 30, 3)))
             if i >= 2:
                 path.append([other[0], other[1], round((steps + i) / 30, 3)])
             time.sleep(1 / 30)
@@ -218,6 +220,9 @@ def main() -> None:
                 putt(None, "CANCEL")
             elif len(parts) == 3 and parts[0] == "other":
                 putt(card_center_mm(int(parts[1]), int(parts[2])), other=OTHER_BALL_MM)
+            elif len(parts) == 3 and parts[0] == "side":
+                x, y = card_center_mm(int(parts[1]), int(parts[2]))
+                putt((x, y), other=(x, y + 150))
             elif len(parts) == 3 and parts[0] == "mm":
                 putt((float(parts[1]), float(parts[2])))
             elif len(parts) == 2:

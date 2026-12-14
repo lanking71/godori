@@ -22,6 +22,7 @@ func _run() -> void:
 	var tmp := ProjectSettings.globalize_path("user://").path_join("_test_shot_%d" % Time.get_ticks_msec())
 	SettingsStore.configure(tmp.path_join("settings"), tmp.path_join("user"))
 	_test_filter()
+	_test_prediction()
 	await _test_client(tmp)
 	SettingsStore._remove_dir(tmp)
 	SettingsStore.reset()
@@ -40,13 +41,69 @@ func _test_filter() -> void:
 	var other := Vector2(1500, 300)
 	var end := ShotFilter.clean(_points(roll + [other, other, other, other, other]), 300.0)
 	check(end == _points(roll), "끝에 섞인 가만히 있는 다른 공은 버려요 %s" % str(end))
-	var middle := ShotFilter.clean(_points([roll[0], roll[1], other, other, roll[2], roll[3]]), 300.0)
-	check(middle == _points(roll), "중간에 잠깐 튄 점도 버려요")
 	check(ShotFilter.clean(_points(roll), 300.0) == _points(roll), "정상 궤적은 그대로")
 	# 카메라가 공을 놓쳤다가 멀리서 다시 찾음: 계속 굴러가면 인정
 	var gap := [Vector2(400, 950), Vector2(600, 950), Vector2(1200, 950), Vector2(1350, 950), Vector2(1480, 950), Vector2(1580, 950)]
 	check(ShotFilter.clean(_points(gap), 300.0) == _points(gap), "놓쳤다가 계속 굴러가면 다시 인정")
-	check(ShotFilter.clean(_points(roll + [Vector2(1300, 950)]), 500.0).size() == 5, "거리 값을 키우면 그만큼 인정")
+	var launch := [Vector2(400, 950), Vector2(800, 950)]
+	check(ShotFilter.clean(_points(launch), 300.0).size() == 1 and ShotFilter.clean(_points(launch), 500.0).size() == 2, "출발 거리 값을 키우면 그만큼 인정")
+
+
+## 진짜 공처럼 느려지며 멈추는 길 (초당 30번). 반환 [점들, 시각들]
+func _roll(to: Vector2, frames := 45, bend := 150.0) -> Array:
+	var from := Vector2(375, 956)
+	var side := (to - from).orthogonal().normalized()
+	var points := [from]
+	var times := [0.0]
+	for i in range(1, frames + 1):
+		var k := 1.0 - pow(1.0 - float(i) / frames, 2)
+		points.append(from.lerp(to, k) + side * bend * 4.0 * k * (1.0 - k))
+		times.append(i / 30.0)
+	return [points, times]
+
+
+## real 뒤에 다른 공(other)이 30번 보임. 걸러낸 결과를 돌려줘요.
+func _with_other(real: Array, other: Vector2) -> PackedVector2Array:
+	var points: Array = real[0].duplicate()
+	var times: Array = real[1].duplicate()
+	for i in range(30):
+		times.append(times[-1] + 1.0 / 30.0)
+		points.append(other)
+	return ShotFilter.clean(_points(points), 300.0, 40.0, times)
+
+
+func _test_prediction() -> void:
+	var real := _roll(Vector2(2600, 810))
+	var path: Array = real[0]
+	var end: Vector2 = path[-1]
+	check(ShotFilter.clean(_points(path), 300.0, 40.0, real[1]) == _points(path), "느려지며 휘는 진짜 길은 하나도 안 버려요")
+	check(ShotFilter.clean(_points(path)) == _points(path), "시각이 없어도 안 버려요")
+	var fast := _roll(Vector2(4200, 500), 40, 250.0)
+	check(ShotFilter.clean(_points(fast[0]), 300.0, 40.0, fast[1]) == _points(fast[0]), "빠른 퍼팅도 안 버려요")
+	for offset in [Vector2(0, 150), Vector2(0, -150), Vector2(150, 0), Vector2(-150, 0), Vector2(80, 80)]:
+		var kept := _with_other(real, end + offset)
+		check(kept == _points(path), "멈춘 뒤 옆 %s 의 다른 공은 버려요 (끝 %s)" % [str(offset), str(kept[-1])])
+	# 아직 굴러가는 중(빠름)에 옆 15cm 공이 잡힘
+	var middle: Array = [path.slice(0, 15), real[1].slice(0, 15)]
+	var kept := _with_other(middle, path[14] + Vector2(0, 150))
+	check(kept == _points(middle[0]), "빠르게 굴러갈 때 옆 15cm 공도 버려요 (끝 %s)" % str(kept[-1]))
+	# 중간에 잠깐(2번) 다른 공이 보였다가 진짜 공으로 돌아옴
+	var glitch: Array = path.duplicate()
+	glitch[20] = Vector2(1500, 300)
+	glitch[21] = Vector2(1500, 300)
+	var expected: Array = path.slice(0, 20) + path.slice(22)
+	check(ShotFilter.clean(_points(glitch), 300.0, 40.0, real[1]) == _points(expected), "중간에 잠깐 튄 점만 버려요")
+	# 느려지던 공이 갑자기 빨라지는 점
+	var slow: Array = [path.slice(0, 40), real[1].slice(0, 40)]
+	var ahead: Vector2 = path[39] + (path[39] - path[38]).normalized() * 120.0
+	check(ShotFilter.clean(_points(slow[0] + [ahead]), 300.0, 40.0, slow[1] + [40.0 / 30.0]) == _points(slow[0]), "느리던 공이 갑자기 빨라지면 버려요")
+	# 부딪혀 꺾였지만 계속 굴러감 → 다시 인정
+	var bounce: Array = path.slice(0, 20)
+	var times: Array = real[1].slice(0, 20)
+	for i in range(1, 8):
+		bounce.append(path[19] + Vector2(0, 45.0 * i))
+		times.append((19 + i) / 30.0)
+	check(ShotFilter.clean(_points(bounce), 300.0, 40.0, times)[-1] == bounce[-1], "꺾여서 계속 굴러가면 다시 인정")
 
 
 func _test_client(tmp: String) -> void:
@@ -80,6 +137,8 @@ func _test_client(tmp: String) -> void:
 
 	client.handle_line('{"cmd":"RESULT","reason":"STOP","stop":[910,952],"fields":["x","y"],"points":[[400,950],[600,950],[780,950],[900,950]]}')
 	check(got["stop"] == Vector2(910, 952), "가까우면 stop 값을 그대로")
+	client.handle_line('{"cmd":"RESULT","reason":"STOP","stop":[900,1100],"fields":["x","y"],"points":[[400,950],[600,950],[780,950],[900,950]]}')
+	check(got["stop"] == Vector2(900, 950), "stop 만 옆 15cm 여도 궤적 끝을 써요")
 	client.handle_line('{"cmd":"RESULT","reason":"HOLE_IN","stop":[4257,996],"fields":["x","y"],"points":[[400,950],[600,950]]}')
 	check(got["stop"] == Vector2(4257, 996), "홀인은 컵 자리를 믿어요")
 

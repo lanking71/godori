@@ -31,7 +31,7 @@ var mapping: MatMapping = MatMapping.new()
 ## STATUS / RESULT 원본 줄을 남기는 기록장
 var shot_log := ShotLog.new()
 @export var log_enabled: bool = true
-## 튀는 점 거르기. 거리(mm)는 설정 파일의 [tracker] max_jump_mm 로 바꿔요.
+## 다른 공 점 거르기. 거리(mm)는 설정 파일의 [tracker] max_jump_mm, near_mm 로 바꿔요.
 var filter := ShotFilter.new()
 
 var _tcp := StreamPeerTCP.new()
@@ -41,16 +41,22 @@ var _retry_timer := 0.0
 
 
 func _ready() -> void:
-	var jump = SettingsStore.get_value("tracker", "max_jump_mm", null)
-	if jump == null:
-		# 설정 파일에서 보고 고칠 수 있게 기본값을 적어 둬요
-		SettingsStore.set_values("tracker", {"max_jump_mm": ShotFilter.DEFAULT_MAX_JUMP})
-	elif (jump is float or jump is int) and jump > 0:
-		filter.max_jump = float(jump)
+	filter.max_jump = _setting_mm("max_jump_mm", ShotFilter.DEFAULT_MAX_JUMP)
+	filter.near = _setting_mm("near_mm", ShotFilter.DEFAULT_NEAR)
 	if enabled:
 		_connect_now()
 		# 처음 상태: 아직 연결 전이라는 것을 화면에 알려요
 		connection_changed.emit.call_deferred(false, "golf_traker 기다리는 중 (%s:%d) · 볼트래커를 켜 주세요" % [host, port])
+
+
+## [tracker] 의 거리 값을 읽어요. 없으면 설정 파일에서 보고 고칠 수 있게 기본값을 적어 둬요.
+func _setting_mm(key: String, default: float) -> float:
+	var value = SettingsStore.get_value("tracker", key, null)
+	if value == null:
+		SettingsStore.set_values("tracker", {key: default})
+	elif (value is float or value is int) and value > 0:
+		return float(value)
+	return default
 
 
 func is_connected_to_tracker() -> bool:
@@ -150,9 +156,10 @@ func handle_line(line: String) -> void:
 				var x = msg.get("x")
 				var y = msg.get("y")
 				if x != null and y != null:
-					var taken := filter.push(Vector2(float(x), float(y)))
+					var t = msg.get("t")
+					var taken := filter.push(Vector2(float(x), float(y)), float(t) if t != null else -1.0)
 					if taken.is_empty():
-						_note("버린 점 (%.0f, %.0f): 앞 점에서 %.0fmm 넘게 튐" % [float(x), float(y), filter.max_jump])
+						_note("버린 점 (%.0f, %.0f): 굴러오던 방향·속도와 안 맞음" % [float(x), float(y)])
 					for mm in taken:
 						input_source.report_ball_moved(mapping.mm_to_pixel(mm), "golf_traker")
 		"TRACK":
@@ -180,8 +187,9 @@ func handle_line(line: String) -> void:
 func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 	if input_source == null:
 		return
-	var raw := _result_points(msg)
-	var clean := ShotFilter.clean(raw, filter.max_jump)
+	var times: Array = []
+	var raw := _result_points(msg, times)
+	var clean := ShotFilter.clean(raw, filter.max_jump, filter.near, times)
 	if clean.size() < raw.size():
 		_note("RESULT 점 %d개 중 %d개를 버림" % [raw.size(), raw.size() - clean.size()])
 	if clean.size() >= 2:
@@ -198,9 +206,9 @@ func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 		push_warning("[golf_traker] 멈춘 자리가 없는 RESULT: %s" % str(msg))
 		return
 	var mm := Vector2(float(stop[0]), float(stop[1]))
-	# 멈춘 자리가 걸러낸 궤적 끝에서 너무 멀면 다른 공이에요 → 궤적 끝을 써요. (홀인은 컵 자리를 믿어요)
+	# 멈춘 자리가 걸러낸 궤적 끝에서 조금이라도 멀면(흔들림 near 의 1.5배) 다른 공이에요 → 궤적 끝을 써요. (홀인은 컵 자리를 믿어요)
 	var trail := clean if not clean.is_empty() else filter.accepted
-	if reason != "HOLE_IN" and not trail.is_empty() and trail[-1].distance_to(mm) > filter.max_jump:
+	if reason != "HOLE_IN" and not trail.is_empty() and trail[-1].distance_to(mm) > filter.near * 1.5:
 		_note("멈춘 자리 (%.0f, %.0f) 대신 궤적 끝 (%.0f, %.0f) 을 씀" % [mm.x, mm.y, trail[-1].x, trail[-1].y])
 		mm = trail[-1]
 	input_source.report_ball_stop(mapping.mm_to_pixel(mm), "golf_traker", mm)
@@ -214,7 +222,8 @@ func _note(text: String) -> void:
 
 
 ## RESULT 의 points ([x, y, t, dist, speed] 목록)를 매트 mm 목록으로 바꿔요.
-func _result_points(msg: Dictionary) -> PackedVector2Array:
+## times 에는 점마다의 경과 초를 담아 줘요 (fields 에 t 가 있을 때).
+func _result_points(msg: Dictionary, times: Array) -> PackedVector2Array:
 	var path := PackedVector2Array()
 	var points = msg.get("points")
 	if not (points is Array):
@@ -225,7 +234,9 @@ func _result_points(msg: Dictionary) -> PackedVector2Array:
 	if fields is Array and fields.has("x") and fields.has("y"):
 		xi = fields.find("x")
 		yi = fields.find("y")
+	var ti: int = fields.find("t") if fields is Array else -1
 	for p in points:
 		if p is Array and p.size() > maxi(xi, yi) and p[xi] != null and p[yi] != null:
 			path.append(Vector2(float(p[xi]), float(p[yi])))
+			times.append(float(p[ti]) if ti >= 0 and p.size() > ti and p[ti] != null else -1.0)
 	return path
