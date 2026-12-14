@@ -173,6 +173,7 @@ func _ready() -> void:
 	tracker_client.mapping = mapping
 	deck.mapping = mapping
 	mapping.changed.connect(deck.relayout)
+	mapping.changed.connect(_write_layout_report)  # 패를 다시 놓은 다음에 적어요
 	deck.layout_changed.connect(_on_deck_layout_changed)
 	mat_view.set_mapping(mapping)
 	tracker_client.connection_changed.connect(_on_tracker_connection_changed)
@@ -1254,6 +1255,24 @@ func _on_deck_layout_changed() -> void:
 
 
 ## 홀컵에 닿는 패가 있으면 안내 글씨를 돌려줘요. (없으면 빈 글씨)
+## 홀컵 좌표와 패 영역을 settings/logs/패영역.txt 에 남겨요 (볼트래커가 홀 자리를 보냈을 때)
+var _last_layout_report := ""
+
+func _write_layout_report() -> void:
+	if deck.mapping.holes.is_empty():
+		return
+	var report := deck.layout_report()
+	if report == _last_layout_report:
+		return
+	_last_layout_report = report
+	print(report)
+	var folder := SettingsStore.location().path_join("logs")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder.path_join("패영역.txt"), FileAccess.WRITE)
+	if file:
+		file.store_string(report + "\n")
+
+
 func _hole_warning() -> String:
 	var count := deck.touched_holes().size()
 	if count == 0:

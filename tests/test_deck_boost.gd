@@ -123,7 +123,61 @@ func _initialize() -> void:
 		holed.free()
 
 	narrow.free()
+	_test_baseline()
 	print("통과 %d개, 실패 %d개" % [passed, failed])
 	if failed == 0:
 		print("모두 통과!")
 	quit(1 if failed > 0 else 0)
+
+
+func _holes(list: Array) -> Array:
+	var holes := []
+	for item in list:
+		holes.append({"id": item[0], "x_mm": float(item[1]), "y_mm": float(item[2])})
+	return holes
+
+
+func _block(deck: Deck) -> Rect2:
+	return rect(deck, 0).merge(rect(deck, 19))
+
+
+## 모든 패가 기준선의 안쪽(inside 점 쪽)에 있고, 홀을 안 가리는지
+func _check_line(deck: Deck, a: Vector2, b: Vector2, inside: Vector2, label: String) -> float:
+	var normal := (b - a).normalized().orthogonal()
+	if (inside - a).dot(normal) < 0:
+		normal = -normal
+	var block := _block(deck)
+	var nearest := INF
+	for corner in [block.position, block.end, Vector2(block.position.x, block.end.y), Vector2(block.end.x, block.position.y)]:
+		nearest = minf(nearest, (corner - a).dot(normal))
+	check(nearest >= -0.5, "%s: 선을 안 넘음 (%.1f)" % [label, nearest])
+	check(nearest < 100.0, "%s: 선에 붙어 있음 (%.1f)" % [label, nearest])
+	check(deck.touched_holes().is_empty(), label + ": 홀 안 가림")
+	check(Rect2(Vector2.ZERO, deck.mapping.mat_mm).encloses(block), label + ": 매트 안")
+	return nearest
+
+
+func _test_baseline() -> void:
+	for level in [0, 1]:
+		var factor: float = [0.8, 0.4][level]
+		# 아래쪽 기준선 (1번·9번이 패 양옆 바깥): 선에 딱 붙어요
+		var flush := make(level, factor, Vector2(4420, 1920), _holes([[1, 700, 1600], [9, 4380, 1600], [4, 2000, 150], [5, 3500, 150]]))
+		var gap := _check_line(flush, Vector2(700, 1600), Vector2(4380, 1600), Vector2(2000, 150), "딱 붙음 %d" % level)
+		check(gap < 1.0, "선에 딱 맞음 (%.1f)" % gap)
+		# 1번·9번이 패 자리 안쪽 폭에 있으면 홀 크기만큼만 띄워요
+		var near := make(level, factor, Vector2(4420, 1920), _holes([[1, 1800, 1650], [9, 3900, 1650], [4, 2000, 150]]))
+		_check_line(near, Vector2(1800, 1650), Vector2(3900, 1650), Vector2(2000, 150), "홀 위 %d" % level)
+		# 위쪽이 기준선이면 (다른 홀이 아래) 위 끝을 맞춰요
+		var top := make(level, factor, Vector2(4420, 1920), _holes([[1, 700, 400], [9, 4380, 400], [4, 2000, 1800]]))
+		_check_line(top, Vector2(700, 400), Vector2(4380, 400), Vector2(2000, 1800), "위쪽 선 %d" % level)
+		# 비스듬한 선
+		var slope := make(level, factor, Vector2(4420, 1920), _holes([[1, 700, 1500], [9, 4380, 1800], [4, 2000, 150]]))
+		_check_line(slope, Vector2(700, 1500), Vector2(4380, 1800), Vector2(2000, 150), "비스듬 %d" % level)
+		for deck in [flush, near, top, slope]:
+			deck.free()
+
+	var missing := make(0, 0.8, Vector2(4420, 1920), _holes([[1, 2000, 1700], [2, 3000, 200]]))
+	check(missing.baseline_note.contains("없어서"), "9번이 없으면 기준선 없이 " + missing.baseline_note)
+	var report := missing.layout_report()
+	check(report.contains("1번 홀: x=2000, y=1700") and report.contains("패 묶음"), "보고서")
+	missing.free()
