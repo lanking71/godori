@@ -64,14 +64,12 @@ var applied_boost := 1.0
 const MIN_CARD_GAP_MM := 30.0
 ## 커진 패와 출발 원 사이에 최소한 남길 거리 (mm)
 const MIN_START_GAP_MM := 100.0
-## 홀컵 가장자리와 패 영역 사이에 두는 여유 (mm)
-const HOLE_ZONE_GAP_MM := 40.0
+## 패를 놓는 절반의 경계 위치 (매트 가로의 %). 설정 파일 [deck] split_percent
+var split_percent := 50.0
+## 패 영역 둘레 여백 (mm, 경계 쪽에도 똑같이). 설정 파일 [deck] zone_margin_mm
+var zone_margin_mm := 100.0
 ## 아마 패 사이 틈 (mm, 가로 × 세로). 설정 파일 [deck] ama_gap_x_mm / ama_gap_y_mm 로 바꿔요.
 var ama_gap_mm := Vector2(15, 32)
-## 기준선이 되는 홀컵 번호 두 개. 설정 파일 [deck] baseline_hole_a / baseline_hole_b 로 바꿔요.
-var baseline_ids := Vector2i(1, 9)
-## 기준선을 썼는지, 못 썼으면 왜인지 (보고서에 적어요)
-var baseline_note := ""
 ## 지금 깔려 있는 카드들
 var cards: Array[Card] = []
 
@@ -190,172 +188,36 @@ func fit_to_mat() -> void:
 	# 그래서 패를 줄여도 매트 위에 넓게 퍼진 자리는 그대로예요.
 	slot_mm = Vector2(height * aspect, height)
 	gap_mm = Vector2(height * gap_ratio.x, height * gap_ratio.y)
-	baseline_note = ""
 	if level == 0:
 		_fill_region()
 	else:
-		_apply_boost(zone)
-		if not mapping.holes.is_empty():
-			_fit_into(play_region())
-	_align_to_baseline()
+		_place_in_region()
 
 
-## 패를 놓을 수 있는 네모 (mm).
-## 왼쪽 = 출발 원 + 공이 굴러갈 자리. 위·아래·오른쪽은 매트 여백인데, 홀컵이 있으면 홀컵 안쪽까지예요.
-## 홀 번호나 개수는 안 보고 위치만 봐요: 위쪽 홀, 아래쪽 홀, 가운데 높이의 홀(오른쪽 경계).
-func play_region(skip_ids: Array = []) -> Rect2:
+## 패를 놓는 네모 (mm): 경계(split_percent)에서 출발 원 반대쪽 절반. 홀 좌표는 쓰지 않아요.
+## 경계선은 화면에 그리지 않아요.
+func play_region() -> Rect2:
 	var mat := mapping.mat_mm
-	var zone := mapping.start_circle()
-	var left := minf(zone.x + zone.z, mat.x * 0.35) + start_clearance_mm
-	var full := Rect2(left, mat.y * edge_margin_ratio,
-		mat.x * (1.0 - right_margin_ratio) - left, mat.y * (1.0 - 2.0 * edge_margin_ratio))
-	var reach := MatMapping.HOLE_RADIUS_MM + HOLE_ZONE_GAP_MM
-	var top := full.position.y
-	var bottom := full.end.y
-	var middle_right := INF  # 가운데 높이에 있는 오른쪽 홀의 안쪽
-	var rightmost := -INF
-	for hole in mapping.holes:
-		var at := Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
-		if int(hole.get("id", 0)) in skip_ids:
-			continue
-		if at.x < left:
-			continue  # 출발 쪽 홀은 패 자리와 상관없어요
-		rightmost = maxf(rightmost, at.x)
-		if at.y < mat.y * 0.3:
-			top = maxf(top, at.y + reach)
-		elif at.y > mat.y * 0.7:
-			bottom = minf(bottom, at.y - reach)
-		elif at.x > mat.x * 0.6:
-			middle_right = minf(middle_right, at.x - reach)
-	var right := full.end.x
-	if middle_right < INF:
-		right = minf(right, middle_right)
-	elif rightmost > mat.x * 0.6:
-		right = minf(right, rightmost - reach)  # 가운데 홀이 없으면 맨 오른쪽 홀의 안쪽
-	var region := Rect2(left, top, right - left, bottom - top)
-	# 홀 위치가 이상해서 자리가 너무 좁으면 홀을 무시해요 (닿는 홀은 화면에 안내가 나와요)
-	return region if region.size.x >= 800.0 and region.size.y >= 500.0 else full
+	var split := mat.x * split_percent / 100.0
+	var start_on_left := mapping.start_circle().x < split
+	var left := split if start_on_left else 0.0
+	var right := mat.x if start_on_left else split
+	return Rect2(left, 0.0, right - left, mat.y).grow(-zone_margin_mm)
 
 
-## 번호가 id 인 홀컵 자리 (mm). 없으면 null
-func hole_at(id: int) -> Variant:
-	for hole in mapping.holes:
-		if int(hole.get("id", 0)) == id:
-			return Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
-	return null
-
-
-## 1번 홀과 9번 홀을 이은 선(기준선)에 패 묶음의 끝을 맞춰요.
-## 패는 다른 홀들이 있는 쪽에만 놓고 선을 넘지 않아요. 홀컵도 가리지 않아요.
-## 선에 딱 붙이면 홀이 가려지는 경우에만 홀 크기만큼 안쪽으로 띄워요.
-## 자리가 안 나면 패를 줄이고, 그래도 안 되면 기준선 없이 놓은 그대로 둬요.
-func _align_to_baseline() -> void:
-	var a = hole_at(baseline_ids.x)
-	var b = hole_at(baseline_ids.y)
-	if a == null or b == null or (a as Vector2).distance_to(b) < 1.0:
-		baseline_note = "%d번·%d번 홀이 없어서 기준선을 안 썼어요" % [baseline_ids.x, baseline_ids.y]
-		return
-	var along: Vector2 = (b - a).normalized()
-	var normal := along.orthogonal()
-	# 다른 홀이 더 많은 쪽이 안쪽. 다른 홀이 없으면 매트 가운데 쪽.
-	var votes := 0.0
-	for hole in mapping.holes:
-		if int(hole.get("id", 0)) not in [baseline_ids.x, baseline_ids.y]:
-			votes += signf((Vector2(float(hole["x_mm"]), float(hole["y_mm"])) - a).dot(normal))
-	if votes == 0.0:
-		votes = (mapping.mat_mm / 2.0 - a).dot(normal)
-	if votes < 0.0:
-		normal = -normal
-	var region := play_region([baseline_ids.x, baseline_ids.y])
-	var flush := _best_on_line(region, a, along, normal, 0.0)
-	var apart := _best_on_line(region, a, along, normal, MatMapping.HOLE_RADIUS_MM + hole_clearance_mm)
-	var best := flush if flush["scale"] >= apart["scale"] * 0.99 else apart
-	if best["scale"] < 0.3:
-		baseline_note = "기준선에 맞출 자리가 없어서 안 썼어요 (홀 위치를 확인해 주세요)"
-		return
-	var s: float = best["scale"]
-	pitch_mm = card_mm * s + gap_mm if level == 0 else pitch_mm * s
-	card_mm *= s
-	if level == 0:
-		slot_mm = card_mm
-	_block_center = best["center"]
-	baseline_note = "기준선 %d번-%d번 사용 (선에서 %.0fmm, 패 크기 %.0f%%)" % [baseline_ids.x, baseline_ids.y, best["gap"], s * 100.0]
-
-
-## 패를 s 배 했을 때 묶음 크기 (아마는 틈은 그대로)
-func _block_size(s: float) -> Vector2:
-	var card := card_mm * s
-	var pitch := card + gap_mm if level == 0 else pitch_mm * s
-	return Vector2(columns - 1, rows - 1) * pitch + card
-
-
-## 선에서 gap 만큼 안쪽에 묶음을 붙일 때 가장 크게 들어가는 배율과 자리
-func _best_on_line(region: Rect2, a: Vector2, along: Vector2, normal: Vector2, gap: float) -> Dictionary:
-	var low := 0.0
-	var high := 1.0
-	var best := {"scale": 0.0, "center": _block_center, "gap": gap}
-	for i in range(12):
-		var s: float = 1.0 if i == 0 else (low + high) / 2.0
-		var center = _place_on_line(_block_size(s), region, a, along, normal, gap)
-		if center == null:
-			high = s
-		else:
-			low = s
-			best = {"scale": s, "center": center, "gap": gap}
-			if i == 0:
-				break
-	return best
-
-
-## 묶음(크기 block)의 끝이 선에 닿게 놓을 수 있는 가운데 자리. 여러 곳이면 오른쪽, 위아래 가운데 가까운 곳. 없으면 null
-func _place_on_line(block: Vector2, region: Rect2, a: Vector2, along: Vector2, normal: Vector2, gap: float) -> Variant:
-	var offset := absf(normal.x) * block.x / 2.0 + absf(normal.y) * block.y / 2.0 + gap
-	var start := a + normal * offset
-	var reach := MatMapping.HOLE_RADIUS_MM + hole_clearance_mm - 0.5
-	var limit := region.grow(0.5)
-	var best = null
-	var best_score := -INF
-	var length := mapping.mat_mm.length()
-	# 홀 옆에 딱 붙는 자리도 빠뜨리지 않게, 영역 끝에 닿는 자리도 후보에 넣어요
-	var steps: Array[float] = []
-	var t := -length
-	while t <= length:
-		steps.append(t)
-		t += 20.0
-	if absf(along.x) > 0.01:
-		steps.append((region.end.x - block.x / 2.0 - start.x) / along.x)
-		steps.append((region.position.x + block.x / 2.0 - start.x) / along.x)
-	for step in steps:
-		var center := start + along * step
-		var rect := Rect2(center - block / 2.0, block)
-		if not limit.encloses(rect):
-			continue
-		var covers := false
-		for hole in mapping.holes:
-			var at := Vector2(float(hole["x_mm"]), float(hole["y_mm"]))
-			if at.distance_to(at.clamp(rect.position, rect.end)) < reach:
-				covers = true
-				break
-		var score := center.x - absf(center.y - region.get_center().y) * 0.1
-		if not covers and score > best_score:
-			best = center
-			best_score = score
-	return best
-
-
-## 홀 좌표와 패 영역을 쉬운 숫자로 (현장 확인용, settings/logs/패영역.txt 에 남겨요)
-func layout_report() -> String:
-	var lines := PackedStringArray()
-	lines.append("매트 %.0f × %.0f mm (왼쪽 위가 0,0 · x = 오른쪽, y = 아래)" % [mapping.mat_mm.x, mapping.mat_mm.y])
-	for hole in mapping.holes:
-		lines.append("  %d번 홀: x=%.0f, y=%.0f" % [int(hole.get("id", 0)), float(hole["x_mm"]), float(hole["y_mm"])])
-	var all := Rect2(card_center_mm(0) - card_mm / 2.0, card_mm).merge(
-		Rect2(card_center_mm(rows * columns - 1) - card_mm / 2.0, card_mm))
-	lines.append("패 묶음: x %.0f ~ %.0f, y %.0f ~ %.0f (가로 %.0f, 세로 %.0f)"
-		% [all.position.x, all.end.x, all.position.y, all.end.y, all.size.x, all.size.y])
-	lines.append("패 한 장: %.0f × %.0f mm (%s)" % [card_mm.x, card_mm.y, level_name()])
-	lines.append(baseline_note)
-	return "\n".join(lines)
+## 프로·투어: 패 크기 = 자리 × 크기 배율 × 난이도 배율, 간격은 [ ] 배율. 절반 가운데에 놓고 넘치면 같이 줄여요.
+func _place_in_region() -> void:
+	var region := play_region()
+	var want: float = level_boosts[level]
+	var card := slot_mm * size_factor * want
+	var step := (slot_mm + gap_mm) * spread_factor
+	var pitch := Vector2(maxf(step.x, card.x + MIN_CARD_GAP_MM), maxf(step.y, card.y + MIN_CARD_GAP_MM))
+	var block := Vector2(columns - 1, rows - 1) * pitch + card
+	var shrink := minf(1.0, minf(region.size.x / block.x, region.size.y / block.y))
+	card_mm = card * shrink
+	pitch_mm = pitch * shrink
+	applied_boost = want * shrink
+	_block_center = region.get_center()
 
 
 ## 아마: 틈을 좁게 두고 패 영역을 꽉 채워요. 화면에서 패 비율은 그대로예요.
@@ -376,65 +238,7 @@ func _fill_region() -> void:
 	gap_mm = gap
 	pitch_mm = card_mm + gap
 	var block := Vector2(columns - 1, rows - 1) * pitch_mm + card_mm
-	_block_center = Vector2(region.end.x - block.x / 2.0, region.get_center().y)
-
-
-## 프로·투어: 패 크기와 간격은 그대로 두고, 묶음을 패 영역 위아래 가운데에 놓아요. 넘치면 같이 줄여요.
-func _fit_into(region: Rect2) -> void:
-	var block := Vector2(columns - 1, rows - 1) * pitch_mm + card_mm
-	var shrink := minf(1.0, minf(region.size.x / block.x, region.size.y / block.y))
-	card_mm *= shrink
-	pitch_mm *= shrink
-	block *= shrink
-	_block_center.x = clampf(_block_center.x, region.position.x + block.x / 2.0, region.end.x - block.x / 2.0)
-	_block_center.y = region.get_center().y
-
-
-## 난이도 배율만큼 패를 키우고, 패 사이 거리와 묶음 위치를 정해요.
-func _apply_boost(zone: Vector3) -> void:
-	var want: float = level_boosts[level]
-	var base := _layout_for(minf(want, 1.0))
-	var best := base
-	applied_boost = minf(want, 1.0)
-	if want > 1.0:
-		var full := _layout_for(want)
-		var old_holes := _holes_in(base)
-		if _fits(full, zone, old_holes):
-			best = full
-			applied_boost = want
-		else:
-			# 들어가는 가장 큰 배율을 반씩 좁혀 가며 찾아요
-			var low := 1.0
-			var high := want
-			for i in range(20):
-				var mid := (low + high) / 2.0
-				var trial := _layout_for(mid)
-				if _fits(trial, zone, old_holes):
-					low = mid
-					best = trial
-				else:
-					high = mid
-			applied_boost = low
-	card_mm = best["card"]
-	pitch_mm = best["pitch"]
-	_block_center = best["center"]
-
-
-## boost 배율일 때의 {"card": 패 크기, "pitch": 패 사이 거리, "center": 묶음 가운데} (mm)
-func _layout_for(boost: float) -> Dictionary:
-	var mat := mapping.mat_mm
-	var card := slot_mm * size_factor * boost
-	# 평소 간격 (간격 배율 [ / ] 적용). 패가 그보다 커지면 겹치지 않게 벌려요.
-	var step := (slot_mm + gap_mm) * spread_factor
-	var pitch := Vector2(maxf(step.x, card.x + MIN_CARD_GAP_MM), maxf(step.y, card.y + MIN_CARD_GAP_MM))
-	var block := Vector2(columns, rows) * slot_mm + Vector2(columns - 1, rows - 1) * gap_mm
-	var center := Vector2(mat.x * (1.0 - right_margin_ratio) - block.x / 2.0, mat.y / 2.0)
-	# 넓어진 묶음이 매트 오른쪽·위·아래 여백을 넘으면 안쪽으로 밀어요
-	var half := (Vector2(columns - 1, rows - 1) * pitch + card) / 2.0
-	center.x = minf(center.x, mat.x * (1.0 - right_margin_ratio) - half.x)
-	center.y = clampf(center.y, minf(mat.y * edge_margin_ratio + half.y, mat.y / 2.0),
-		maxf(mat.y * (1.0 - edge_margin_ratio) - half.y, mat.y / 2.0))
-	return {"card": card, "pitch": pitch, "center": center}
+	_block_center = region.get_center()
 
 
 ## 이 배치의 i 번째 패 네모 (mm)
@@ -442,22 +246,6 @@ func _rect_in(layout: Dictionary, i: int) -> Rect2:
 	var offset := Vector2(i % columns, i / columns) - Vector2(columns - 1, rows - 1) / 2.0
 	var center: Vector2 = layout["center"] + offset * layout["pitch"]
 	return Rect2(center - layout["card"] / 2.0, layout["card"])
-
-
-## 매트 안에 있고, 출발 원과 떨어져 있고, 새로 닿는 홀컵이 없으면 true
-func _fits(layout: Dictionary, zone: Vector3, allowed_holes: Array) -> bool:
-	var mat := mapping.mat_mm
-	var all := _rect_in(layout, 0).merge(_rect_in(layout, rows * columns - 1))
-	if all.position.y < mat.y * edge_margin_ratio - 0.5 or all.end.y > mat.y * (1.0 - edge_margin_ratio) + 0.5:
-		return false
-	if all.end.x > mat.x * (1.0 - right_margin_ratio) + 0.5 or all.position.x < 0.0:
-		return false
-	if all.position.x < zone.x + zone.z + MIN_START_GAP_MM:
-		return false
-	for id in _holes_in(layout):
-		if id not in allowed_holes:
-			return false
-	return true
 
 
 ## 이 배치에서 패가 닿는 홀컵 id 목록
@@ -521,8 +309,8 @@ func _ready() -> void:
 	size_factor = level_sizes[level]
 	hit_margin_mm = LEVEL_MARGINS[level]
 	spread_factor = clampf(float(SettingsStore.get_value("deck", "card_spread", spread_factor)), 0.4, 1.0)
-	baseline_ids = Vector2i(int(SettingsStore.get_value("deck", "baseline_hole_a", baseline_ids.x)),
-		int(SettingsStore.get_value("deck", "baseline_hole_b", baseline_ids.y)))
+	split_percent = _setting("split_percent", split_percent, 20.0, 80.0)
+	zone_margin_mm = _setting("zone_margin_mm", zone_margin_mm, 0.0, 400.0)
 	for axis in 2:
 		var key: String = ["ama_gap_x_mm", "ama_gap_y_mm"][axis]
 		var value = SettingsStore.get_value("deck", key, null)
@@ -530,6 +318,16 @@ func _ready() -> void:
 			SettingsStore.set_values("deck", {key: ama_gap_mm[axis]})  # 파일에서 보고 고칠 수 있게
 		elif value is float or value is int:
 			ama_gap_mm[axis] = clampf(float(value), 0.0, 200.0)
+
+
+## [deck] 의 숫자 설정. 없으면 파일에서 보고 고칠 수 있게 기본값을 적어 둬요.
+func _setting(key: String, default: float, low: float, high: float) -> float:
+	var value = SettingsStore.get_value("deck", key, null)
+	if value == null:
+		SettingsStore.set_values("deck", {key: default})
+	elif value is float or value is int:
+		return clampf(float(value), low, high)
+	return default
 
 
 ## 카드 크기 배율을 바꾸고(+ / - 키) 저장해요. 바뀐 배율을 돌려줘요.

@@ -32,36 +32,17 @@ HOLES = [{"id": 1, "x_mm": 4257.0, "y_mm": 996.0}]
 
 # Godot 아마 난이도의 패 배치 (scripts/deck.gd 의 play_region + _fill_region 과 같은 계산, 매트 mm)
 # 프로·투어는 패가 작고 간격이 달라서 줄/칸 입력이 조금 어긋날 수 있어요. 그때는 mm 입력을 쓰세요.
-START_CLEARANCE_MM = 300
-EDGE_MARGIN_RATIO = 0.05
-RIGHT_MARGIN_RATIO = 0.03
-HOLE_REACH_MM = 54 + 40
-AMA_GAP_MM = (15, 32)  # settings 의 ama_gap_x_mm / ama_gap_y_mm
+SPLIT_PERCENT = 50      # settings 의 split_percent
+ZONE_MARGIN_MM = 100    # settings 의 zone_margin_mm
+AMA_GAP_MM = (15, 32)   # settings 의 ama_gap_x_mm / ama_gap_y_mm
 ROWS, COLUMNS = 4, 5
 
 
 def play_region() -> tuple[float, float, float, float]:
-    """패를 놓는 네모 (왼쪽, 위, 오른쪽, 아래) mm"""
-    left = min(START_ZONE["x_mm"] + START_ZONE["radius_mm"], MAT_W_MM * 0.35) + START_CLEARANCE_MM
-    right, top = MAT_W_MM * (1 - RIGHT_MARGIN_RATIO), MAT_H_MM * EDGE_MARGIN_RATIO
-    bottom = MAT_H_MM * (1 - EDGE_MARGIN_RATIO)
-    middle_right, rightmost = None, None
-    for hole in HOLES:
-        x, y = hole["x_mm"], hole["y_mm"]
-        if x < left:
-            continue
-        rightmost = x if rightmost is None else max(rightmost, x)
-        if y < MAT_H_MM * 0.3:
-            top = max(top, y + HOLE_REACH_MM)
-        elif y > MAT_H_MM * 0.7:
-            bottom = min(bottom, y - HOLE_REACH_MM)
-        elif x > MAT_W_MM * 0.6:
-            middle_right = x - HOLE_REACH_MM if middle_right is None else min(middle_right, x - HOLE_REACH_MM)
-    if middle_right is not None:
-        right = min(right, middle_right)
-    elif rightmost is not None and rightmost > MAT_W_MM * 0.6:
-        right = min(right, rightmost - HOLE_REACH_MM)
-    return left, top, right, bottom
+    """패를 놓는 네모 (왼쪽, 위, 오른쪽, 아래) mm: 출발 원 반대쪽 절반"""
+    split = MAT_W_MM * SPLIT_PERCENT / 100
+    left, right = (split, MAT_W_MM) if START_ZONE["x_mm"] < split else (0, split)
+    return left + ZONE_MARGIN_MM, ZONE_MARGIN_MM, right - ZONE_MARGIN_MM, MAT_H_MM - ZONE_MARGIN_MM
 
 
 clients: list[socket.socket] = []
@@ -76,7 +57,7 @@ def card_center_mm(row: int, column: int) -> tuple[float, float]:
                 (bottom - top - (ROWS - 1) * AMA_GAP_MM[1]) / ROWS * aspect)
     height = width / aspect
     pitch_x, pitch_y = width + AMA_GAP_MM[0], height + AMA_GAP_MM[1]
-    center_x = right - ((COLUMNS - 1) * pitch_x + width) / 2
+    center_x = (left + right) / 2
     center_y = (top + bottom) / 2
     return (center_x + (column - 1 - (COLUMNS - 1) / 2) * pitch_x,
             center_y + (row - 1 - (ROWS - 1) / 2) * pitch_y)
