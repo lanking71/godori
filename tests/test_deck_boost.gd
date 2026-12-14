@@ -110,7 +110,7 @@ func _test_judging() -> void:
 	for level in [0, 1]:
 		var deck := make(level, [0.8, 1.0][level])
 		var taken: Card = deck.cards[7]
-		taken.show_face_up()
+		taken.is_face_up = true
 		var mm := deck.mapping.pixel_to_mm(taken.global_position)
 		var near_taken := deck.mapping.mm_to_pixel(mm + Vector2(deck.card_mm.x / 2.0 + 4.0, 0))
 		if level == 0:
@@ -119,7 +119,7 @@ func _test_judging() -> void:
 			var above := deck.mapping.mm_to_pixel(mm - Vector2(0, deck.card_mm.y / 2.0 + 4.0))
 			check(deck.card_at(above) == deck.cards[2], "아마: 위아래 틈도 같아요")
 			for i in [2, 6, 8, 12, 1, 3, 11, 13]:
-				deck.cards[i].show_face_up()
+				deck.cards[i].is_face_up = true
 			check(deck.card_at(near_taken).is_face_up, "아마: 거리 안에 남은 패가 없으면 낙장")
 		else:
 			check(deck.card_at(near_taken) == taken, "프로: 가까운 패 그대로")
