@@ -103,6 +103,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_tournament.gd
    godot --headless -s res://tests/test_korean.gd
    godot --headless -s res://tests/test_voice_bank.gd
+   godot --headless -s res://tests/test_voice_lines.gd
    godot --headless -s res://tests/test_card_ratio.gd
    godot --headless -s res://tests/test_sound_board.gd
    godot --headless -s res://tests/test_hand_guide.gd

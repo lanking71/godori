@@ -74,7 +74,7 @@
    "files": [
     {
      "file": "start__rabbit_f__1.mp3",
-     "text": "시작해요! 두근두근해요!",
+     "text": "이제 시작이에요! 두근두근해요!",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -126,7 +126,7 @@
    "files": [
     {
      "file": "deal__bear_m__1.mp3",
-     "text": "허허, 패를 섞는 중이다.",
+     "text": "허허, 패를 섞어 보자꾸나.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -414,7 +414,7 @@
    "files": [
     {
      "file": "pick__bear_m__1.mp3",
-     "text": "이 패로 하겠다.",
+     "text": "이 패로 해야겠구나.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     },
@@ -496,7 +496,7 @@
     },
     {
      "file": "pick__rabbit_m__2.mp3",
-     "text": "깡충, 내 패예요!",
+     "text": "깡충, 제 패예요!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -591,7 +591,7 @@
     },
     {
      "file": "miss__bear_m__2.mp3",
-     "text": "아쉽지만 다음에 잘 되겠지.",
+     "text": "아쉽지만 다음엔 잘되겠지.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -642,7 +642,7 @@
    "files": [
     {
      "file": "miss__tiger_f__1.mp3",
-     "text": "아깝다! 다음엔 맞춘다!",
+     "text": "아깝다! 다음엔 꼭 맞힌다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     },
@@ -756,7 +756,7 @@
    "files": [
     {
      "file": "draw__bear_m__1.mp3",
-     "text": "허허, 비겼구나. 모두 잘했다.",
+     "text": "허허, 비겼구나. 모두 잘했다네.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -990,7 +990,7 @@
    "files": [
     {
      "file": "hole_win__bear_m__1.mp3",
-     "text": "허허, 이번 홀은 내가 가져가겠다!",
+     "text": "허허, 이번 홀은 내가 가져가마!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -1042,7 +1042,7 @@
    "files": [
     {
      "file": "hole_win__rabbit_m__1.mp3",
-     "text": "야호! 이번 홀 제가 이겼어요!",
+     "text": "야호! 이번 홀은 제가 이겼어요!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -1068,7 +1068,7 @@
    "files": [
     {
      "file": "hole_win__dog_m__1.mp3",
-     "text": "멍멍! 이번 홀 내가 이겼다!",
+     "text": "멍멍! 이번 홀은 내가 이겼다!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -1224,7 +1224,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__bear_m__1.mp3",
-     "text": "허허, 이게 웬일이냐! 삼팔광땡! 곰돌이가 해냈다!",
+     "text": "허허, 이게 웬일이냐! 삼팔 광땡! 곰돌이가 해냈다!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -1237,7 +1237,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__bear_f__1.mp3",
-     "text": "어머나! 삼팔광땡! 믿을 수가 없어요!",
+     "text": "어머나! 삼팔 광땡! 믿을 수가 없어요!",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -1250,7 +1250,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__tiger_m__1.mp3",
-     "text": "어흥! 삼팔광땡! 이 호돌이님이 접수한다!",
+     "text": "어흥! 삼팔 광땡! 이 호돌이님이 접수한다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -1263,7 +1263,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__tiger_f__1.mp3",
-     "text": "와! 삼팔광땡! 호순이가 오늘 다 잡았다!",
+     "text": "와! 삼팔 광땡! 호순이가 오늘 다 잡았다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -1276,7 +1276,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__rabbit_m__1.mp3",
-     "text": "우와아! 삼팔광땡! 토돌이가 깡충깡충 뛰어요!",
+     "text": "우와아! 삼팔 광땡! 토돌이가 깡충깡충 뛰어요!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -1289,7 +1289,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__rabbit_f__1.mp3",
-     "text": "꺄아! 삼팔광땡! 토순이가 해냈어요!",
+     "text": "꺄아! 삼팔 광땡! 토순이가 해냈어요!",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -1302,7 +1302,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__dog_m__1.mp3",
-     "text": "멍멍멍! 삼팔광땡! 꼬리가 멈추질 않아!",
+     "text": "멍멍멍! 삼팔 광땡! 꼬리가 멈추질 않아!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -1315,7 +1315,7 @@
    "files": [
     {
      "file": "jokbo__38gwang__dog_f__1.mp3",
-     "text": "왈왈! 삼팔광땡! 멍순이 최고예요!",
+     "text": "왈왈! 삼팔 광땡! 멍순이 최고예요!",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -1341,7 +1341,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__bear_m__1.mp3",
-     "text": "허허, 이게 웬일이냐! 일팔광땡! 곰돌이가 해냈다!",
+     "text": "허허, 이게 웬일이냐! 일팔 광땡! 곰돌이가 해냈다!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -1354,7 +1354,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__bear_f__1.mp3",
-     "text": "어머나! 일팔광땡! 믿을 수가 없어요!",
+     "text": "어머나! 일팔 광땡! 믿을 수가 없어요!",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -1367,7 +1367,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__tiger_m__1.mp3",
-     "text": "어흥! 일팔광땡! 이 호돌이님이 접수한다!",
+     "text": "어흥! 일팔 광땡! 이 호돌이님이 접수한다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -1380,7 +1380,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__tiger_f__1.mp3",
-     "text": "와! 일팔광땡! 호순이가 오늘 다 잡았다!",
+     "text": "와! 일팔 광땡! 호순이가 오늘 다 잡았다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -1393,7 +1393,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__rabbit_m__1.mp3",
-     "text": "우와아! 일팔광땡! 토돌이가 깡충깡충 뛰어요!",
+     "text": "우와아! 일팔 광땡! 토돌이가 깡충깡충 뛰어요!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -1406,7 +1406,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__rabbit_f__1.mp3",
-     "text": "꺄아! 일팔광땡! 토순이가 해냈어요!",
+     "text": "꺄아! 일팔 광땡! 토순이가 해냈어요!",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -1419,7 +1419,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__dog_m__1.mp3",
-     "text": "멍멍멍! 일팔광땡! 꼬리가 멈추질 않아!",
+     "text": "멍멍멍! 일팔 광땡! 꼬리가 멈추질 않아!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -1432,7 +1432,7 @@
    "files": [
     {
      "file": "jokbo__18gwang__dog_f__1.mp3",
-     "text": "왈왈! 일팔광땡! 멍순이 최고예요!",
+     "text": "왈왈! 일팔 광땡! 멍순이 최고예요!",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -1458,7 +1458,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__bear_m__1.mp3",
-     "text": "허허, 이게 웬일이냐! 일삼광땡! 곰돌이가 해냈다!",
+     "text": "허허, 이게 웬일이냐! 일삼 광땡! 곰돌이가 해냈다!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -1471,7 +1471,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__bear_f__1.mp3",
-     "text": "어머나! 일삼광땡! 믿을 수가 없어요!",
+     "text": "어머나! 일삼 광땡! 믿을 수가 없어요!",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -1484,7 +1484,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__tiger_m__1.mp3",
-     "text": "어흥! 일삼광땡! 이 호돌이님이 접수한다!",
+     "text": "어흥! 일삼 광땡! 이 호돌이님이 접수한다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -1497,7 +1497,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__tiger_f__1.mp3",
-     "text": "와! 일삼광땡! 호순이가 오늘 다 잡았다!",
+     "text": "와! 일삼 광땡! 호순이가 오늘 다 잡았다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -1510,7 +1510,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__rabbit_m__1.mp3",
-     "text": "우와아! 일삼광땡! 토돌이가 깡충깡충 뛰어요!",
+     "text": "우와아! 일삼 광땡! 토돌이가 깡충깡충 뛰어요!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -1523,7 +1523,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__rabbit_f__1.mp3",
-     "text": "꺄아! 일삼광땡! 토순이가 해냈어요!",
+     "text": "꺄아! 일삼 광땡! 토순이가 해냈어요!",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -1536,7 +1536,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__dog_m__1.mp3",
-     "text": "멍멍멍! 일삼광땡! 꼬리가 멈추질 않아!",
+     "text": "멍멍멍! 일삼 광땡! 꼬리가 멈추질 않아!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -1549,7 +1549,7 @@
    "files": [
     {
      "file": "jokbo__13gwang__dog_f__1.mp3",
-     "text": "왈왈! 일삼광땡! 멍순이 최고예요!",
+     "text": "왈왈! 일삼 광땡! 멍순이 최고예요!",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -1692,7 +1692,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__bear_m__1.mp3",
-     "text": "허허, 좋구나! 일땡! 든든하다!",
+     "text": "허허, 좋구나! 삥땡! 든든하다!",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -1705,7 +1705,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__bear_f__1.mp3",
-     "text": "와아, 일땡! 너무 기뻐요!",
+     "text": "와아, 삥땡! 너무 기뻐요!",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -1718,7 +1718,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__tiger_m__1.mp3",
-     "text": "어흥! 일땡! 한 방이다!",
+     "text": "어흥! 삥땡! 한 방이다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -1731,7 +1731,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__tiger_f__1.mp3",
-     "text": "좋았어! 일땡! 따라올 테면 따라와 봐!",
+     "text": "좋았어! 삥땡! 따라올 테면 따라와 봐!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -1744,7 +1744,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__rabbit_m__1.mp3",
-     "text": "야호! 일땡! 깡충깡충!",
+     "text": "야호! 삥땡! 깡충깡충!",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -1757,7 +1757,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__rabbit_f__1.mp3",
-     "text": "와아, 일땡! 정말 신나요!",
+     "text": "와아, 삥땡! 정말 신나요!",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -1770,7 +1770,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__dog_m__1.mp3",
-     "text": "멍멍! 일땡! 신난다!",
+     "text": "멍멍! 삥땡! 신난다!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -1783,7 +1783,7 @@
    "files": [
     {
      "file": "jokbo__1ddaeng__dog_f__1.mp3",
-     "text": "왈왈! 일땡! 기뻐요!",
+     "text": "왈왈! 삥땡! 기뻐요!",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -3798,7 +3798,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__bear_m__1.mp3",
-     "text": "허허, 일끗… 다음엔 잘 되겠지.",
+     "text": "허허, 한 끗… 다음엔 잘되겠지.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -3811,7 +3811,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__bear_f__1.mp3",
-     "text": "아앗, 일끗… 속상해요.",
+     "text": "아앗, 한 끗… 속상해요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -3824,7 +3824,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__tiger_m__1.mp3",
-     "text": "으윽, 일끗… 호돌이가 이럴 리가!",
+     "text": "으윽, 한 끗… 호돌이가 이럴 리가!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -3837,7 +3837,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__tiger_f__1.mp3",
-     "text": "아이참, 일끗… 다음엔 꼭 이겨!",
+     "text": "아이참, 한 끗… 다음엔 꼭 이길 거야!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -3850,7 +3850,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__rabbit_m__1.mp3",
-     "text": "으앙, 일끗… 귀가 축 처져요.",
+     "text": "으앙, 한 끗… 귀가 축 처져요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -3863,7 +3863,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__rabbit_f__1.mp3",
-     "text": "흐엥, 일끗… 속상해요.",
+     "text": "흐엥, 한 끗… 속상해요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -3876,7 +3876,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__dog_m__1.mp3",
-     "text": "낑낑, 일끗… 다음엔 잘할 거야.",
+     "text": "낑낑, 한 끗… 다음엔 잘할 거야.",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -3889,7 +3889,7 @@
    "files": [
     {
      "file": "jokbo__1kkeut__dog_f__1.mp3",
-     "text": "끙, 일끗… 힘이 빠져요.",
+     "text": "끙, 한 끗… 힘이 빠져요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -3915,7 +3915,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__bear_m__1.mp3",
-     "text": "음, 이끗. 나쁘지 않아.",
+     "text": "음, 두 끗. 나쁘지 않아.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -3928,7 +3928,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__bear_f__1.mp3",
-     "text": "음, 이끗, 괜찮아요.",
+     "text": "음, 두 끗. 괜찮아요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -3941,7 +3941,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__tiger_m__1.mp3",
-     "text": "흠, 이끗. 다음엔 더 세게 간다!",
+     "text": "흠, 두 끗. 다음엔 더 세게 간다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -3954,7 +3954,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__tiger_f__1.mp3",
-     "text": "이끗. 그래도 끝까지 간다!",
+     "text": "두 끗. 그래도 끝까지 간다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -3967,7 +3967,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__rabbit_m__1.mp3",
-     "text": "이끗! 귀를 쫑긋 세워 볼게요.",
+     "text": "두 끗! 귀를 쫑긋 세워 볼게요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -3980,7 +3980,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__rabbit_f__1.mp3",
-     "text": "이끗. 괜찮아요, 괜찮아요.",
+     "text": "두 끗. 괜찮아요, 괜찮아요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -3993,7 +3993,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__dog_m__1.mp3",
-     "text": "멍, 이끗. 그래도 열심히 할게!",
+     "text": "멍, 두 끗. 그래도 열심히 할게!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -4006,7 +4006,7 @@
    "files": [
     {
      "file": "jokbo__2kkeut__dog_f__1.mp3",
-     "text": "이끗, 멍. 괜찮아요.",
+     "text": "두 끗, 멍. 괜찮아요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -4032,7 +4032,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__bear_m__1.mp3",
-     "text": "음, 삼끗. 나쁘지 않아.",
+     "text": "음, 세 끗. 나쁘지 않아.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -4045,7 +4045,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__bear_f__1.mp3",
-     "text": "음, 삼끗, 괜찮아요.",
+     "text": "음, 세 끗. 괜찮아요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -4058,7 +4058,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__tiger_m__1.mp3",
-     "text": "흠, 삼끗. 다음엔 더 세게 간다!",
+     "text": "흠, 세 끗. 다음엔 더 세게 간다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -4071,7 +4071,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__tiger_f__1.mp3",
-     "text": "삼끗. 그래도 끝까지 간다!",
+     "text": "세 끗. 그래도 끝까지 간다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -4084,7 +4084,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__rabbit_m__1.mp3",
-     "text": "삼끗! 귀를 쫑긋 세워 볼게요.",
+     "text": "세 끗! 귀를 쫑긋 세워 볼게요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -4097,7 +4097,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__rabbit_f__1.mp3",
-     "text": "삼끗. 괜찮아요, 괜찮아요.",
+     "text": "세 끗. 괜찮아요, 괜찮아요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -4110,7 +4110,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__dog_m__1.mp3",
-     "text": "멍, 삼끗. 그래도 열심히 할게!",
+     "text": "멍, 세 끗. 그래도 열심히 할게!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -4123,7 +4123,7 @@
    "files": [
     {
      "file": "jokbo__3kkeut__dog_f__1.mp3",
-     "text": "삼끗, 멍. 괜찮아요.",
+     "text": "세 끗, 멍. 괜찮아요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -4149,7 +4149,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__bear_m__1.mp3",
-     "text": "음, 사끗. 나쁘지 않아.",
+     "text": "음, 네 끗. 나쁘지 않아.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -4162,7 +4162,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__bear_f__1.mp3",
-     "text": "음, 사끗, 괜찮아요.",
+     "text": "음, 네 끗. 괜찮아요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -4175,7 +4175,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__tiger_m__1.mp3",
-     "text": "흠, 사끗. 다음엔 더 세게 간다!",
+     "text": "흠, 네 끗. 다음엔 더 세게 간다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -4188,7 +4188,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__tiger_f__1.mp3",
-     "text": "사끗. 그래도 끝까지 간다!",
+     "text": "네 끗. 그래도 끝까지 간다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -4201,7 +4201,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__rabbit_m__1.mp3",
-     "text": "사끗! 귀를 쫑긋 세워 볼게요.",
+     "text": "네 끗! 귀를 쫑긋 세워 볼게요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -4214,7 +4214,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__rabbit_f__1.mp3",
-     "text": "사끗. 괜찮아요, 괜찮아요.",
+     "text": "네 끗. 괜찮아요, 괜찮아요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -4227,7 +4227,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__dog_m__1.mp3",
-     "text": "멍, 사끗. 그래도 열심히 할게!",
+     "text": "멍, 네 끗. 그래도 열심히 할게!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -4240,7 +4240,7 @@
    "files": [
     {
      "file": "jokbo__4kkeut__dog_f__1.mp3",
-     "text": "사끗, 멍. 괜찮아요.",
+     "text": "네 끗, 멍. 괜찮아요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -4266,7 +4266,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__bear_m__1.mp3",
-     "text": "음, 오끗. 나쁘지 않아.",
+     "text": "음, 다섯 끗. 나쁘지 않아.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -4279,7 +4279,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__bear_f__1.mp3",
-     "text": "음, 오끗, 괜찮아요.",
+     "text": "음, 다섯 끗. 괜찮아요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -4292,7 +4292,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__tiger_m__1.mp3",
-     "text": "흠, 오끗. 다음엔 더 세게 간다!",
+     "text": "흠, 다섯 끗. 다음엔 더 세게 간다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -4305,7 +4305,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__tiger_f__1.mp3",
-     "text": "오끗. 그래도 끝까지 간다!",
+     "text": "다섯 끗. 그래도 끝까지 간다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -4318,7 +4318,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__rabbit_m__1.mp3",
-     "text": "오끗! 귀를 쫑긋 세워 볼게요.",
+     "text": "다섯 끗! 귀를 쫑긋 세워 볼게요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -4331,7 +4331,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__rabbit_f__1.mp3",
-     "text": "오끗. 괜찮아요, 괜찮아요.",
+     "text": "다섯 끗. 괜찮아요, 괜찮아요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -4344,7 +4344,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__dog_m__1.mp3",
-     "text": "멍, 오끗. 그래도 열심히 할게!",
+     "text": "멍, 다섯 끗. 그래도 열심히 할게!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -4357,7 +4357,7 @@
    "files": [
     {
      "file": "jokbo__5kkeut__dog_f__1.mp3",
-     "text": "오끗, 멍. 괜찮아요.",
+     "text": "다섯 끗, 멍. 괜찮아요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -4383,7 +4383,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__bear_m__1.mp3",
-     "text": "음, 육끗. 나쁘지 않아.",
+     "text": "음, 여섯 끗. 나쁘지 않아.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -4396,7 +4396,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__bear_f__1.mp3",
-     "text": "음, 육끗, 괜찮아요.",
+     "text": "음, 여섯 끗. 괜찮아요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -4409,7 +4409,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__tiger_m__1.mp3",
-     "text": "흠, 육끗. 다음엔 더 세게 간다!",
+     "text": "흠, 여섯 끗. 다음엔 더 세게 간다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -4422,7 +4422,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__tiger_f__1.mp3",
-     "text": "육끗. 그래도 끝까지 간다!",
+     "text": "여섯 끗. 그래도 끝까지 간다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -4435,7 +4435,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__rabbit_m__1.mp3",
-     "text": "육끗! 귀를 쫑긋 세워 볼게요.",
+     "text": "여섯 끗! 귀를 쫑긋 세워 볼게요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -4448,7 +4448,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__rabbit_f__1.mp3",
-     "text": "육끗. 괜찮아요, 괜찮아요.",
+     "text": "여섯 끗. 괜찮아요, 괜찮아요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -4461,7 +4461,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__dog_m__1.mp3",
-     "text": "멍, 육끗. 그래도 열심히 할게!",
+     "text": "멍, 여섯 끗. 그래도 열심히 할게!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -4474,7 +4474,7 @@
    "files": [
     {
      "file": "jokbo__6kkeut__dog_f__1.mp3",
-     "text": "육끗, 멍. 괜찮아요.",
+     "text": "여섯 끗, 멍. 괜찮아요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -4500,7 +4500,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__bear_m__1.mp3",
-     "text": "음, 칠끗. 나쁘지 않아.",
+     "text": "음, 일곱 끗. 나쁘지 않아.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -4513,7 +4513,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__bear_f__1.mp3",
-     "text": "음, 칠끗, 괜찮아요.",
+     "text": "음, 일곱 끗. 괜찮아요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -4526,7 +4526,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__tiger_m__1.mp3",
-     "text": "흠, 칠끗. 다음엔 더 세게 간다!",
+     "text": "흠, 일곱 끗. 다음엔 더 세게 간다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -4539,7 +4539,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__tiger_f__1.mp3",
-     "text": "칠끗. 그래도 끝까지 간다!",
+     "text": "일곱 끗. 그래도 끝까지 간다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -4552,7 +4552,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__rabbit_m__1.mp3",
-     "text": "칠끗! 귀를 쫑긋 세워 볼게요.",
+     "text": "일곱 끗! 귀를 쫑긋 세워 볼게요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -4565,7 +4565,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__rabbit_f__1.mp3",
-     "text": "칠끗. 괜찮아요, 괜찮아요.",
+     "text": "일곱 끗. 괜찮아요, 괜찮아요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -4578,7 +4578,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__dog_m__1.mp3",
-     "text": "멍, 칠끗. 그래도 열심히 할게!",
+     "text": "멍, 일곱 끗. 그래도 열심히 할게!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -4591,7 +4591,7 @@
    "files": [
     {
      "file": "jokbo__7kkeut__dog_f__1.mp3",
-     "text": "칠끗, 멍. 괜찮아요.",
+     "text": "일곱 끗, 멍. 괜찮아요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -4617,7 +4617,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__bear_m__1.mp3",
-     "text": "음, 팔끗. 나쁘지 않아.",
+     "text": "음, 여덟 끗. 나쁘지 않아.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -4630,7 +4630,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__bear_f__1.mp3",
-     "text": "음, 팔끗, 괜찮아요.",
+     "text": "음, 여덟 끗. 괜찮아요.",
      "voice_id": "EXAVITQu4vr4xnSDxMaL",
      "dry": false
     }
@@ -4643,7 +4643,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__tiger_m__1.mp3",
-     "text": "흠, 팔끗. 다음엔 더 세게 간다!",
+     "text": "흠, 여덟 끗. 다음엔 더 세게 간다!",
      "voice_id": "VR6AewLTigWG4xSOukaG",
      "dry": false
     }
@@ -4656,7 +4656,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__tiger_f__1.mp3",
-     "text": "팔끗. 그래도 끝까지 간다!",
+     "text": "여덟 끗. 그래도 끝까지 간다!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
@@ -4669,7 +4669,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__rabbit_m__1.mp3",
-     "text": "팔끗! 귀를 쫑긋 세워 볼게요.",
+     "text": "여덟 끗! 귀를 쫑긋 세워 볼게요.",
      "voice_id": "TxGEqnHWrfWFTfGW9XjX",
      "dry": false
     }
@@ -4682,7 +4682,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__rabbit_f__1.mp3",
-     "text": "팔끗. 괜찮아요, 괜찮아요.",
+     "text": "여덟 끗. 괜찮아요, 괜찮아요.",
      "voice_id": "MF3mGyEYCl7XYWbV9V6O",
      "dry": false
     }
@@ -4695,7 +4695,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__dog_m__1.mp3",
-     "text": "멍, 팔끗. 그래도 열심히 할게!",
+     "text": "멍, 여덟 끗. 그래도 열심히 할게!",
      "voice_id": "ErXwobaYiN019PkySvjV",
      "dry": false
     }
@@ -4708,7 +4708,7 @@
    "files": [
     {
      "file": "jokbo__8kkeut__dog_f__1.mp3",
-     "text": "팔끗, 멍. 괜찮아요.",
+     "text": "여덟 끗, 멍. 괜찮아요.",
      "voice_id": "21m00Tcm4TlvDq8ikWAM",
      "dry": false
     }
@@ -4734,7 +4734,7 @@
    "files": [
     {
      "file": "jokbo__mangtong__bear_m__1.mp3",
-     "text": "허허, 망통… 다음엔 잘 되겠지.",
+     "text": "허허, 망통… 다음엔 잘되겠지.",
      "voice_id": "pNInz6obpgDQGcFmaJgB",
      "dry": false
     }
@@ -4773,7 +4773,7 @@
    "files": [
     {
      "file": "jokbo__mangtong__tiger_f__1.mp3",
-     "text": "아이참, 망통… 다음엔 꼭 이겨!",
+     "text": "아이참, 망통… 다음엔 꼭 이길 거야!",
      "voice_id": "AZnzlk1XvdvUeBnXmlld",
      "dry": false
     }
