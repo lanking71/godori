@@ -45,7 +45,7 @@ func _test_alli_vs_ddaeng() -> void:
 	var rules := HouseRules.new()
 	var decided := HandEvaluator.decide([alli, three], rules)
 	_report(decided["winners"] == [1], "삼땡이 알리를 이겨요 (%s)" % str(decided["winners"]))
-	_report(decided["results"][0]["name"] == "알리" and decided["results"][1]["name"] == "삼땡", "이름: 알리, 삼땡")
+	_report(decided["results"][0]["name"] == "세 끗" and decided["results"][1]["name"] == "삼땡", "이름: 세 끗, 삼땡")
 	# 규칙을 다 꺼도 같아요
 	var plain := HouseRules.new()
 	plain.use_ddaeng_jabi = false
@@ -54,7 +54,7 @@ func _test_alli_vs_ddaeng() -> void:
 	plain.use_meongteongguri_gusa = false
 	_report(HandEvaluator.decide([alli, three], plain)["winners"] == [1], "규칙을 꺼도 삼땡이 이겨요")
 	# 삥땡 도 알리보다 세요
-	_report(HandEvaluator.decide([alli, [_card(1), _card(1)]], rules)["winners"] == [1], "삥땡도 알리보다 세요")
+	_report(HandEvaluator.decide([alli, [_card(1), _card(1)]], rules)["winners"] == [1], "삥땡도 세 끗보다 세요")
 
 
 ## 족보표: 센 순서대로, 그림 파일이 있고, 진짜 계산기와 이름·순서가 맞아야 해요
@@ -93,17 +93,7 @@ func _test_explain() -> void:
 	var names := ["곰돌이", "호순이", "토돌이"]
 	var rules := HouseRules.new()
 	var d := HandEvaluator.decide([[_card(3), _card(3)], [_card(1), _card(2)]], rules, names)
-	_report(HandEvaluator.explain(d, names) == "곰돌이 삼땡 > 호순이 알리 (땡이 알리보다 세요)", "삼땡 > 알리: " + HandEvaluator.explain(d, names))
-	# 땡잡이로 땡을 잡음
-	d = HandEvaluator.decide([[_card(6), _card(6)], [_card(3, true), _card(7, true)]], rules, names)
-	_report(HandEvaluator.explain(d, names) == "호순이 땡잡이! 땡을 잡았어요", "땡잡이: " + HandEvaluator.explain(d, names))
-	# 땡잡이인데 잡을 땡이 없으면 그냥 끗 (망통)
-	d = HandEvaluator.decide([[_card(2), _card(3)], [_card(3, true), _card(7, true)]], rules, names)
-	_report(HandEvaluator.explain(d, names) == "곰돌이 다섯 끗 > 호순이 땡잡이 (끗이 땡잡이보다 세요)" or "땡잡이!" not in HandEvaluator.explain(d, names),
-			"잡을 땡이 없으면 잡았다고 안 해요: " + HandEvaluator.explain(d, names))
-	# 암행어사로 광땡을 잡음
-	d = HandEvaluator.decide([[_card(1, true), _card(3, true)], [_card(4, true), _card(7, true)]], rules, names)
-	_report(HandEvaluator.explain(d, names) == "호순이 암행어사! 광땡을 잡았어요", "암행어사: " + HandEvaluator.explain(d, names))
+	_report(HandEvaluator.explain(d, names) == "곰돌이 삼땡 > 호순이 세 끗 (땡이 끗보다 세요)", "삼땡 > 알리: " + HandEvaluator.explain(d, names))
 	# 같은 묶음끼리
 	d = HandEvaluator.decide([[_card(3, true), _card(8, true)], [_card(1, true), _card(8, true)]], rules, names)
 	_report(HandEvaluator.explain(d, names) == "곰돌이 삼팔광땡 > 호순이 일팔광땡 (삼팔광땡이 일팔광땡보다 세요)", "광땡끼리: " + HandEvaluator.explain(d, names))
@@ -111,27 +101,23 @@ func _test_explain() -> void:
 	_report(HandEvaluator.explain(d, names) == "곰돌이 오땡 > 호순이 이땡 (땡끼리는 숫자가 큰 쪽이 세요)", "땡끼리: " + HandEvaluator.explain(d, names))
 	d = HandEvaluator.decide([[_card(2), _card(3)], [_card(4), _card(5)]], rules, names)
 	_report(HandEvaluator.explain(d, names) == "호순이 갑오 > 곰돌이 다섯 끗 (끗이 큰 쪽이 세요)", "끗끼리: " + HandEvaluator.explain(d, names))
-	d = HandEvaluator.decide([[_card(2), _card(3)], [_card(1), _card(4)]], rules, names)
-	_report(HandEvaluator.explain(d, names) == "호순이 독사 > 곰돌이 다섯 끗 (독사가 끗보다 세요)", "독사 > 끗: " + HandEvaluator.explain(d, names))
 	# 3명: 제일 센 상대와 비교
 	d = HandEvaluator.decide([[_card(2), _card(3)], [_card(9), _card(9)], [_card(1), _card(2)]], rules, names)
-	_report(HandEvaluator.explain(d, names) == "호순이 구땡 > 토돌이 알리 (땡이 알리보다 세요)", "3명: " + HandEvaluator.explain(d, names))
+	_report(HandEvaluator.explain(d, names) == "호순이 구땡 > 곰돌이 다섯 끗 (땡이 끗보다 세요)", "3명: " + HandEvaluator.explain(d, names))
 	# 비김
 	d = HandEvaluator.decide([[_card(2), _card(3)], [_card(1), _card(4)], [_card(5), _card(10)]], rules, names)
 	var tie := HandEvaluator.decide([[_card(2), _card(3)], [_card(1), _card(4)]], rules, names)
-	_report("독사" in HandEvaluator.explain(tie, names), "독사가 이김")
+	_report("다섯 끗" in HandEvaluator.explain(tie, names), "다섯 끗이 이김")
 	var draw := HandEvaluator.decide([[_card(2), _card(3)], [_card(1), _card(4)], [_card(3), _card(2)]], rules, names)
 	var draw_ok := HandEvaluator.explain(HandEvaluator.decide([[_card(2), _card(3)], [_card(3), _card(2)]], rules, names), names)
 	_report(draw_ok == "곰돌이, 호순이 족보가 같아서 비겼어요 (다섯 끗)", "비김: " + draw_ok)
 	_report(d["winners"].size() >= 1 and draw["winners"].size() >= 1, "(보조 확인)")
 	# 다시 하기, 혼자는 빈 글씨
-	d = HandEvaluator.decide([[_card(4), _card(9)], [_card(1), _card(2)]], rules, names)
-	_report(d["redeal"] and HandEvaluator.explain(d, names) == "", "다시 하기면 빈 글씨")
 	d = HandEvaluator.decide([[_card(2), _card(3)]], rules, names)
 	_report(HandEvaluator.explain(d, names) == "", "혼자면 빈 글씨")
 	# 이름이 모자라도 번호로
 	d = HandEvaluator.decide([[_card(5), _card(5)], [_card(1), _card(2)]], rules, [])
-	_report(HandEvaluator.explain(d, []) == "1번 오땡 > 2번 알리 (땡이 알리보다 세요)", "이름이 없으면 번호: " + HandEvaluator.explain(d, []))
+	_report(HandEvaluator.explain(d, []) == "1번 오땡 > 2번 세 끗 (땡이 끗보다 세요)", "이름이 없으면 번호: " + HandEvaluator.explain(d, []))
 
 
 ## 화면: 열면 내용이 생기고, 세로/가로 모두 화면 안에 들어와요

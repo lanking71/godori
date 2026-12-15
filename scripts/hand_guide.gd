@@ -63,7 +63,7 @@ static func image_of(month: int, first := false) -> String:
 
 
 ## 센 순서대로 족보 줄들. 줄 = {"name": 이름, "cards": [그림 경로 2개], "desc": 한 줄 설명, "group": 묶음 이름}
-## 광땡, 땡, 갑오 ~ 한 끗, 망통만 보여 줘요. (알리 같은 중간 족보와 특별 규칙은 게임에는 있지만 표에는 안 넣어요)
+## 광땡, 땡, 갑오 ~ 한 끗, 망통만 보여 줘요. (특별 족보는 쓰지 않아요)
 static func ranking(rules: HouseRules = null) -> Array:
 	if rules == null:
 		rules = HouseRules.new()

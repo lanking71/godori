@@ -63,30 +63,8 @@ static func evaluate(a, b, rules: HouseRules = null) -> Dictionary:
 			return _hand("장땡", SCORE_JANG_DDAENG)
 		return _hand(DDAENG_NAMES[m1], SCORE_DDAENG_BASE + m1)
 
-	# 3) 특별한 패 (기본 점수는 끗으로 계산하고 표시만 해 둬요)
-	if m1 == 4 and m2 == 7 and both_special:
-		return _hand("암행어사", _kkeut_score(m1, m2), "amhaeng")
-	if m1 == 3 and m2 == 7 and both_special:
-		return _hand("땡잡이", _kkeut_score(m1, m2), "ddaengjabi")
-	if m1 == 4 and m2 == 9:
-		if both_special:
-			return _hand("멍텅구리구사", _kkeut_score(m1, m2), "meongteongguri_gusa")
-		return _hand("구사", _kkeut_score(m1, m2), "gusa")
-
-	# 4) 알리, 독사, 구삥, 장삥, 장사, 세륙
-	if m1 == 1 and m2 == 2:
-		return _hand("알리", SCORE_ALLI)
-	if m1 == 1 and m2 == 4:
-		return _hand("독사", SCORE_DOKSA)
-	if m1 == 1 and m2 == 9:
-		return _hand("구삥", SCORE_GUPPING)
-	if m1 == 1 and m2 == 10:
-		return _hand("장삥", SCORE_JANGPPING)
-	if m1 == 4 and m2 == 10:
-		return _hand("장사", SCORE_JANGSA)
-	if m1 == 4 and m2 == 6:
-		return _hand("세륙", SCORE_SERYUK)
-
+	# 특별 족보(알리·독사·구삥·장삥·장사·세륙·땡잡이·암행어사·구사)는 쓰지 않아요.
+	# 광땡·땡이 아니면 모두 보통 끗이에요.
 	# 5) 끗: 두 달을 더한 값의 끝자리
 	return _hand(_kkeut_name(m1, m2), _kkeut_score(m1, m2))
 
