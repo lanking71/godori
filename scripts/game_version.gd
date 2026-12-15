@@ -2,7 +2,7 @@ class_name GameVersion
 extends RefCounted
 ## 게임 버전. 로그 첫 줄과 F2 에서 "지금 어떤 exe 인지" 확인할 때 써요. 고쳐서 새로 내보낼 때 올려요.
 
-const VERSION := "1.1.2"
+const VERSION := "1.2.0"
 
 
 ## "1.1.0 (exe 2026-12-14 18:40)". 에디터에서 켜면 "1.1.0 (에디터)"

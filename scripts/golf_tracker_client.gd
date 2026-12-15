@@ -69,6 +69,13 @@ func is_connected_to_tracker() -> bool:
 	return _connected
 
 
+## 연결을 끊고 다시 붙지 않아요. (런처로 돌아갈 때, 다음 게임이 볼트래커에 바로 붙게)
+func close() -> void:
+	enabled = false
+	_connected = false
+	_tcp.disconnect_from_host()
+
+
 func _exit_tree() -> void:
 	_tcp.disconnect_from_host()
 

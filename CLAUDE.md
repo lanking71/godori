@@ -84,6 +84,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `audio_balance.gd`, `sound_board.gd` | 효과음. 소리 파일은 새 소리 `이름.mp3`(ElevenLabs, `tools/make_sfx.py` 로 만들고 `--pick` 으로 고른 것) → 없으면 예전 `이름.wav` 순서로 써요 (**예전 wav 는 지우지 마세요**). 새 이름 `select`/`cancel`/`start` 가 없으면 flip/turn 으로 대신해요. 소리 크기는 `assets/sounds/sfx_gain.json` (`python tools/make_sfx.py --balance` 가 효과음·음성 멘트를 직접 재서 맞춰요) |
 | `voice_bank.gd` | AI 음성 멘트 틀기. 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 `false` (그러면 예전 Windows 음성/효과음). 새 멘트가 나오면 앞 멘트는 멈춰요. 멘트는 효과음·연출이 끝난 뒤에 말하게 `delay` 와 `line_finished` 로 순서를 맞춰요. F2 "AI 음성 멘트" 칸은 `settings_menu.gd` |
 | `korean.gd` | 받침에 맞게 조사 붙이기 (`Korean.i_ga("호돌이")` → 호돌이가). 안내 글씨에 "이(가)" 를 직접 쓰지 말고 이 함수를 써요 |
+| `launcher_link.gd`, `launcher_idle.gd` | 런처("퍼터존 게임 천국")와 이어 주는 도구. 런처가 `exe -- --from-launcher` 쪽지와 함께 켰을 때만 처음 메뉴 왼쪽 위 "🏠 다른 게임 고르기", 축하 화면의 "↻ 같은 게임 또 하기" + 🏠, 처음 메뉴 3분 자동 종료가 생겨요 (쪽지 없으면 예전 그대로). 끄는 순서: 설정 저장 → 볼트래커 `close()` → 끄기. 붙인 곳은 `main.gd` 의 `_setup_launcher`. `launcher/` 폴더(game.json, cover.png, preview.png, voice_start.mp3)는 `/export` 가 exe 옆에 복사해요 |
 | `tournament.gd` | 라운드 게임 점수 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
 | `score_card.gd`, `hole_overlay.gd` | 위쪽 스코어카드(9홀 한 줄 / 18홀 두 줄 + 왕관), 홀이 끝나면 5초 크게 보여 주기 |
 | `scoreboard.gd`, `celebration.gd`, `reveal_spot.gd`, `monitor_backdrop.gd` | 메인 창 그림들 |
@@ -114,8 +115,10 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_hand_guide.gd
    godot --headless -s res://tests/test_settings_store.gd
    godot --headless -s res://tests/test_shot_filter.gd
+   godot --headless -s res://tests/test_launcher_link.gd
+   godot --headless -s res://tests/test_launcher_main.gd
    ```
-   "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
+   전체를 한 번에: `python tools/run_tests.py` (Godot 콘솔 exe 경로를 환경 변수 `GODOT` 에 넣어요). "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.
 
 ## 6. 키보드 단축키 (새 키를 만들 때 겹치지 않게)

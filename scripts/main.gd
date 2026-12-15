@@ -70,6 +70,10 @@ var announcer := Announcer.new()
 ## 터치 모니터용 큰 버튼 층 (다시 하기). 축하 화면보다 위에 있어요.
 var touch_layer := CanvasLayer.new()
 var restart_button := Button.new()
+## 런처에서 켜졌을 때만 생기는 버튼들 (쪽지가 없으면 null). 시작 메뉴용 / 축하 화면용
+var home_menu_button: Button
+var home_end_button: Button
+var launcher_idle: LauncherIdle
 var _screen_size := Vector2(1080, 1920)
 var _portrait := true
 @onready var settings_menu: SettingsMenu = $SettingsMenu
@@ -226,8 +230,41 @@ func _ready() -> void:
 	notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice_label.visible = false
 	start_menu.add_child(notice_label)
+	_setup_launcher()
 	show_start_menu()
 	_show_settings_notices()
+
+
+## 런처에서 켜졌을 때(--from-launcher)만 🏠 버튼과 3분 자동 종료가 생겨요. 쪽지가 없으면 아무것도 안 해요.
+## 끄는 순서: ① 설정 저장 → ② 볼트래커 끊기 → ③ 끄기 (LauncherLink.quit_to_launcher 가 이 순서대로 해요)
+## (공 기록 파일은 한 줄 쓸 때마다 바로 저장해서 따로 닫을 일이 없어요)
+func _setup_launcher() -> void:
+	LauncherLink.clear_before_quit()  # 장면을 다시 불러와도 예전 등록이 남지 않게
+	LauncherLink.on_before_quit(display.save)
+	LauncherLink.on_before_quit(tracker_client.close)
+	LauncherLink.press_sound = func(): sounds.play("select")
+	# 처음 메뉴 왼쪽 위 (설정 버튼·가운데 패널과 안 겹치게 구석에)
+	home_menu_button = _add_home_button(start_menu, Rect2(30, 30, 420, 110))
+	if home_menu_button != null:
+		home_menu_button.add_theme_font_size_override("font_size", 32)
+		_style_button(home_menu_button, Color(0.25, 0.28, 0.32), Color(0.75, 0.8, 0.85))
+	# 축하 화면용 (터치 층 = 축하 화면보다 위). 축하 화면일 때만 보여요
+	home_end_button = _add_home_button(touch_layer, Rect2(0, 0, 400, 130))
+	if home_end_button != null:
+		home_end_button.visible = false
+		_style_button(home_end_button, Color(0.25, 0.28, 0.32), Color(0.75, 0.8, 0.85))
+	# 처음 메뉴(캐릭터·홀 고르기 포함)가 보이는 동안만 3분 세요
+	launcher_idle = LauncherLink.watch_idle(self, func() -> bool: return start_menu.visible)
+
+
+## 🏠 버튼은 Control 에만 붙일 수 있어서, 임시 상자에 만든 뒤 CanvasLayer 로 옮겨 붙여요. (쪽지 없으면 null)
+func _add_home_button(layer: CanvasLayer, rect: Rect2) -> Button:
+	var holder := Control.new()
+	var button := LauncherLink.add_home_button(holder, rect)
+	if button != null:
+		button.reparent(layer, false)
+	holder.free()
+	return button
 
 
 ## 처음 화면을 보여줘요. 인원 버튼 아래에 난이도 버튼이 있어요. 이때는 공 신호를 받지 않아요.
@@ -404,6 +441,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_mat_window_input(event: InputEvent) -> void:
+	# 터치·매트 창에서 누른 것도 "만졌다" 로 알려요 (처음 메뉴 3분 세기를 0 부터 다시)
+	if launcher_idle != null and LauncherIdle.is_touch_event(event):
+		launcher_idle.touch()
 	if event is InputEventKey:
 		_handle_key(event)
 
@@ -1351,17 +1391,33 @@ func _hole_warning() -> String:
 
 ## 다시 하기 버튼 자리. big = 축하 화면 위 (가운데 아래, 더 크게)
 func _place_restart_button(big: bool) -> void:
+	# 런처에서 켜졌고 축하 화면이면: "같은 게임 또 하기" + 🏠 두 버튼
+	var two := home_end_button != null and big and restart_button.visible
+	if home_end_button != null:
+		home_end_button.visible = two
+		restart_button.text = "↻  같은 게임 또 하기" if two else "↻  다시 하기"
 	# 그만두기 버튼은 라운드 게임 중에만 (축하 화면에서는 숨겨요)
 	quit_button.visible = restart_button.visible and _match_active and not big and not _match_over
 	guide_button.visible = quit_button.visible
 	if _control_on:
 		# 터치 창: 가운데에 아주 크게, 그 아래에 그만두기, 그 아래에 족보 보기
 		_place(restart_button, Rect2(510, 420, 900, 260))
-		restart_button.add_theme_font_size_override("font_size", 96)
+		restart_button.add_theme_font_size_override("font_size", 72 if two else 96)
+		if two:
+			_place(home_end_button, Rect2(510, 710, 900, 200))
+			home_end_button.add_theme_font_size_override("font_size", 72)
 		_place(quit_button, Rect2(560, 710, 800, 110))
 		quit_button.add_theme_font_size_override("font_size", 56)
 		_place(guide_button, Rect2(560, 850, 800, 120))
 		guide_button.add_theme_font_size_override("font_size", 56)
+	elif big and two:
+		var w := 510.0  # 두 버튼을 나란히
+		var top := _screen_size.y * (0.8 if _portrait else 0.78)
+		var left := (_screen_size.x - w * 2 - 20) / 2.0
+		_place(restart_button, Rect2(left, top, w, 150))
+		restart_button.add_theme_font_size_override("font_size", 40)
+		_place(home_end_button, Rect2(left + w + 20, top, w, 150))
+		home_end_button.add_theme_font_size_override("font_size", 40)
 	elif big:
 		var w := 620.0
 		_place(restart_button, Rect2((_screen_size.x - w) / 2.0, _screen_size.y * (0.8 if _portrait else 0.78), w, 150))
