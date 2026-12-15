@@ -63,15 +63,31 @@ static func quit_to_launcher(tree: SceneTree) -> void:
 	if _quitting:
 		return
 	_quitting = true
+	var t0 := Time.get_ticks_msec()
+	_hide_windows(tree)   # 누르자마자 화면부터 숨겨요 (뒤에서 정리하는 동안 게임이 남아 보이지 않게)
+	print("[끄기] 화면 숨김 %d ms (눌린 뒤)" % (Time.get_ticks_msec() - t0))
 	for action in _before_quit:
 		if action.is_valid():
+			var t := Time.get_ticks_msec()
 			action.call()
+			print("[끄기] %s %d ms" % [action.get_method(), Time.get_ticks_msec() - t])
 		else:
 			push_warning("[런처] 끄기 전 할 일 하나를 건너뛰었어요 (이미 없어졌어요)")
+	print("[끄기] quit 부름 (총 %d ms)" % (Time.get_ticks_msec() - t0))
 	if quit_action.is_valid():
 		quit_action.call(tree)
 	else:
 		tree.quit()
+
+
+## 모든 창(게임 창, 매트 창, 조종 창)을 숨겨요. 화면에서 바로 사라져서 꺼지는 게 빨라 보여요.
+static func _hide_windows(tree: SceneTree) -> void:
+	if tree == null or DisplayServer.get_name() == "headless":
+		return
+	for node in tree.root.get_children():
+		if node is Window:
+			(node as Window).hide()
+	tree.root.mode = Window.MODE_MINIMIZED   # 메인 창은 숨길 수 없어서 작게 내려요
 
 
 ## 큰 "🏠 다른 게임 고르기" 버튼을 만들어 parent 에 붙여요. 쪽지가 없으면 아무것도 안 만들고 null.
