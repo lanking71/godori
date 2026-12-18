@@ -175,6 +175,7 @@ func _ready() -> void:
 	var mapping := MatMapping.new(Vector2(mat_window.mat_size))
 	mapping.load_saved()
 	tracker_client.mapping = mapping
+	_sync_shared_mat()
 	deck.mapping = mapping
 	mapping.changed.connect(deck.relayout)
 	deck.layout_changed.connect(_on_deck_layout_changed)
@@ -787,10 +788,25 @@ func _holes_missing_text() -> String:
 	return "(볼트래커에 홀컵 %d개가 있지만 자리가 아직 안 정해져서 홀컵 맞추기는 못 써요)" % map.holes_total
 
 
+## 공용 매트 파일에서 값을 읽어 왔으면, "180° 돌림" 과 "그림 전체" 도 그 값에 맞춰요. (모서리와 짝이라서요)
+## 이 게임 settings 에도 똑같이 저장해 둬요.
+func _sync_shared_mat() -> void:
+	var mapping := tracker_client.mapping
+	if mapping.shared_applied:
+		display.mat_rotate_180 = mapping.rotate_180
+		display.mat_full_window = mapping.full_window
+		display.save()
+	else:
+		mapping.rotate_180 = display.mat_rotate_180
+
+
 func _on_calibration_finished() -> void:
 	mouse_simulator.enabled = true
 	input_source.accepting = not (game.is_finished or start_menu.visible)
 	info_label.text = "매트 좌표를 저장했어요" + _hole_warning()
+	if tracker_client.mapping.shared_saved:
+		mat_view.show_notice("모든 게임에 같이 저장했어요")
+		info_label.text = "매트 좌표를 모든 게임에 같이 저장했어요" + _hole_warning()
 
 
 ## 1번 매트에서 카드가 다 뒤집히면 → 2번 모니터에서 좌악~
@@ -1228,7 +1244,11 @@ func _reset_display_settings() -> void:
 ## 화면 설정 메뉴에서 "적용" 을 누르면
 func _on_display_settings_applied() -> void:
 	display.save()
+	var mapping := tracker_client.mapping
+	var options_changed := mapping.rotate_180 != display.mat_rotate_180 or mapping.full_window != display.mat_full_window
 	_apply_window_mode()
+	if options_changed:
+		mapping.save_shared_options()  # 돌림·그림 전체를 바꿨으면 공용 파일에도 같이 써요
 	info_label.text = "화면 설정을 저장했어요 (F2: 화면 설정)"
 	if start_menu.visible:
 		_choose_level(_selected_level, false)  # "다 안 들어가요" 안내를 새로 써요
@@ -1243,6 +1263,7 @@ func _apply_window_mode() -> void:
 	var two_screens := display.uses_two_screens(count)
 	mat_window.apply_mode(display.test_mode, fixed.mat_screen, two_screens)
 	mat_window.set_rotated(display.mat_rotate_180)
+	tracker_client.mapping.rotate_180 = display.mat_rotate_180  # 모서리를 저장할 때 같이 써요
 	# F2 에서 "볼트래커를 프로젝터 그림 모서리로" 를 방금 바꿨으면 모서리를 다시 놓아요
 	var full_changed: bool = _full_window_applied != -1 and _full_window_applied != int(display.mat_full_window)
 	tracker_client.mapping.set_full_window(display.mat_full_window, full_changed)

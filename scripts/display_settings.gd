@@ -23,6 +23,8 @@ var mat_rotate_180 := false
 ## 볼트래커가 "프로젝터 그림의 네 모서리" 로 매트를 맞췄을 때 true.
 ## 그러면 볼트래커 mm 매트 = 프로젝터 그림 전체라서 C 키 맞추기가 필요 없어요.
 var mat_full_window := false
+## 매트 맞춤(C 값)을 런처 안의 모든 게임이 같이 쓸지. ("mat" 칸의 use_shared 로 저장해요)
+var use_shared_mat := true
 ## C 맞추기의 "자동 정렬" 을 사다리꼴까지 허용할지 (false = 직사각형, 기본)
 var align_trapezoid := false
 ## 2번 화면 아래 작은 안내 글씨(연결 상태, 키 설명)를 보일지. 터치 모니터에서는 끄는 게 깔끔해요.
@@ -46,6 +48,7 @@ func load_saved() -> void:
 	mat_rotate_180 = bool(SettingsStore.get_value("display", "mat_rotate_180", mat_rotate_180))
 	mat_full_window = bool(SettingsStore.get_value("display", "mat_full_window", mat_full_window))
 	show_info = bool(SettingsStore.get_value("display", "show_info", show_info))
+	use_shared_mat = MatMapping.use_shared()
 	align_trapezoid = bool(SettingsStore.get_value("display", "align_trapezoid", align_trapezoid))
 	main_orientation = int(SettingsStore.get_value("display", "main_orientation", main_orientation))
 	if main_orientation == ORIENT_AUTO:
@@ -132,6 +135,7 @@ func save() -> void:
 		main_screen_rect = screen_rect(main_screen)
 	if control_screen >= 0 and control_screen < count:
 		control_screen_rect = screen_rect(control_screen)
+	SettingsStore.set_values("mat", {"use_shared": use_shared_mat})
 	SettingsStore.set_values("display", {
 		"mat_screen": mat_screen,
 		"main_screen": main_screen,
@@ -177,6 +181,7 @@ func fixed_for(screen_count: int) -> DisplaySettings:
 	result.mat_rotate_180 = mat_rotate_180
 	result.mat_full_window = mat_full_window
 	result.show_info = show_info
+	result.use_shared_mat = use_shared_mat
 	result.main_orientation = main_orientation
 	result.main_screen = main_screen if main_screen < screen_count else 0
 	result.mat_screen = mat_screen if mat_screen < screen_count else (1 if screen_count > 1 else 0)

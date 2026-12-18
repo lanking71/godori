@@ -35,6 +35,12 @@ var calibrated := false
 var full_window := false
 ## 매트 화면 그림 크기 (픽셀)
 var picture_size := Vector2(1920, 1080)
+## 매트 화면을 180° 돌렸는지. (모서리 값과 짝이라 공용 파일에 같이 저장해요. main 이 F2 값을 넣어 줘요)
+var rotate_180 := false
+## 방금 공용 파일(모든 게임 같이 쓰기)에서 값을 읽어 왔는지. main 이 보고 F2 값(돌림, 전체 창)을 맞춰요.
+var shared_applied := false
+## 마지막 저장이 공용 파일에도 됐는지 (매트 화면 안내에 써요)
+var shared_saved := false
 
 # 원근 변환 계수 (corners 가 바뀌면 다시 계산해요)
 var _a := 0.0
@@ -87,6 +93,7 @@ func set_full_window(on: bool, reset := false) -> void:
 		calibrated = false
 		SettingsStore.set_values("mat", {"corners": null})
 		set_corners(default_corners())
+		_save_shared()  # 다른 게임이 예전 "그림 전체" 모서리를 계속 쓰지 않게 기본 자리를 공용에 적어요
 
 
 ## 매트 크기가 바뀌면 (HELLO) 불러요. 아직 직접 맞추지 않았으면 기본 모서리도 다시 계산해요.
@@ -280,15 +287,23 @@ func set_start_circle(center: Vector2, radius: float) -> void:
 	changed.emit()
 
 
+## F2 의 "매트 맞춤 모든 게임 같이 쓰기" (기본 켜짐)
+static func use_shared() -> bool:
+	return bool(SettingsStore.get_value("mat", "use_shared", true))
+
+
 func save_start_circle() -> void:
 	if custom_start.z > 0.0:
 		SettingsStore.set_values("mat", {"start_circle": custom_start.snappedf(0.01)})
+		_save_shared()
 
 
 ## 맞춘 모서리를 저장해요. (다음에 켜도 그대로)
+## "모든 게임 같이 쓰기" 가 켜져 있으면 공용 파일에도 같이 써요.
 func save() -> void:
 	calibrated = true
 	SettingsStore.set_values("mat", {"corners": rounded_corners(corners)})
+	_save_shared()
 
 
 ## 저장할 때 숫자가 지저분해지지 않게 소수점 둘째 자리까지만 남겨요. (1784.0001 → 1784, 117.99988 → 118)
@@ -299,8 +314,56 @@ static func rounded_corners(source: PackedVector2Array) -> PackedVector2Array:
 	return result
 
 
-## 저장된 모서리가 있으면 불러와요.
+## F2 에서 "180° 돌림" 이나 "볼트래커 매트 = 그림 전체" 를 바꿨을 때 불러요.
+## 이미 맞춘 값이 있거나 공용 파일이 있을 때만 써요. (맞춘 적 없는데 기본 자리를 공용에 적지 않게)
+func save_shared_options() -> void:
+	if not use_shared() or SharedMat.path() == "":
+		return
+	if calibrated or full_window or FileAccess.file_exists(SharedMat.path()):
+		_save_shared()
+
+
+## 공용 파일에 지금 값을 써요. 꺼져 있거나 묶음 밖이면 아무것도 안 해요.
+func _save_shared() -> void:
+	shared_saved = false
+	if not use_shared() or SharedMat.path() == "":
+		return
+	var values := {
+		"corners": rounded_corners(corners),
+		"picture": picture_size,
+		"mat_rotate_180": rotate_180,
+		"mat_full_window": full_window,
+	}
+	if custom_start.z > 0.0:
+		values["start_circle"] = custom_start.snappedf(0.01)
+	shared_saved = SharedMat.save_values(values, SharedMat.game_id())
+
+
+## 저장된 모서리가 있으면 불러와요. (true = 모서리를 불러왔어요)
+## "모든 게임 같이 쓰기" 가 켜져 있으면:
+##   1) 공용 파일이 있으면 그 값을 써요 (그림 크기가 다르면 비율로 바꿔요). 이 게임 settings 에도 복사해 둬요.
+##   2) 공용 파일이 없고 이 게임에 맞춘 값이 있으면, 그 값으로 공용 파일을 새로 만들어요.
+##   3) 둘 다 없으면 기본 자리.
+## 꺼져 있으면 예전처럼 이 게임 settings 만 써요.
 func load_saved() -> bool:
+	shared_applied = false
+	if not use_shared() or SharedMat.path() == "":
+		return _load_own()
+	var shared := SharedMat.load_values()
+	if not shared.is_empty():
+		_apply_shared(shared)
+		return true
+	var found := _load_own()
+	if found or custom_start.z > 0.0:
+		# 처음 한 번: 이미 C 를 해 둔 게임 하나만 켜도 다른 게임이 따라와요
+		rotate_180 = bool(SettingsStore.get_value("display", "mat_rotate_180", false))
+		full_window = bool(SettingsStore.get_value("display", "mat_full_window", false))
+		_save_shared()
+	return found
+
+
+## 이 게임 자기 settings 의 값을 불러와요.
+func _load_own() -> bool:
 	var circle = SettingsStore.get_value("mat", "start_circle", null)
 	if circle is Vector3:
 		custom_start = circle
@@ -310,3 +373,24 @@ func load_saved() -> bool:
 		set_corners(saved)
 		return true
 	return false
+
+
+## 공용 파일 값을 써요. 모서리는 그림 크기 비율로 바꾸고, 이 게임 settings 에도 똑같이 복사해 둬요.
+func _apply_shared(shared: Dictionary) -> void:
+	var from: Vector2 = shared["picture"]
+	var scale := picture_size / from
+	var scaled := PackedVector2Array()
+	for point in shared["corners"]:
+		scaled.append(point * scale)
+	scaled = rounded_corners(scaled)
+	calibrated = true
+	set_corners(scaled)
+	custom_start = shared.get("start_circle", Vector3.ZERO)
+	rotate_180 = bool(shared["mat_rotate_180"])
+	full_window = bool(shared["mat_full_window"])
+	shared_applied = true
+	# 공용 파일이 없어져도 남게 이 게임 settings 에도 복사
+	SettingsStore.set_values("mat", {
+		"corners": scaled,
+		"start_circle": custom_start if custom_start.z > 0.0 else null,
+	})

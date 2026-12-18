@@ -23,6 +23,8 @@ var _control_choice: OptionButton
 var _test_check: CheckBox
 var _rotate_check: CheckBox
 var _full_check: CheckBox
+var _shared_check: CheckBox
+var _shared_label: Label
 var _info_check: CheckBox
 ## AI 음성 멘트 켜기/끄기 (main 이 VoiceBank 를 넣어 줘요)
 var voice_bank: VoiceBank
@@ -109,12 +111,14 @@ func _refresh() -> void:
 		_test_check.button_pressed = _settings.test_mode
 		_rotate_check.button_pressed = _settings.mat_rotate_180
 		_full_check.button_pressed = _settings.mat_full_window
+		_shared_check.button_pressed = _settings.use_shared_mat
 		_info_check.button_pressed = _settings.show_info
 		_orientation_choice.select(maxi(_orientation_choice.get_item_index(_settings.main_orientation), 0))
 		_align_choice.select(1 if _settings.align_trapezoid else 0)
 	_refresh_voice()
 	_refresh_boosts()
 	_where_label.text = SettingsStore.describe()
+	_refresh_shared_label()
 	_backup_note.text = ""
 
 
@@ -156,6 +160,11 @@ func _on_voice_toggled(pressed: bool) -> void:
 		voice_bank.set_enabled(pressed)  # 바로 저장돼요 ("적용" 을 누르지 않아도)
 
 
+## "공용 매트 맞춤 사용 중 (...)" 한 줄을 지금 체크 상태에 맞게 바꿔요.
+func _refresh_shared_label() -> void:
+	_shared_label.text = SharedMat.describe(_shared_check.button_pressed)
+
+
 func _on_apply() -> void:
 	if _settings:
 		_settings.mat_screen = _mat_choice.get_selected_id()
@@ -164,6 +173,7 @@ func _on_apply() -> void:
 		_settings.test_mode = _test_check.button_pressed
 		_settings.mat_rotate_180 = _rotate_check.button_pressed
 		_settings.mat_full_window = _full_check.button_pressed
+		_settings.use_shared_mat = _shared_check.button_pressed
 		_settings.show_info = _info_check.button_pressed
 		_settings.main_orientation = _orientation_choice.get_selected_id()
 		_settings.align_trapezoid = _align_choice.get_selected_id() == 1
@@ -281,6 +291,14 @@ func _build() -> void:
 	_full_check.text = "볼트래커를 프로젝터 그림 모서리로 맞췄어요 (K: 모서리 표시)"
 	_full_check.add_theme_font_size_override("font_size", 26)
 	box.add_child(_full_check)
+
+	_shared_check = CheckBox.new()
+	_shared_check.text = "매트 맞춤 모든 게임 같이 쓰기"
+	_shared_check.add_theme_font_size_override("font_size", 28)
+	_shared_check.toggled.connect(func(_on: bool): _refresh_shared_label())
+	box.add_child(_shared_check)
+	_shared_label = _label("", 20, Color(0.7, 0.85, 0.7))
+	box.add_child(_shared_label)
 
 	_info_check = CheckBox.new()
 	_info_check.text = "2번 화면 아래에 안내 글씨 보이기 (연결 상태, 키 설명)"

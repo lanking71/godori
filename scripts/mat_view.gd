@@ -16,6 +16,9 @@ var turn_color := Color.BLACK
 
 ## 멈춤 표시는 패 위에 보여야 해서 따로 위층(z_index)에 그려요.
 var _stop_layer := Node2D.new()
+## 짧은 안내 글씨 (show_notice)
+var _notice: Label
+var _notice_tween: Tween
 ## K 키: 볼트래커 매트 맞추기용 모서리 표시 (매트 네 모서리에 밝은 ㄱ자 + 번호)
 var show_corner_marks := false
 ## 출발 원 안에 그리는 그림
@@ -89,6 +92,30 @@ func show_stop(point: Vector2, text: String) -> void:
 func set_turn_color(color: Color) -> void:
 	turn_color = Color.BLACK if color == Color.BLACK else Color(color.r * 0.16, color.g * 0.16, color.b * 0.16)
 	queue_redraw()
+
+
+## 매트 화면 아래쪽에 짧은 안내 글씨를 2초 동안 보여요. (예: "모든 게임에 같이 저장했어요")
+func show_notice(text: String, seconds := 2.0) -> void:
+	if _notice_tween != null:
+		_notice_tween.kill()
+	if _notice == null:
+		_notice = Label.new()
+		_notice.z_index = 20
+		_notice.add_theme_font_size_override("font_size", 56)
+		_notice.add_theme_color_override("font_color", Color(1, 0.9, 0.5))
+		_notice.add_theme_color_override("font_outline_color", Color.BLACK)
+		_notice.add_theme_constant_override("outline_size", 12)
+		_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(_notice)
+	var picture := mapping.picture_size if mapping != null else Vector2(1920, 1080)
+	_notice.text = text
+	_notice.size = Vector2(picture.x, 90)
+	_notice.position = Vector2(0, picture.y * 0.82)
+	_notice.modulate.a = 1.0
+	_notice.visible = true
+	_notice_tween = create_tween()
+	_notice_tween.tween_interval(seconds)
+	_notice_tween.tween_callback(func(): _notice.visible = false)
 
 
 func clear_stop() -> void:
