@@ -10,7 +10,7 @@
   "difficulty": ["아마추어", "프로", "투어프로"],
   "cover": "cover.png",
   "preview": "preview.png",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "added": "2026-12-15",
   "show": true
 }
