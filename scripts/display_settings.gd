@@ -12,6 +12,12 @@ const ORIENT_PORTRAIT := 2
 const ORIENT_PORTRAIT_FLIPPED := 3
 
 ## 3번 화면(터치 메뉴) 모니터: CONTROL_AUTO = 남는 모니터가 있으면 자동, CONTROL_OFF = 안 띄움
+## 모든 게임이 같이 쓰는 화면 설정 (공용 파일 mat_shared.cfg 의 [screens] 칸)
+## 현장 기계에 묶인 값만 같이 써요. 시험 모드·안내 글씨·게임 설정은 게임마다 따로예요.
+## (180도 돌림·그림 전체는 C 모서리와 짝이라 [mat] 칸에서 같이 써요)
+const SHARED_KEYS := ["mat_screen", "main_screen", "control_screen", "mat_screen_rect",
+	"main_screen_rect", "control_screen_rect", "main_orientation", "align_trapezoid"]
+
 const CONTROL_AUTO := -2
 const CONTROL_OFF := -1
 
@@ -60,6 +66,7 @@ func load_saved() -> void:
 	control_screen_rect = control_rect if control_rect is Rect2i else Rect2i()
 	mat_screen_rect = mat_rect if mat_rect is Rect2i else Rect2i()
 	main_screen_rect = main_rect if main_rect is Rect2i else Rect2i()
+	_apply_shared_screens()
 	# 모니터 번호가 바뀌었으면 같은 모니터를 다시 찾아요. 두 창이 한 모니터에 겹치지 않게 나눠요.
 	var rects: Array[Rect2i] = []
 	for i in range(DisplayServer.get_screen_count()):
@@ -72,6 +79,39 @@ func load_saved() -> void:
 	main_screen = picked[1]
 	if control_screen >= 0:
 		control_screen = picked[2] if picked[2] >= 0 else CONTROL_AUTO
+
+
+## 공용 파일에 화면 설정이 있으면 그 값으로 덮어써요. (F2 "모든 게임 같이 쓰기" 가 켜져 있을 때만)
+## 에디터·런처 묶음 밖이면 공용 파일이 없어서 아무것도 안 해요.
+func _apply_shared_screens() -> void:
+	if not use_shared_mat:
+		return
+	var shared := SharedMat.load_section(SharedMat.SCREENS_SECTION)
+	if shared.is_empty():
+		return
+	for key in SHARED_KEYS:
+		if not shared.has(key):
+			continue
+		var value = shared[key]
+		if key.ends_with("_rect"):
+			if value is Rect2i:
+				set(key, value)
+		elif key == "align_trapezoid":
+			set(key, bool(value))
+		elif typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
+			set(key, int(value))
+	if main_orientation == ORIENT_AUTO:
+		main_orientation = ORIENT_PORTRAIT
+
+
+## 지금 화면 설정을 공용 파일 [screens] 칸에 써요. (켜져 있고 묶음 안일 때만)
+func _save_shared_screens() -> void:
+	if not use_shared_mat or SharedMat.path() == "":
+		return
+	var values := {}
+	for key in SHARED_KEYS:
+		values[key] = get(key)
+	SharedMat.save_section(SharedMat.SCREENS_SECTION, values, SharedMat.game_id())
 
 
 ## 처음 설정으로 되돌려요. (모니터가 이상하게 잡힐 때 F2 "처음 설정으로" 버튼)
@@ -150,6 +190,7 @@ func save() -> void:
 		"control_screen": control_screen,
 		"control_screen_rect": control_screen_rect,
 	})
+	_save_shared_screens()  # 다른 게임도 같은 모니터 배치를 쓰게
 
 
 static func screen_rect(index: int) -> Rect2i:

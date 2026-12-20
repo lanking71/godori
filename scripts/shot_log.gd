@@ -38,8 +38,11 @@ func open() -> bool:
 		_set_status(false, "파일을 못 만들어요: %s" % error_string(why))
 		return false
 	_file.seek_end()
-	return _store("# 섯다 퍼팅 게임 %s · 시작 %s · 로그 파일: %s"
-		% [GameVersion.text(), Time.get_datetime_string_from_system(false, true), path])
+	if not _store("# 섯다 퍼팅 게임 %s · 시작 %s · 로그 파일: %s"
+		% [GameVersion.text(), Time.get_datetime_string_from_system(false, true), path]):
+		return false
+	# 공용 매트 맞춤·화면 설정을 썼는지 한 줄 (현장에서 원인 찾기용)
+	return _store(SharedMat.status_line(MatMapping.use_shared()))
 
 
 func write(line: String) -> void:

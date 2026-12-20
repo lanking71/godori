@@ -72,7 +72,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `mat_window.gd`, `mat_view.gd` | 프로젝터 창. 출발 원 로고(`assets/ui/start_logo.png`)는 `mat_view.gd`, 위치·크기는 `MatMapping.start_circle()` (C 맞추기에서 끌어 바꾸고 SettingsStore `mat`/`start_circle`). 공 멈춤 십자는 K 를 켰을 때만 |
 | `control_window.gd` | 터치 모니터 창 |
 | `input_source.gd`, `golf_tracker_client.gd`, `mouse_simulator.gd` | 공 위치 받기 (볼트래커 또는 마우스) |
-| `mat_mapping.gd`, `mat_calibration.gd`, `shared_mat.gd` | 매트 mm → 화면 픽셀 바꾸기, C 키 맞추기. **C 는 한 게임에서만 하면 모든 게임에 같이 적용돼요**: 저장할 때 자기 settings + 런처 공용 파일 `settings\mat_shared.cfg`(exe 폴더 `..\..\`, `games` 폴더가 있을 때만)에 같이 쓰고, 켤 때 공용 → 자기 값 → 기본 순서로 읽어요. `shared_mat.gd`(`SharedMat`)만 SettingsStore 말고 ConfigFile 로 직접 열어요(여러 게임이 같이 쓰는 파일이라서). 게임 id 는 `launcher/game.json` 의 id. F2 "매트 맞춤 모든 게임 같이 쓰기"(`[mat] use_shared`, 기본 켜짐). 시험: `tests/test_shared_mat.gd` |
+| `mat_mapping.gd`, `mat_calibration.gd`, `shared_mat.gd` | 매트 mm → 화면 픽셀 바꾸기, C 키 맞추기. **C 는 한 게임에서만 하면 모든 게임에 같이 적용돼요**: 저장할 때 자기 settings + 런처 공용 파일 `settings\mat_shared.cfg`(exe 폴더 `..\..\`, `games` 폴더가 있을 때만)에 같이 쓰고, 켤 때 공용 → 자기 값 → 기본 순서로 읽어요. `shared_mat.gd`(`SharedMat`)만 SettingsStore 말고 ConfigFile 로 직접 열어요(여러 게임이 같이 쓰는 파일이라서). 게임 id 는 `launcher/game.json` 의 id. F2 "매트 맞춤·화면 설정 모든 게임 같이 쓰기"(`[mat] use_shared`, 기본 켜짐). **화면 설정(1·2·3번 화면 모니터, 2번 방향, 자동 정렬)도 같은 파일 `[screens]` 칸으로 같이 써요** (`DisplaySettings.SHARED_KEYS`). 궤적 로그 둘째 줄 `[MAT] …` 에 공용 파일 상태. 시험: `tests/test_shared_mat.gd`, `tests/test_shared_screens.gd` |
 | `shot_filter.gd`, `shot_log.gd` | 매트의 다른 공 점 걸러내기(방향·속도로 다음 자리 예상, `[tracker] near_mm` 40 / `max_jump_mm` 300), STATUS/RESULT 원본 줄을 `settings/logs/track_YYYYMMDD.txt` 에 남기기(첫 줄 = 버전·시작 시각·경로, F2 에 상태, 실패하면 모니터 경고). 새로 내보낼 때 `game_version.gd` 의 `VERSION` 을 올려요 |
 | `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
 | `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
@@ -118,6 +118,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_launcher_link.gd
    godot --headless -s res://tests/test_launcher_main.gd
    godot --headless -s res://tests/test_shared_mat.gd
+   godot --headless -s res://tests/test_shared_screens.gd
    ```
    전체를 한 번에: `python tools/run_tests.py` (Godot 콘솔 exe 경로를 환경 변수 `GODOT` 에 넣어요). "모두 통과" 가 나오면 성공. 규칙·계산을 고쳤으면 관련 테스트를 꼭 돌려 주세요.
 4. **exe 만들기**: Godot → 프로젝트 → 내보내기 → Windows Desktop. 자세한 건 `docs/MANUAL.md`.

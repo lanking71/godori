@@ -293,7 +293,7 @@ func _build() -> void:
 	box.add_child(_full_check)
 
 	_shared_check = CheckBox.new()
-	_shared_check.text = "매트 맞춤 모든 게임 같이 쓰기"
+	_shared_check.text = "매트 맞춤·화면 설정 모든 게임 같이 쓰기"
 	_shared_check.add_theme_font_size_override("font_size", 28)
 	_shared_check.toggled.connect(func(_on: bool): _refresh_shared_label())
 	box.add_child(_shared_check)
