@@ -13,8 +13,10 @@ const BIG_SCALE := 2.2
 ## 미끄러져 들어오는 시간 (초)
 const SLIDE_TIME := 0.45
 ## 손이 패를 들어 올리는 시간과 내리치는 시간 (초)
-const LIFT_TIME := 0.26
-const SLAP_TIME := 0.09
+const LIFT_TIME := 0.32
+const SLAP_TIME := 0.08
+## 내리친 뒤 손이 패를 누르고 있는 시간 (초)
+const HOLD_TIME := 0.32
 
 var _current: Card
 var _tween: Tween
@@ -85,15 +87,15 @@ func _slap(card: Card) -> void:
 	_rig.add_child(hand)
 	card.reparent(_rig, false)
 	_rig.add_child(thumb)
-	_rig.position = Vector2(760, 420)
-	_rig.rotation = 0.55
+	_rig.position = Vector2(900, 380)
+	_rig.rotation = 0.6
 	_rig.scale = Vector2.ONE * 1.1
 	_tween = create_tween()
 	# 1) 들어 올리기: 화면 쪽으로 가까워지니까 커져요
-	_tween.tween_property(_rig, "position", Vector2(120, -150), LIFT_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.parallel().tween_property(_rig, "rotation", 0.3, LIFT_TIME)
+	_tween.tween_property(_rig, "position", Vector2(130, -120), LIFT_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.parallel().tween_property(_rig, "rotation", 0.45, LIFT_TIME)
 	_tween.parallel().tween_property(_rig, "scale", Vector2.ONE * 1.4, LIFT_TIME)
-	_tween.tween_interval(0.05)
+	_tween.tween_interval(0.08)
 	# 2) 딱!
 	_tween.tween_property(_rig, "position", Vector2.ZERO, SLAP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.parallel().tween_property(_rig, "rotation", 0.0, SLAP_TIME)
@@ -105,9 +107,9 @@ func _slap(card: Card) -> void:
 	_tween.tween_property(_rig, "scale", Vector2.ONE, 0.1)
 	_tween.parallel().tween_property(self, "_impact", 1.0, 0.4)
 	for part: SlapHand in [hand, thumb]:
-		_tween.parallel().tween_property(part, "position", Vector2(420, 330), 0.26).set_delay(0.12) \
+		_tween.parallel().tween_property(part, "position", Vector2(760, 560), 0.3).set_delay(HOLD_TIME) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		_tween.parallel().tween_property(part, "modulate:a", 0.0, 0.1).set_delay(0.28)
+		_tween.parallel().tween_property(part, "modulate:a", 0.0, 0.12).set_delay(HOLD_TIME + 0.18)
 	_tween.tween_callback(reveal_finished.emit)
 
 

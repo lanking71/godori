@@ -355,7 +355,7 @@ func _show_settings_notices() -> void:
 	var notices := SettingsStore.take_notices()
 	notice_label.text = " ".join(notices).replace("\n", " ")  # 메뉴 제목을 덮지 않게 한 줄로
 	notice_label.visible = not notices.is_empty()
-	notice_label.add_theme_font_size_override("font_size", 22 if _control_on else 26)
+	notice_label.add_theme_font_size_override("font_size", 20 if _control_on else 26)
 
 
 ## [게임 시작]을 눌렀어요. choice = {"players": [이름표], "count", "holes", "level", "mulligans"}
@@ -1543,7 +1543,7 @@ func _place_buttons() -> void:
 	var screen := Vector2(ControlWindow.DESIGN_SIZE) if _control_on else _screen
 	start_menu.fit(screen, _control_on)
 	# 터치 창은 위에 버튼과 제목이 있어서 맨 아래에, 정면은 맨 위에 놓아요
-	_place(notice_label, Rect2(40, 1050, 1840, 30) if _control_on else Rect2(40, 0, screen.x - 80, 110 if _portrait else 40))
+	_place(notice_label, Rect2(40, 1046, 1840, 30) if _control_on else Rect2(40, 0, screen.x - 80, 110 if _portrait else 40))
 	var rows := _button_rows()
 	if start_menu.visible and _control_on:  # 터치 메뉴: 오른쪽 위
 		_place_button(guide_button, Rect2(1150, 14, 230, 100), 34)
