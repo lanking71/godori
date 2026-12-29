@@ -11,9 +11,9 @@ const CARD_SCENE := preload("res://scenes/card.tscn")
 signal layout_changed
 ## 패 돌리기 연출: 한 장이 날아가기 시작할 때마다 (효과음 "슉-탁" 을 내려고)
 signal card_dealt(index: int)
-## 패 돌리기 연출: 모든 패가 제자리에 앞면으로 놓였을 때 (이제 2초 동안 보여줘요)
+## 패 돌리기 연출: 모든 패가 제자리에 앞면으로 놓였을 때 (이제 show_seconds 초 동안 보여줘요)
 signal all_cards_shown
-## 패 돌리기 연출: 2초가 지나서 패를 엎기 시작할 때
+## 패 돌리기 연출: 다 보여주고 나서 패를 엎기 시작할 때
 signal cards_hiding
 ## 패 돌리기 연출이 다 끝났을 때 (이제 공을 쳐도 돼요)
 signal deal_finished
@@ -79,8 +79,10 @@ var cards: Array[Card] = []
 @export var deal_interval: float = 0.09
 ## 패 돌리기: 한 장이 더미에서 제자리까지 날아가는 시간 (초)
 @export var deal_fly_time: float = 0.4
-## 패를 다 놓은 뒤 앞면을 보여주는 시간 (초)
-@export var show_seconds: float = 2.0
+## 패를 다 놓은 뒤 앞면을 보여주는 시간 (초). 설정 파일 [deck] show_seconds (1 ~ 10)
+@export var show_seconds: float = 3.0
+## 처음 메뉴의 "패 보기": false = 잠깐 보여 주고 엎기, true = 계속 앞면으로 두기
+var keep_open := false
 ## 패를 엎을 때 옆 패와의 시간 차이 (초). 물결처럼 차르르 엎어져요.
 @export var hide_wave: float = 0.03
 ## 지금 패를 돌리는 중인지 (이때는 공이 멈춰도 패를 고르지 않아요)
@@ -114,8 +116,9 @@ func deal() -> void:
 
 ## 사람이 화투패를 돌리듯이 한 장씩 "쫘악" 매트에 놓아요.
 ## 1) 패 더미에서 한 장씩 휙 날아가요 (날면서 앞면으로 뒤집혀요)
-## 2) 다 놓이면 show_seconds(2초) 동안 앞면을 보여줘요
+## 2) 다 놓이면 show_seconds 초 동안 앞면을 보여줘요
 ## 3) 그다음 물결처럼 차르르 엎어요 → deal_finished 방송
+##    ("계속 보기"면 2, 3번을 건너뛰고 앞면 그대로 바로 시작해요)
 func deal_animated() -> void:
 	deal()
 	is_dealing = true
@@ -137,6 +140,13 @@ func deal_animated() -> void:
 			return
 	if not await _wait(deal_fly_time, my_id):
 		return
+	if keep_open:
+		if not await _wait(0.1, my_id):  # 마지막 패가 완전히 놓일 때까지
+			return
+		for card in cards:
+			card.keep_open()
+		_finish_deal()
+		return
 	all_cards_shown.emit()
 	if not await _wait(show_seconds, my_id):
 		return
@@ -145,6 +155,10 @@ func deal_animated() -> void:
 		get_tree().create_timer(i * hide_wave).timeout.connect(cards[i].flip_down)
 	if not await _wait(cards.size() * hide_wave + Card.HALF_FLIP_TIME * 2.0 + 0.05, my_id):
 		return
+	_finish_deal()
+
+
+func _finish_deal() -> void:
 	is_dealing = false
 	relayout()  # 돌리는 동안 크기를 바꿨을 수도 있으니 제자리에 다시 맞춰요
 	deal_finished.emit()
@@ -309,6 +323,7 @@ func _ready() -> void:
 	size_factor = level_sizes[level]
 	hit_margin_mm = LEVEL_MARGINS[level]
 	spread_factor = clampf(float(SettingsStore.get_value("deck", "card_spread", spread_factor)), 0.4, 1.0)
+	show_seconds = _setting("show_seconds", show_seconds, 1.0, 10.0)
 	split_percent = _setting("split_percent", split_percent, 20.0, 80.0)
 	zone_margin_mm = _setting("zone_margin_mm", zone_margin_mm, 0.0, 400.0)
 	for axis in 2:
@@ -454,7 +469,7 @@ func nearest_info(global_point: Vector2) -> Dictionary:
 			continue
 		var area := Rect2(mapping.pixel_to_mm(card.to_global(-half)), Vector2.ZERO)
 		area = area.expand(mapping.pixel_to_mm(card.to_global(half)))
-		var state := "가져간 자리" if card.is_removed else ("뒤집힌 패" if card.is_face_up else "엎어진 패")
+		var state := "가져간 자리" if card.is_removed else ("뒤집힌 패" if card.is_face_up else ("남은 패" if card.stays_open else "엎어진 패"))
 		best = {"row": i / columns + 1, "column": i % columns + 1, "state": state, "distance_mm": distance, "area": area}
 	return best
 

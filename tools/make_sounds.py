@@ -101,6 +101,14 @@ def slide() -> np.ndarray:
     return mix(0.7, (0.0, sweep), (0.5, card_snap(0.08) * 0.8))
 
 
+def slap() -> np.ndarray:
+    # 손으로 화투를 '딱!' 내리치는 소리: 날카로운 찰싹 + 담요가 울리는 낮은 '툭'
+    crack = highpass(noise(0.05), 0.25) * np.exp(-110 * t(0.05))
+    x = t(0.16)
+    thump = np.sin(2 * np.pi * np.cumsum(np.linspace(210, 90, len(x))) / RATE) * np.exp(-32 * x)
+    return mix(0.22, (0.0, crack * 1.5), (0.0, card_snap(0.08) * 1.6), (0.002, thump * 0.9))
+
+
 def deal() -> np.ndarray:
     # 패를 한 장 돌릴 때 '슉-탁' : 짧게 날아가는 바람 소리 + 바닥에 놓이는 소리
     seconds = 0.14
@@ -227,6 +235,10 @@ if __name__ == "__main__":
     if "hand" in sys.argv[1:]:
         make_hand_sounds()  # 족보 등급 소리 4개만 다시 만들어요 (python tools/make_sounds.py hand)
         raise SystemExit
+    if "slap" in sys.argv[1:]:
+        save("slap.wav", slap(), 0.9)  # 화투 내리치는 소리만 (python tools/make_sounds.py slap)
+        raise SystemExit
+    save("slap.wav", slap(), 0.9)
     save("flip.wav", flip())
     save("slide.wav", slide())
     save("shuffle.wav", shuffle(), 0.6)

@@ -8,9 +8,9 @@ extends Node
 ## 소리 크기는 sfx_gain.json (python tools/make_sfx.py --balance) 에 적힌 값으로 음성 멘트와 맞춰요.
 
 const SOUND_DIR := "res://assets/sounds/"
-## 소리 이름들: 뒤집기, 좌악~, 섞기, 패 돌리기(슉-탁), 차례, 헛방, 승리, 무승부,
+## 소리 이름들: 뒤집기, 좌악~, 손으로 딱!, 섞기, 패 돌리기(슉-탁), 차례, 헛방, 승리, 무승부,
 ## 족보 공개 (끗, 좋은 끗, 땡, 광땡), 고르기 화면 (고르기, 되돌리기, 시작)
-const NAMES := ["flip", "slide", "shuffle", "deal", "turn", "miss", "win", "draw",
+const NAMES := ["flip", "slide", "slap", "shuffle", "deal", "turn", "miss", "win", "draw",
 		"hand_kkeut", "hand_good", "hand_ddaeng", "hand_gwang", "select", "cancel", "start"]
 ## 소리 파일 종류. 앞에 있는 것부터 찾아요. (새 소리 mp3 → 예전 소리 wav)
 const EXTENSIONS := ["mp3", "ogg", "wav"]

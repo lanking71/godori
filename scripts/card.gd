@@ -35,8 +35,10 @@ var gwang_size := GWANG_SIZE_SMALL
 
 ## 카드의 원래 크기 배율. 매트 크기에 맞춰 Deck 이 정해줘요. (뒤집기 연출이 여기로 돌아와요)
 var base_scale := Vector2.ONE
-## 지금 앞면이 보이는지
+## 누가 가져가려고 뒤집은 패인지 (패를 돌리는 동안에는 잠깐 모두 true)
 var is_face_up := false
+## "계속 보기"일 때: 아무도 안 가져간 패도 앞면이 보여요. 그래도 is_face_up 은 false 라서 공으로 가져갈 수 있어요
+var stays_open := false
 ## 가져가서 매트에서 사라진 패인지
 var is_removed := false
 ## 지금 뒤집는 중인지 (뒤집는 도중에 또 누르면 무시해요)
@@ -157,6 +159,12 @@ func flip() -> void:
 		return
 	is_flipping = true
 	var tween := create_tween()
+	if stays_open:  # 이미 앞면이니까 뒤집지 않고 통! 하고 커졌다 돌아와요
+		is_face_up = true
+		tween.tween_method(func(k: float): _set_scale_factor(k, k), 1.0, 1.12, HALF_FLIP_TIME)
+		tween.tween_method(func(k: float): _set_scale_factor(k, k), 1.12, 1.0, HALF_FLIP_TIME)
+		tween.tween_callback(_on_flip_finished)
+		return
 	# 크기는 늘 "그때의 원래 크기(base_scale) × 배율" 로 정해요. (도중에 크기가 바뀌어도 비율이 안 깨져요)
 	tween.tween_method(_set_flip_width, 1.0, 0.0, HALF_FLIP_TIME)
 	tween.tween_callback(_show_front)
@@ -164,7 +172,7 @@ func flip() -> void:
 	tween.tween_callback(_on_flip_finished)
 
 
-## 앞면 → 뒷면으로 엎어요. (패를 다 돌리고 2초 보여준 다음에 써요)
+## 앞면 → 뒷면으로 엎어요. (패를 다 돌리고 몇 초 보여준 다음에 써요)
 ## 공으로 뒤집은 게 아니니까 "나 뒤집혔어!" 방송은 하지 않아요.
 func flip_down() -> void:
 	if not is_face_up or is_flipping:
@@ -177,6 +185,17 @@ func flip_down() -> void:
 	tween.tween_callback(func():
 		is_flipping = false
 		scale = base_scale)
+
+
+## "계속 보기": 앞면을 보여 둔 채로, 아직 아무도 안 가져간 패로 만들어요.
+func keep_open() -> void:
+	stays_open = true
+	is_face_up = false
+
+
+## 지금 화면에 앞면이 보이는지 (정면 무대가 매트와 똑같이 그릴 때 봐요)
+func shows_front() -> bool:
+	return front.visible
 
 
 ## 패 더미(from)에서 제자리(to)까지 휙 날아가요. 날아가는 도중에 빙글 뒤집혀서 앞면이 보여요.
@@ -255,14 +274,17 @@ func remove_from_mat() -> void:
 	_fade.tween_callback(hide)
 
 
-## 멀리건: 가져갔던 패를 제자리에 다시 놓고 엎어요.
+## 멀리건: 가져갔던 패를 제자리에 다시 놓고 엎어요. ("계속 보기"면 앞면 그대로)
 func return_to_mat() -> void:
 	if _fade:
 		_fade.kill()
 	is_removed = false
 	visible = true
 	modulate = Color.WHITE
-	flip_down()
+	if stays_open:
+		keep_open()
+	else:
+		flip_down()
 
 
 ## 시험할 때 쓰려고 만든 기능: 카드를 바로 다시 덮어요.

@@ -35,14 +35,14 @@ const PORTRAIT_STAGE := Rect2(40, 850, 1000, 690)
 @onready var backdrop: ThemedBackdrop = $Background
 @onready var help_label: Label = $HelpLabel
 
-## 모든 게임이 같이 쓰는 처음 메뉴
-var start_menu := StartMenu.new()
+## 처음 메뉴: 모든 게임이 같이 쓰는 메뉴 + 섯다의 "패 보기"
+var start_menu := SutdaMenu.new()
 ## 정면 화면 연출 묶음: 선수 카드, 큰 글자, 홀 결과, 우승 화면
 var effects := ShowEffects.new()
 var button_sounds := ButtonSounds.new()
 ## 정면 가운데에 매트의 패를 그려 주는 도구와, 세로 화면용 무대
 var table := SutdaTable.new()
-var portrait_view := StageView.new()
+var portrait_view := SutdaView.new()
 var title_label := Label.new()
 var title_en_label := Label.new()
 ## 홀 결과 아래의 글: 왜 이겼나 + 다음 홀까지 몇 초
@@ -181,12 +181,13 @@ func _ready() -> void:
 	input_source.ball_track_cancelled.connect(_track_cancelled)
 	_setup_log_warning.call_deferred()
 	reveal_spot.reveal_finished.connect(_on_reveal_finished)
+	reveal_spot.slapped.connect(_on_slapped)
 	hand_fx.finished.connect(_on_hand_fx_finished)
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
-	# 패 돌리기 연출: 한 장마다 "슉-탁", 다 놓이면 2초 보여주고, 엎을 때 "휙"
+	# 패 돌리기 연출: 한 장마다 "슉-탁", 다 놓이면 몇 초 보여주고, 엎을 때 "휙"
 	deck.card_dealt.connect(func(_i): sounds.play("deal", randf_range(0.9, 1.1)))
-	deck.all_cards_shown.connect(func(): info_label.text = "패를 잘 보세요! 2초 뒤에 엎어요")
+	deck.all_cards_shown.connect(func(): info_label.text = "패를 잘 보세요! %d초 뒤에 엎어요" % roundi(deck.show_seconds))
 	deck.cards_hiding.connect(func(): sounds.play("flip"))
 	deck.deal_finished.connect(_on_deal_finished)
 	# 매트 창에서 누른 키도 여기로 보내요.
@@ -203,6 +204,18 @@ func _exit_tree() -> void:
 	Card.forget_pictures()
 
 
+## 선수 카드 사이의 무대를 섯다용(패를 크게)으로 바꿔 끼워요.
+func _use_big_view() -> void:
+	var seats := effects.seats
+	seats.view.free()
+	seats.view = SutdaView.new()
+	seats.view.game = table
+	seats.view.banner = effects.banner
+	seats.view.hide()
+	seats.add_child(seats.view)
+	seats.move_child(seats.view, 0)
+
+
 ## 정면 화면에 필요한 것을 모두 붙여요. (자리는 _apply_layout 과 _place_stage 가 정해요)
 func _build_monitor() -> void:
 	title_label.text = "섯다"
@@ -217,7 +230,7 @@ func _build_monitor() -> void:
 	add_child(portrait_view)
 	effects.sounds = sounds
 	effects.info_label = info_label
-	effects.seats.view.game = table
+	_use_big_view()
 	effects.seats.drawer = _draw_seat_cell
 	effects.setup_nodes(self)
 	effects.layout_changed.connect(_place_stage)
@@ -235,8 +248,8 @@ func _build_monitor() -> void:
 	button_sounds.sounds = sounds
 	add_child(button_sounds)
 	add_child(start_menu)  # 화면에 먼저 붙여야 멀리건 동그라미가 제자리에 놓여요
-	start_menu.setup({"title": "섯다", "counts": range(GameManager.MIN_PLAYERS, GameManager.MAX_PLAYERS + 1),
-		"holes": Tournament.OPTIONS, "levels": Deck.LEVEL_NAMES})
+	start_menu.setup_view({"title": "섯다", "counts": range(GameManager.MIN_PLAYERS, GameManager.MAX_PLAYERS + 1),
+		"holes": Tournament.OPTIONS, "levels": Deck.LEVEL_NAMES}, roundi(deck.show_seconds))
 	start_menu.start_requested.connect(_begin_match)
 	start_menu.level_picked.connect(deck.set_level)  # 매트에서 패 크기를 미리 봐요
 	start_menu.character_picked.connect(func(id: String): voice_bank.say("hello", id))
@@ -340,8 +353,9 @@ func _on_settings_restored() -> void:
 ## 설정 저장소가 알려 주는 안내(예: "설정 파일이 깨져서 기본값으로 시작해요")를 처음 메뉴에 보여 줘요.
 func _show_settings_notices() -> void:
 	var notices := SettingsStore.take_notices()
-	notice_label.text = "\n".join(notices)
+	notice_label.text = " ".join(notices).replace("\n", " ")  # 메뉴 제목을 덮지 않게 한 줄로
 	notice_label.visible = not notices.is_empty()
+	notice_label.add_theme_font_size_override("font_size", 22 if _control_on else 26)
 
 
 ## [게임 시작]을 눌렀어요. choice = {"players": [이름표], "count", "holes", "level", "mulligans"}
@@ -354,6 +368,7 @@ func _begin_match(choice: Dictionary) -> void:
 	game.player_count = choice.players.size()
 	game.chances = choice.mulligans
 	deck.set_level(choice.level)
+	deck.keep_open = choice.get("card_view", 0) == 1
 	tournament.setup(choice.players.size(), choice.holes)
 	_match_active = true
 	_match_over = false
@@ -373,7 +388,7 @@ func new_round(first := 0) -> void:
 	_quit_until = 0
 	_hole_speech = true
 	_turn_voice_deferred = true  # 첫 차례 멘트는 패 돌리기가 끝난 뒤에 (_on_deal_finished)
-	deck.deal_animated()  # 사람이 돌리듯이 한 장씩 쫘악 → 2초 보여주고 → 엎어요
+	deck.deal_animated()  # 사람이 돌리듯이 한 장씩 쫘악 → 몇 초 보여주고 → 엎어요 ("계속 보기"면 안 엎어요)
 	_clear_ball_marks()
 	sounds.play("shuffle")
 	for card in deck.cards:
@@ -832,7 +847,8 @@ func _on_card_flipped(card: Card) -> void:
 	if first_card:
 		info_label.text += "\n한 장 더 쳐 주세요!"
 	reveal_spot.reveal(card, player["name"], player.get("character", ""))
-	sounds.play("slide")
+	if not Fx.on():
+		sounds.play("slide")  # 연출을 끄면 손 없이 미끄러져요. 손이 있을 때는 _on_slapped 에서 "딱!"
 	_turn_voice_deferred = true  # 다음 차례 멘트는 좌악~ 과 연출이 끝난 뒤에
 	var taker := game.current_index
 	game.give_card(card)  # 여기서 다음 사람 차례로 넘어가요
@@ -843,6 +859,12 @@ func _on_card_flipped(card: Card) -> void:
 		_fx_hand_name = str(_fx_hand.get("name", ""))
 	_refresh()
 	effects.header.react("happy")
+
+
+## 손이 패를 바닥에 딱! 내리친 순간
+func _on_slapped() -> void:
+	sounds.play("slap")
+	effects.shake(9.0)
 
 
 ## 가져간 패는 매트에서 사라지게 해요. (그 자리에 공이 멈추면 "빈 곳")
@@ -1048,8 +1070,11 @@ func _open_rules() -> void:
 
 ## 규칙 글. 숫자는 처음 메뉴에서 고른 값을 읽어요.
 static func rules_lines(choice: Dictionary) -> Array[String]:
-	var lines: Array[String] = ["패를 2초 동안 보여 줘요. 자리를 잘 기억해요!",
-		"엎어진 패 위에 공을 세우면 그 패는 내 거예요.",
+	var open_view: bool = choice.get("card_view", 0) == 1
+	var seconds := roundi(clampf(float(SettingsStore.get_value("deck", "show_seconds", 3.0)), 1.0, 10.0))
+	var lines: Array[String] = ["패가 계속 보여요. 갖고 싶은 패를 골라서 쳐요!" if open_view
+			else "패를 %d초 동안 보여 줘요. 자리를 잘 기억해요!" % seconds,
+		"%s 패 위에 공을 세우면 그 패는 내 거예요." % ("남은" if open_view else "엎어진"),
 		"한 홀에 패 2장을 모아서 족보를 만들어요."]
 	if choice.mulligans > 0:
 		lines.append("멀리건은 한 홀에 %d번! 빗나가면 저절로 1번 쓰고 다시 쳐요." % choice.mulligans)
@@ -1517,7 +1542,8 @@ func _place_buttons() -> void:
 	_button_look = _look()
 	var screen := Vector2(ControlWindow.DESIGN_SIZE) if _control_on else _screen
 	start_menu.fit(screen, _control_on)
-	_place(notice_label, Rect2(530, 0, 600, 40) if _control_on else Rect2(40, 0, screen.x - 80, 40))
+	# 터치 창은 위에 버튼과 제목이 있어서 맨 아래에, 정면은 맨 위에 놓아요
+	_place(notice_label, Rect2(40, 1050, 1840, 30) if _control_on else Rect2(40, 0, screen.x - 80, 110 if _portrait else 40))
 	var rows := _button_rows()
 	if start_menu.visible and _control_on:  # 터치 메뉴: 오른쪽 위
 		_place_button(guide_button, Rect2(1150, 14, 230, 100), 34)

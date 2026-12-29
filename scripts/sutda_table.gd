@@ -40,6 +40,6 @@ func _draw_card(canvas: CanvasItem, view: StageView, card: Card, size: Vector2) 
 		return  # 뒤집는 중에 딱 옆모습
 	canvas.draw_set_transform(view.at(mapping.pixel_to_mm(card.position)),
 		card.rotation - deg_to_rad(deck.card_rotation_deg), wide)
-	Card.draw_picture(canvas, Rect2(-size / 2.0, size), card.image_path if card.is_face_up else "")
+	Card.draw_picture(canvas, Rect2(-size / 2.0, size), card.image_path if card.shows_front() else "")
 	if card.is_removed:  # 가져가는 중: 매트와 같이 흐려져요
 		canvas.draw_rect(Rect2(-size / 2.0, size), Color(Color("06141c"), 1.0 - card.modulate.a))

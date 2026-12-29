@@ -6,6 +6,7 @@
  "sfx": {
   "flip": -2.8,
   "slide": -7.7,
+  "slap": 0.0,
   "deal": -3.1,
   "shuffle": 4.6,
   "turn": -4.5,
@@ -25,6 +26,7 @@
   "sfx": {
    "flip": -20.2,
    "slide": -15.3,
+   "slap": -19.3,
    "deal": -19.9,
    "shuffle": -29.1,
    "turn": -18.5,
