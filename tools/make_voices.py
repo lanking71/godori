@@ -46,7 +46,7 @@ OUTPUT_FORMAT = "mp3_44100_128"
 
 # 한글 "언제" → 영어 이름표
 WHEN_NAMES = {
-    "게임시작": "start", "패돌리기": "deal", "내차례": "turn", "패선택": "pick",
+    "인사": "hello", "게임시작": "start", "패돌리기": "deal", "내차례": "turn", "패선택": "pick",
     "비김": "draw", "다시하기": "redeal", "홀우승": "hole_win", "최종우승": "final_win",
 }
 # 한글 족보 → 영어 이름표 (N땡, N끗 은 아래에서 만들어요)

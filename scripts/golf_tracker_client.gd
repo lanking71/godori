@@ -38,6 +38,11 @@ var filter := ShotFilter.new()
 var last_engine_stop := Vector2(-1, -1)
 var last_seen_mm := Vector2(-1, -1)
 
+## 마지막으로 본 자리가 매트 끝에서 이만큼 안이면 매트 밖으로 나간 공이에요 (mm)
+const EDGE_MM := 200.0
+const LOST_NOTICE := "볼트래커가 공을 놓쳤어요. 다시 쳐 주세요"
+var _last_result_ts := -1.0  ## 마지막에 받은 결과의 시각
+
 var _tcp := StreamPeerTCP.new()
 var _buffer := PackedByteArray()
 var _connected := false
@@ -198,8 +203,22 @@ func handle_line(line: String) -> void:
 			# GET_RESULT 에 대한 응답(result 필드 있음)은 지난 결과라서 무시해요.
 			if msg.has("result"):
 				return
+			# 똑같은 결과가 두 번 오면 한 번만 세요. (멀리건으로 무른 공이 다시 들어오지 않게)
+			var ts := float(msg["ts"]) if msg.get("ts") != null else -1.0
+			if ts >= 0.0 and ts == _last_result_ts:
+				return
+			_last_result_ts = ts
 			_handle_result(msg, input_source)
 			filter.reset()
+
+
+## LOST 일 때, 공이 정말 매트 밖으로 나갔는지. 출발하는 쪽 끝은 공을 놓는 곳이라 빼요.
+func left_mat(last_seen: Vector2) -> bool:
+	if last_seen.x < 0.0:
+		return false
+	var mat := mapping.mat_mm
+	var far_end := last_seen.x > mat.x - EDGE_MM if mapping.start_circle().x < mat.x / 2.0 else last_seen.x < EDGE_MM
+	return far_end or last_seen.y < EDGE_MM or last_seen.y > mat.y - EDGE_MM
 
 
 func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
@@ -217,6 +236,18 @@ func _handle_result(msg: Dictionary, input_source: InputSource) -> void:
 		input_source.report_ball_path(path, "golf_traker")
 	var reason: String = msg.get("reason", "")
 	if reason == "LOST":
+		if not input_source.accepting or input_source.blocked:
+			input_source.report_track_cancelled("golf_traker")
+			return
+		var seen = msg.get("stop")
+		var last := clean[-1] if not clean.is_empty() else (filter.accepted[-1] if not filter.accepted.is_empty() else Vector2(-1, -1))
+		if seen is Array and seen.size() >= 2 and seen[0] != null and seen[1] != null:
+			last = Vector2(float(seen[0]), float(seen[1]))
+		if not left_mat(last):  # 매트 한가운데에서 사라진 공은 기계가 놓친 거예요
+			_note("매트 안에서 놓침 (%.0f, %.0f) · 세지 않음" % [last.x, last.y])
+			input_source.report_track_cancelled("golf_traker")
+			input_source.report_notice(LOST_NOTICE)
+			return
 		input_source.report_ball_lost("golf_traker")
 		return
 	var stop = msg.get("stop")

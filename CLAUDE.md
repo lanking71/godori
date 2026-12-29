@@ -1,4 +1,4 @@
-# CLAUDE.md — 섯다 퍼팅 게임 (godori) 작업 안내
+# CLAUDE.md — 섯다 (godori) 작업 안내
 
 Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 
@@ -15,23 +15,25 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 
 ## 2. 이 게임은 무엇인가요
 
-- **Godot 4.7 (2D, GDScript)** 로 만든 **섯다 퍼팅 게임**이에요. 1~4명이 해요 (`MAX_PLAYERS = 4`).
+- **Godot 4.7 (2D, GDScript)** 로 만든 **섯다** 게임이에요. 1~4명이 해요 (`MAX_PLAYERS = 4`).
+- 손님에게 보이는 이름은 **"섯다"** 예요("섯다 퍼팅" 아님). `project.godot` 의 `config/name` 만 옛 이름인데, 저장 폴더 이름이라 바꾸면 예전 설정을 못 찾으니 그대로 둬요.
 - 프로젝터가 매트 위에 **뒤집힌 화투패**를 비춰요. 골프공을 퍼팅해서 공이 멈춘 자리의 패를 가져가요. 한 사람이 2장씩 가져가고, **족보**로 승패를 정해요.
 - 패 영역은 `Deck.play_region()`: 매트 가로 `split_percent`(50) 에서 출발 원 반대쪽 절반, 둘레 여백 `zone_margin_mm`(100). **홀 좌표는 배치에 안 써요.** 패 묶음은 그 가운데.
 - 아마: 틈 `ama_gap_x_mm`/`ama_gap_y_mm`(15/32)만 두고 영역을 꽉 채워요. 틈에 멈춘 공은 가까운 패.
 - 프로·투어: 패 크기 = 자리 × `level_sizes`(+ / - 키) × `level_boosts`(F2), 간격은 `[` `]`. 영역을 넘치면 같이 줄여요.
-- 시작 화면에서 **인원**과 **난이도(아마 / 프로 / 투어)** 를 골라요. 난이도마다 패 크기와 "맞았다고 쳐주는 여유(hit margin)"가 달라요.
-- 빗나감 규칙: 한 사람당 **빗나감 3번**까지. 넘으면 차례가 끝나요.
+- 처음 메뉴(`core/start_menu.gd`, 모든 게임 공통)에서 **인원 · 홀(9/18) · 난이도(아마 / 프로 / 투어) · 바다 친구 · 멀리건(X·1·2·3)** 을 골라요. 난이도마다 패 크기와 "맞았다고 쳐주는 여유(hit margin)"가 달라요.
+- **멀리건 규칙(빗나감도 이것 하나로 합쳤어요, 처음 값 2)**: 사람마다 홀마다 새로 채워요. 빗나가면 저절로 1번 쓰고 다시 쳐요. 없을 때 빗나가면 그 사람의 이번 홀은 끝. 버튼으로는 **첫 번째 패만, 다음 공을 치기 전까지** 돌려놓을 수 있어요(두 번째 패는 족보를 본 뒤라 안 돼요).
+- 화면은 볼링과 같은 공통 부품(`scripts/core`)이에요. **core 파일은 이 게임에서만 고치지 말고** 템플릿과 똑같이 둬요. 섯다만의 그림은 `sutda_table.gd`(정면 무대의 패)와 `main.gd` 의 `_draw_seat_cell`(선수 카드 칸)에 있어요.
 
 ### 창(화면) 3개
 
 | 창 | 어디에 | 무엇을 보여 주나요 |
 | --- | --- | --- |
 | **MatWindow** | 프로젝터 → 매트 | 패만 (검은 바탕). 글자 없음 |
-| **메인 창 (monitor)** | 큰 모니터 2 (**기본 세로**) | 차례, 패 공개, 점수판, 우승 축하 |
-| **ControlWindow** | 가로 터치 모니터 | 시작 메뉴, 설정, 큰 "다시 하기" 버튼, 볼트래커 연결 상태 |
+| **메인 창 (monitor)** | 정면 모니터 (가로 / 세로) | 가로: 선수 카드 4장 + 가운데 큰 무대. 세로: 차례 카드 + 무대 + 버튼. 홀 결과, 우승 축하 |
+| **ControlWindow** | 가로 터치 모니터 | 처음 메뉴, 멀리건 / 다시 하기 / 그만두기 / 규칙 / 족보 / 설정 버튼. 볼트래커 연결 글씨는 F2 에서만 |
 
-- 모니터 2는 **항상 세로가 기본**이에요. 새 화면은 **세로 화면 먼저** 만들고 시험해 주세요.
+- 정면 화면은 **가로와 세로를 모두** 시험해 주세요. 가로에서는 경기 중에 버튼을 안 보여 줘요(손님이 보는 화면).
 - 터치 모니터에는 **키보드가 없어요.** 꼭 필요한 기능은 터치 버튼으로도 할 수 있게 해 주세요.
 
 ## 3. golf_traker (볼트래커) 연결 — 꼭 지킬 것
@@ -66,7 +68,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | 파일 | 하는 일 |
 | --- | --- |
 | `main.gd` | 전체 진행, 키보드 입력 |
-| `game_manager.gd` | 게임 규칙 (차례, 빗나감 3번) |
+| `game_manager.gd` | 게임 규칙 (차례, 멀리건) |
 | `hand_evaluator.gd`, `house_rules.gd` | 족보 계산, 집마다 다른 규칙 |
 | `deck.gd`, `card.gd`, `card_data.gd` | 패 배치(4줄 × 5칸, 90° 돌림), 패 돌리기 연출, 뒤집기. 광 패의 "光" 표시는 `Card.add_gwang_mark` (`assets/ui/gwang_mark.png`). 패 그림을 새로 보여 주는 곳을 만들면 이 함수도 불러요 |
 | `mat_window.gd`, `mat_view.gd` | 프로젝터 창. 출발 원 로고(`assets/ui/start_logo.png`)는 `mat_view.gd`, 위치·크기는 `MatMapping.start_circle()` (C 맞추기에서 끌어 바꾸고 SettingsStore `mat`/`start_circle`). 공 멈춤 십자는 K 를 켰을 때만 |
@@ -77,17 +79,17 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `ball_trail.gd`, `ball_marker.gd` | 공 길, 멈춘 자리 십자 |
 | `display_settings.gd`, `settings_menu.gd` | 모니터 나누기, F2 설정 화면 |
 | `settings_store.gd` | 설정 저장 상자 (저장 위치 정하기, 예전 설정 옮기기, 깨진 파일 복구, 백업/되돌리기) |
-| `characters.gd`, `character_picker.gd` | 동물 캐릭터 8명 명단, 시작 화면의 캐릭터 고르기 (지난 선택은 SettingsStore 의 `characters` 칸: `last` = 캐릭터, `holes` = 홀 수) |
-| `hole_picker.gd` | 9홀 / 18홀 고르기 화면 |
+| `characters.gd` | 바다 친구 8명의 이름·색·그림 꺼내기 (진짜 명단은 `core/sea_friends.gd`) |
+| `core/` 폴더 | 볼링·템플릿과 똑같은 공통 부품: `start_menu`, `mulligan_picker`, `mulligans`, `rules_guide`, `show/seat_board`(선수 카드), `show/stage_view`(정면 무대와 공의 길), `show/result_cards`(홀 결과·우승), `show/show_effects`(연출 묶음) |
+| `sutda_table.gd` | 정면 무대에 매트의 패를 그대로 옮겨 그리기 |
 | `hand_guide.gd` | "족보 보기" 화면 (센 순서 족보표: 광땡, 땡, 갑오~한 끗, 망통만. 중간 족보와 특별 규칙 칸은 사용자 요청으로 뺐어요). 모니터와 터치 창에 하나씩. 열려 있는 동안 `InputSource.blocked` 로 공 입력을 막아요. 홀 결과의 "왜 이겼나" 한 줄은 `HandEvaluator.explain` |
 | `hand_fx.gd` | 패 2장을 다 가져갔을 때 모니터에 나오는 족보 공개 연출. 등급(끗 / 좋은 끗 / 땡 / 광땡, `HandEvaluator.tier_of`)마다 화려함이 달라요. 연출 중에는 공 입력을 안 받아요. 매트(프로젝터)에는 `Card.glow()` 반짝임만 |
 | `audio_balance.gd`, `sound_board.gd` | 효과음. 소리 파일은 새 소리 `이름.mp3`(ElevenLabs, `tools/make_sfx.py` 로 만들고 `--pick` 으로 고른 것) → 없으면 예전 `이름.wav` 순서로 써요 (**예전 wav 는 지우지 마세요**). 새 이름 `select`/`cancel`/`start` 가 없으면 flip/turn 으로 대신해요. 소리 크기는 `assets/sounds/sfx_gain.json` (`python tools/make_sfx.py --balance` 가 효과음·음성 멘트를 직접 재서 맞춰요) |
 | `voice_bank.gd` | AI 음성 멘트 틀기. 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 `false` (그러면 예전 Windows 음성/효과음). 새 멘트가 나오면 앞 멘트는 멈춰요. 멘트는 효과음·연출이 끝난 뒤에 말하게 `delay` 와 `line_finished` 로 순서를 맞춰요. F2 "AI 음성 멘트" 칸은 `settings_menu.gd` |
 | `korean.gd` | 받침에 맞게 조사 붙이기 (`Korean.i_ga("호돌이")` → 호돌이가). 안내 글씨에 "이(가)" 를 직접 쓰지 말고 이 함수를 써요 |
-| `launcher_link.gd`, `launcher_idle.gd` | 런처("퍼터존 게임 천국")와 이어 주는 도구. 런처가 `exe -- --from-launcher` 쪽지와 함께 켰을 때만 처음 메뉴 왼쪽 위 "🏠 다른 게임 고르기", 축하 화면의 "↻ 같은 게임 또 하기" + 🏠, 처음 메뉴 3분 자동 종료가 생겨요 (쪽지 없으면 예전 그대로). 끄는 순서: 설정 저장 → 볼트래커 `close()` → 끄기. 붙인 곳은 `main.gd` 의 `_setup_launcher`. `launcher/` 폴더(game.json, cover.png, preview.png, voice_start.mp3)는 `/export` 가 exe 옆에 복사해요 |
-| `tournament.gd` | 라운드 게임 점수 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
-| `score_card.gd`, `hole_overlay.gd` | 위쪽 스코어카드(9홀 한 줄 / 18홀 두 줄 + 왕관), 홀이 끝나면 5초 크게 보여 주기 |
-| `scoreboard.gd`, `celebration.gd`, `reveal_spot.gd`, `monitor_backdrop.gd` | 메인 창 그림들 |
+| `launcher_link.gd`, `launcher_idle.gd` | 런처("퍼터존 게임 천국")와 이어 주는 도구. 런처가 `exe -- --from-launcher` 쪽지와 함께 켰을 때만 처음 메뉴 왼쪽 위와 우승 화면의 "🏠 다른 게임 고르기", 처음 메뉴 3분 자동 종료가 생겨요 (쪽지 없으면 예전 그대로). 끄는 순서: 설정 저장 → 볼트래커 `close()` → 끄기. 붙인 곳은 `main.gd` 의 `_setup_launcher`. `launcher/` 폴더(game.json, cover.png, preview.png, voice_start.mp3)는 `/export` 가 exe 옆에 복사해요 |
+| `tournament.gd` | 라운드 게임 점수와 족보 이름 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
+| `reveal_spot.gd`, `monitor_backdrop.gd` | 좌악~ 큰 패, 정면 배경 |
 | `sound_board.gd`, `announcer.gd` | 효과음, 음성 안내 (Windows 한국어 음성) |
 
 ## 5. 실행하고 시험하는 방법
@@ -104,7 +106,10 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_mat_mapping.gd
    godot --headless -s res://tests/test_mat_calibration.gd
    godot --headless -s res://tests/test_display_settings.gd
-   godot --headless -s res://tests/test_character_picker.gd
+   godot --headless -s res://tests/test_start_menu.gd
+   godot --headless -s res://tests/test_seat_board.gd
+   godot --headless -s res://tests/test_match_flow.gd
+   godot --headless -s res://tests/test_lost_ball.gd
    godot --headless -s res://tests/test_tournament.gd
    godot --headless -s res://tests/test_korean.gd
    godot --headless -s res://tests/test_voice_bank.gd
@@ -135,12 +140,11 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | [ / ] | 패 간격 |
 | S | 효과음 끄기/켜기 |
 | V | 음성 안내 끄기/켜기 (Windows 음성 + AI 음성 멘트 같이) |
-| 1~4 | (시작 화면) 인원 고르고 캐릭터 고르기로 |
-| Backspace / Enter | (캐릭터 고르기) 되돌리기 / 시작 |
-| Q / W / E | (시작 화면) 난이도 아마 / 프로 / 투어 |
-| R / M / X | 지금 홀 다시 섞기 / 시작 화면으로 / 그만두기(확인 창) |
+| Enter | 처음 메뉴: 시작 / 홀 결과: 다음 |
+| M | 멀리건 쓰기 (첫 번째 패 돌려놓기) |
+| R / Q 두 번 | 다시 하기(1홀부터) / 그만두고 처음 메뉴 |
 | F | 족보 공개 연출 미리 보기 (끗 → 좋은 끗 → 땡 → 광땡 순서로 돌아가며) |
-| J | 족보 보기 열기/닫기 (Esc 로도 닫아요). 시작 화면(설정 옆)과 게임 중(터치 창 포함)에 "📖 족보 보기" 버튼이 있어요 |
+| J / G | 규칙 보기 / 족보 보기 (Esc 로도 닫아요) |
 
 ## 7. 코드 쓰는 약속
 

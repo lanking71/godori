@@ -76,7 +76,7 @@ func _check_miss_and_win(manifest: Dictionary) -> void:
 		if cells.size() >= 3:
 			rows["%s|%s" % [cells[0], cells[1]]] = cells[2]
 	var names := ["곰돌이", "곰순이", "호돌이", "호순이", "토돌이", "토순이", "멍돌이", "멍순이"]
-	for n in range(1, maxi(GameManager.MAX_TRIES, 5) + 1):
+	for n in range(1, 5 + 1):
 		for who in names + ["전체"]:
 			var text: String = rows.get("놓침_%d|%s" % [n, who], "")
 			check(text.begins_with("낙장 %s" % Korean.nth(n)), "놓침_%d %s: %s" % [n, who, text])

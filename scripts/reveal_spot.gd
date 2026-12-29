@@ -18,6 +18,8 @@ var _who := VBoxContainer.new()
 var _who_face := TextureRect.new()
 var _who_name := Label.new()
 var _who_tween: Tween
+## 가로 화면에서는 선수 카드가 누구 차례인지 알려 줘서 얼굴을 안 그려요
+var show_who := true
 
 
 func _ready() -> void:
@@ -53,7 +55,8 @@ func reveal(source: Card, owner_name: String, character_id := "") -> void:
 	add_child(card)
 	card.show_face_up()
 	_current = card
-	_show_who(owner_name, character_id)
+	if show_who:
+		_show_who(owner_name, character_id)
 
 	card.position = Vector2(-1500, 0)
 	card.rotation = -0.35

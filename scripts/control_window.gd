@@ -1,17 +1,15 @@
 class_name ControlWindow
 extends Window
-## 3번 화면: 터치 모니터(가로)에 띄우는 메뉴 창이에요.
-## 처음에는 인원·난이도·설정 버튼, 게임 중에는 "다시 하기" 버튼만 크게 나와요.
-## 2번 화면(세로 큰 모니터)에는 게임 진행만 나오고 버튼은 안 나와요.
+## 3번 화면에는 안내와 버튼을 보여 줘요. 연결 상태는 F2 설정에서 봐요.
 
-## 그림의 기준 크기 (가로 화면)
+## 그릴 때 쓰는 크기 (가로 화면)
 const DESIGN_SIZE := Vector2i(1920, 1080)
 ## 시험 모드 창 크기
 const PREVIEW_SIZE := Vector2i(640, 360)
 
 ## 게임 중에 위쪽에 보여 주는 지금 차례 글씨
 var status_label: Label
-## 맨 아래 볼트래커 연결 상태 (초록 = 연결됨, 빨강 = 안 됨)
+## 예전 게임에서 쓰던 이름이에요. 연결 글씨는 숨겨요.
 var link_label: Label
 
 
@@ -37,19 +35,12 @@ func _ready() -> void:
 	status_label.size = Vector2(1800, 300)
 	add_child(status_label)
 	link_label = Label.new()
-	link_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	link_label.add_theme_font_size_override("font_size", 30)
-	link_label.position = Vector2(40, 1010)
-	link_label.size = Vector2(1840, 60)
-	var top := CanvasLayer.new()
-	top.layer = 20  # 처음 메뉴(어두운 막) 위에도 보이게
-	add_child(top)
-	top.add_child(link_label)
-	set_link(false, "볼트래커 기다리는 중…")
+	link_label.hide()
+	add_child(link_label)
 
 
-## 볼트래커 연결 상태를 맨 아래에 보여줘요. 처음 메뉴가 떠 있어도 보이게 맨 위 층에 그려요.
 func set_link(connected: bool, text: String) -> void:
+	link_label.hide()
 	link_label.text = ("●  " if connected else "○  ") + text
 	link_label.add_theme_color_override("font_color", Color(0.4, 0.95, 0.5) if connected else Color(1, 0.45, 0.4))
 

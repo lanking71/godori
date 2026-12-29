@@ -41,6 +41,9 @@ var is_face_up := false
 var is_removed := false
 ## 지금 뒤집는 중인지 (뒤집는 도중에 또 누르면 무시해요)
 var is_flipping := false
+var _fade: Tween
+## 그림을 붙잡아 두는 상자 (매번 다시 불러오지 않게)
+static var _pictures := {}
 
 @onready var back: ColorRect = $Back
 @onready var front: ColorRect = $Front
@@ -104,6 +107,32 @@ static func add_gwang_mark(card_face: Control, path: String, diameter := GWANG_S
 		mark.anchor_top = 0.955 - diameter * CARD_SIZE.x / CARD_SIZE.y
 		card_face.add_child(mark)
 	mark.visible = true
+
+
+## 다른 화면(정면 무대, 선수 카드, 규칙 창)에 패 그림을 그려요. path 가 "" 이면 뒷면이에요.
+## 光 표시도 매트의 패와 같은 자리에 그려요.
+static func draw_picture(canvas: CanvasItem, box: Rect2, path: String) -> void:
+	var file := path if path != "" else BACK_IMAGE_PATH
+	if not _pictures.has(file):
+		_pictures[file] = _load_texture(file)
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if _pictures[file] != null:
+		canvas.draw_texture_rect(_pictures[file], box, false)
+	else:  # 그림이 없으면 매트의 패처럼 색으로 그려요
+		canvas.draw_rect(box, Color(0.98, 0.95, 0.88) if path != "" else Color(0.03, 0.3, 0.1))
+		if path == "":
+			canvas.draw_rect(box.grow(-box.size.x * 0.09), Color(0.2, 0.68, 0.28))
+	if is_gwang_image(path) and ResourceLoader.exists(GWANG_MARK_PATH):
+		if not _pictures.has(GWANG_MARK_PATH):
+			_pictures[GWANG_MARK_PATH] = load(GWANG_MARK_PATH)
+		var side := box.size.x * GWANG_SIZE_SMALL
+		canvas.draw_texture_rect(_pictures[GWANG_MARK_PATH],
+			Rect2(box.position.x + box.size.x * 0.07, box.position.y + box.size.y * 0.955 - side, side, side), false)
+
+
+## 게임이 꺼질 때 붙잡아 둔 그림을 놓아 줘요.
+static func forget_pictures() -> void:
+	_pictures.clear()
 
 
 static func _load_texture(path: String) -> Texture2D:
@@ -221,9 +250,19 @@ func remove_from_mat() -> void:
 	if is_removed:
 		return
 	is_removed = true
-	var tween := create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(hide)
+	_fade = create_tween()
+	_fade.tween_property(self, "modulate:a", 0.0, 0.5)
+	_fade.tween_callback(hide)
+
+
+## 멀리건: 가져갔던 패를 제자리에 다시 놓고 엎어요.
+func return_to_mat() -> void:
+	if _fade:
+		_fade.kill()
+	is_removed = false
+	visible = true
+	modulate = Color.WHITE
+	flip_down()
 
 
 ## 시험할 때 쓰려고 만든 기능: 카드를 바로 다시 덮어요.

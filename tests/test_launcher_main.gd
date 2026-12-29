@@ -30,11 +30,9 @@ func _run() -> void:
 	LauncherLink.force_for_test(0)
 	var main := _make_main()
 	await process_frame
-	check(main.home_menu_button == null, "쪽지 없으면 처음 메뉴 🏠 버튼이 없어요")
-	check(main.home_end_button == null, "쪽지 없으면 축하 화면 🏠 버튼이 없어요")
+	check(main.start_menu.home_button == null, "쪽지 없으면 처음 메뉴 🏠 버튼이 없어요")
+	check(main.home_button == null, "쪽지 없으면 축하 화면 🏠 버튼이 없어요")
 	check(main.launcher_idle == null, "쪽지 없으면 3분 세기가 없어요")
-	main._place_restart_button(true)
-	check(main.restart_button.text == "↻  다시 하기", "쪽지 없으면 버튼 글자가 그대로예요")
 	main.free()
 	await process_frame
 
@@ -43,15 +41,13 @@ func _run() -> void:
 	LauncherLink.force_for_test(1)
 	main = _make_main()
 	await process_frame
-	check(main.home_menu_button != null and main.home_menu_button.get_parent() == main.start_menu, "처음 메뉴에 🏠 버튼이 붙어요")
-	if main.home_menu_button != null:
-		check(main.home_menu_button.size.y >= 100, "처음 메뉴 🏠 높이 100 이상")
-		check(main.home_menu_button.position.x < 100 and main.home_menu_button.position.y < 100, "왼쪽 위에 있어요")
-		var panel: Control = main.start_menu.get_node("Panel")
-		var settings: Control = main.settings_button
-		check(not Rect2(main.home_menu_button.position, main.home_menu_button.size).intersects(
-				Rect2(panel.position + settings.position, settings.size)), "설정 버튼과 안 겹쳐요")
-	check(main.home_end_button != null and not main.home_end_button.visible, "축하 화면 버튼은 평소엔 숨어 있어요")
+	var menu_home: Button = main.start_menu.home_button
+	check(menu_home != null and menu_home.is_visible_in_tree(), "처음 메뉴에 🏠 버튼이 보여요")
+	if menu_home != null:
+		check(menu_home.size.y >= 100, "처음 메뉴 🏠 높이 100 이상: %s" % menu_home.size)
+		for button in [main.rules_button, main.guide_button, main.settings_button]:
+			check(not menu_home.get_global_rect().intersects(button.get_global_rect()), "🏠 와 %s 가 안 겹쳐요" % button.text)
+	check(main.home_button != null and not main.home_button.visible, "축하 화면 버튼은 평소엔 숨어 있어요")
 	check(main.launcher_idle != null, "3분 세기가 붙어요")
 	# 3분 세기는 처음 메뉴가 보일 때만
 	if main.launcher_idle != null:
@@ -59,14 +55,14 @@ func _run() -> void:
 		main.start_menu.visible = false
 		check(not bool(main.launcher_idle.menu_showing.call()), "게임 중(메뉴가 꺼지면)에는 안 세요")
 		main.start_menu.visible = true
-	# 축하 화면: 두 버튼
-	main.restart_button.visible = true
-	main._place_restart_button(true)
-	check(main.restart_button.text == "↻  같은 게임 또 하기", "축하 화면 글자: " + main.restart_button.text)
-	check(main.home_end_button.visible, "축하 화면에서 🏠 버튼이 보여요")
-	check(main.home_end_button.size.y >= 100, "축하 화면 🏠 높이 100 이상")
-	main._place_restart_button(false)
-	check(not main.home_end_button.visible, "축하 화면이 아니면 다시 숨어요")
+	# 우승 화면에서만 🏠 버튼
+	main.start_menu.hide()
+	main._match_over = true
+	main._place_buttons()
+	check(main.home_button.visible and main.home_button.size.y >= 100, "우승 화면에서 🏠 버튼이 보여요")
+	main._match_over = false
+	main._place_buttons()
+	check(not main.home_button.visible, "경기 중에는 숨어요")
 	main.free()
 	await process_frame
 	LauncherLink.reset_for_test()

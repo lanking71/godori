@@ -113,7 +113,7 @@
    "files": [
     {
      "file": "start__all__1.mp3",
-     "text": "섯다 퍼팅 게임을 시작합니다!",
+     "text": "섯다 시작!",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
      "dry": false
     }
@@ -5488,6 +5488,574 @@
      "file": "jokbo__meongteongguri_gusa__all__1.mp3",
      "text": "멍텅구리구사입니다. 다시 해야 해요.",
      "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "penguin",
+   "files": [
+    {
+     "file": "hello__penguin__1.mp3",
+     "text": "펭귄이에요!",
+     "voice_id": "vJ170fCwESgE1tjW39So",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "seal",
+   "files": [
+    {
+     "file": "hello__seal__1.mp3",
+     "text": "물개예요!",
+     "voice_id": "ZZ4xhVcc83kZBfNIlIIz",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "turtle",
+   "files": [
+    {
+     "file": "hello__turtle__1.mp3",
+     "text": "거북이예요!",
+     "voice_id": "5ON5Fnz24cnOozEQfGAm",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "octopus",
+   "files": [
+    {
+     "file": "hello__octopus__1.mp3",
+     "text": "문어예요!",
+     "voice_id": "o2pS1Iido98yuDF3M9ij",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "dolphin",
+   "files": [
+    {
+     "file": "hello__dolphin__1.mp3",
+     "text": "돌고래예요!",
+     "voice_id": "nMMuB1GJKX8pVED6FALk",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "crab",
+   "files": [
+    {
+     "file": "hello__crab__1.mp3",
+     "text": "꽃게예요!",
+     "voice_id": "wMrz30qBeYiSkAtnZGtn",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "seahorse",
+   "files": [
+    {
+     "file": "hello__seahorse__1.mp3",
+     "text": "해마예요!",
+     "voice_id": "ETPP7D0aZVdEj12Aa7ho",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hello",
+   "hand": "",
+   "char": "whale",
+   "files": [
+    {
+     "file": "hello__whale__1.mp3",
+     "text": "아기고래예요!",
+     "voice_id": "O2KReOFLpoR65nz6C9Se",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "penguin",
+   "files": [
+    {
+     "file": "turn__penguin__1.mp3",
+     "text": "펭귄 차례예요!",
+     "voice_id": "vJ170fCwESgE1tjW39So",
+     "dry": false
+    },
+    {
+     "file": "turn__penguin__2.mp3",
+     "text": "좋아, 펭귄 출동!",
+     "voice_id": "vJ170fCwESgE1tjW39So",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "seal",
+   "files": [
+    {
+     "file": "turn__seal__1.mp3",
+     "text": "물개 차례예요!",
+     "voice_id": "ZZ4xhVcc83kZBfNIlIIz",
+     "dry": false
+    },
+    {
+     "file": "turn__seal__2.mp3",
+     "text": "히히, 이번엔 물개 차례지롱!",
+     "voice_id": "ZZ4xhVcc83kZBfNIlIIz",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "turtle",
+   "files": [
+    {
+     "file": "turn__turtle__1.mp3",
+     "text": "거북이 차례예요.",
+     "voice_id": "5ON5Fnz24cnOozEQfGAm",
+     "dry": false
+    },
+    {
+     "file": "turn__turtle__2.mp3",
+     "text": "어디 보자, 거북이 차례로구먼.",
+     "voice_id": "5ON5Fnz24cnOozEQfGAm",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "octopus",
+   "files": [
+    {
+     "file": "turn__octopus__1.mp3",
+     "text": "문어 차례예요!",
+     "voice_id": "o2pS1Iido98yuDF3M9ij",
+     "dry": false
+    },
+    {
+     "file": "turn__octopus__2.mp3",
+     "text": "어머, 벌써 문어 이모 차례네!",
+     "voice_id": "o2pS1Iido98yuDF3M9ij",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "dolphin",
+   "files": [
+    {
+     "file": "turn__dolphin__1.mp3",
+     "text": "돌고래 차례예요!",
+     "voice_id": "nMMuB1GJKX8pVED6FALk",
+     "dry": false
+    },
+    {
+     "file": "turn__dolphin__2.mp3",
+     "text": "자, 누나 차례야. 잘 봐!",
+     "voice_id": "nMMuB1GJKX8pVED6FALk",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "crab",
+   "files": [
+    {
+     "file": "turn__crab__1.mp3",
+     "text": "꽃게 차례예요!",
+     "voice_id": "wMrz30qBeYiSkAtnZGtn",
+     "dry": false
+    },
+    {
+     "file": "turn__crab__2.mp3",
+     "text": "훗, 드디어 형 차례군.",
+     "voice_id": "wMrz30qBeYiSkAtnZGtn",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "seahorse",
+   "files": [
+    {
+     "file": "turn__seahorse__1.mp3",
+     "text": "해마 차례예요.",
+     "voice_id": "ETPP7D0aZVdEj12Aa7ho",
+     "dry": false
+    },
+    {
+     "file": "turn__seahorse__2.mp3",
+     "text": "자, 우리 해마 차례예요. 천천히 해요.",
+     "voice_id": "ETPP7D0aZVdEj12Aa7ho",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "turn",
+   "hand": "",
+   "char": "whale",
+   "files": [
+    {
+     "file": "turn__whale__1.mp3",
+     "text": "아기고래 차례예요!",
+     "voice_id": "O2KReOFLpoR65nz6C9Se",
+     "dry": false
+    },
+    {
+     "file": "turn__whale__2.mp3",
+     "text": "내 차례! 내가 할래!",
+     "voice_id": "O2KReOFLpoR65nz6C9Se",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "penguin",
+   "files": [
+    {
+     "file": "draw__penguin__1.mp3",
+     "text": "똑같네! 둘 다 잘했어!",
+     "voice_id": "vJ170fCwESgE1tjW39So",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "seal",
+   "files": [
+    {
+     "file": "draw__seal__1.mp3",
+     "text": "사이좋게 비겼지롱!",
+     "voice_id": "ZZ4xhVcc83kZBfNIlIIz",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "turtle",
+   "files": [
+    {
+     "file": "draw__turtle__1.mp3",
+     "text": "막상막하로구나, 허허.",
+     "voice_id": "5ON5Fnz24cnOozEQfGAm",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "octopus",
+   "files": [
+    {
+     "file": "draw__octopus__1.mp3",
+     "text": "똑같다 똑같아, 신기해라!",
+     "voice_id": "o2pS1Iido98yuDF3M9ij",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "dolphin",
+   "files": [
+    {
+     "file": "draw__dolphin__1.mp3",
+     "text": "둘 다 잘했어, 무승부!",
+     "voice_id": "nMMuB1GJKX8pVED6FALk",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "crab",
+   "files": [
+    {
+     "file": "draw__crab__1.mp3",
+     "text": "무승부라, 제법인데?",
+     "voice_id": "wMrz30qBeYiSkAtnZGtn",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "seahorse",
+   "files": [
+    {
+     "file": "draw__seahorse__1.mp3",
+     "text": "사이좋게 비겼네요!",
+     "voice_id": "ETPP7D0aZVdEj12Aa7ho",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "draw",
+   "hand": "",
+   "char": "whale",
+   "files": [
+    {
+     "file": "draw__whale__1.mp3",
+     "text": "비겼대! 비긴 게 모야?",
+     "voice_id": "O2KReOFLpoR65nz6C9Se",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "penguin",
+   "files": [
+    {
+     "file": "hole_win__penguin__1.mp3",
+     "text": "이번 홀은 펭귄이 이겼어요!",
+     "voice_id": "vJ170fCwESgE1tjW39So",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "seal",
+   "files": [
+    {
+     "file": "hole_win__seal__1.mp3",
+     "text": "이번 홀은 물개가 이겼어요!",
+     "voice_id": "ZZ4xhVcc83kZBfNIlIIz",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "turtle",
+   "files": [
+    {
+     "file": "hole_win__turtle__1.mp3",
+     "text": "이번 홀은 거북이가 이겼어요.",
+     "voice_id": "5ON5Fnz24cnOozEQfGAm",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "octopus",
+   "files": [
+    {
+     "file": "hole_win__octopus__1.mp3",
+     "text": "이번 홀은 문어가 이겼어요!",
+     "voice_id": "o2pS1Iido98yuDF3M9ij",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "dolphin",
+   "files": [
+    {
+     "file": "hole_win__dolphin__1.mp3",
+     "text": "이번 홀은 돌고래가 이겼어요!",
+     "voice_id": "nMMuB1GJKX8pVED6FALk",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "crab",
+   "files": [
+    {
+     "file": "hole_win__crab__1.mp3",
+     "text": "이번 홀은 꽃게가 이겼어요!",
+     "voice_id": "wMrz30qBeYiSkAtnZGtn",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "seahorse",
+   "files": [
+    {
+     "file": "hole_win__seahorse__1.mp3",
+     "text": "이번 홀은 해마가 이겼어요!",
+     "voice_id": "ETPP7D0aZVdEj12Aa7ho",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "hole_win",
+   "hand": "",
+   "char": "whale",
+   "files": [
+    {
+     "file": "hole_win__whale__1.mp3",
+     "text": "이번 홀은 아기고래가 이겼어요!",
+     "voice_id": "O2KReOFLpoR65nz6C9Se",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "penguin",
+   "files": [
+    {
+     "file": "final_win__penguin__1.mp3",
+     "text": "펭귄이 최종 우승이에요!",
+     "voice_id": "vJ170fCwESgE1tjW39So",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "seal",
+   "files": [
+    {
+     "file": "final_win__seal__1.mp3",
+     "text": "물개가 최종 우승이에요!",
+     "voice_id": "ZZ4xhVcc83kZBfNIlIIz",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "turtle",
+   "files": [
+    {
+     "file": "final_win__turtle__1.mp3",
+     "text": "거북이가 최종 우승이에요!",
+     "voice_id": "5ON5Fnz24cnOozEQfGAm",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "octopus",
+   "files": [
+    {
+     "file": "final_win__octopus__1.mp3",
+     "text": "문어가 최종 우승이에요!",
+     "voice_id": "o2pS1Iido98yuDF3M9ij",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "dolphin",
+   "files": [
+    {
+     "file": "final_win__dolphin__1.mp3",
+     "text": "돌고래가 최종 우승이에요!",
+     "voice_id": "nMMuB1GJKX8pVED6FALk",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "crab",
+   "files": [
+    {
+     "file": "final_win__crab__1.mp3",
+     "text": "꽃게가 최종 우승이에요!",
+     "voice_id": "wMrz30qBeYiSkAtnZGtn",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "seahorse",
+   "files": [
+    {
+     "file": "final_win__seahorse__1.mp3",
+     "text": "해마가 최종 우승이에요!",
+     "voice_id": "ETPP7D0aZVdEj12Aa7ho",
+     "dry": false
+    }
+   ]
+  },
+  {
+   "when": "final_win",
+   "hand": "",
+   "char": "whale",
+   "files": [
+    {
+     "file": "final_win__whale__1.mp3",
+     "text": "아기고래가 최종 우승이에요!",
+     "voice_id": "O2KReOFLpoR65nz6C9Se",
      "dry": false
     }
    ]

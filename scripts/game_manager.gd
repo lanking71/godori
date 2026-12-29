@@ -20,14 +20,19 @@ enum MissRule {
 const CARDS_PER_PLAYER := 2
 const MIN_PLAYERS := 1
 const MAX_PLAYERS := 4
-## 한 사람이 빗나갈 수 있는 기회 (빈 곳 / 매트 밖이면 1번 씀). 2장을 치는 동안 모두 합쳐서예요.
-## 다 쓰면 그 사람 차례는 끝나고, 아직 못 가진 패는 못 가져가요.
-const MAX_TRIES := 3
+## 처음 켰을 때의 멀리건 수. (빗나감 3번이면 끝나던 예전 규칙과 같아요: 2번 다시 치고 3번째에 끝)
+const DEFAULT_MULLIGANS := 2
 
 ## 몇 명이 하는지 (1 ~ 4명. 게임 시작 화면에서 골라요)
 @export_range(1, 5) var player_count: int = 4
 ## 시작 화면에서 고른 캐릭터 id (1번 자리부터). 지금은 받아 두기만 해요. (Characters 참고)
 var character_ids: Array[String] = []
+## 처음 메뉴에서 고른 멀리건 수 (0~3). 다시 치는 기회는 이것 하나뿐이에요.
+var chances := DEFAULT_MULLIGANS
+## 사람마다 남은 멀리건. 새 홀이 되면 모두 다시 가득 차요.
+var mulligans := Mulligans.new()
+## 멀리건 버튼으로 돌려놓을 수 있는 패: 이번 차례에 방금 가져간 첫 번째 패. 없으면 null
+var _undo_card: Card
 ## 빗나갔을 때 규칙 (기본: 다시 치기)
 @export var miss_rule: MissRule = MissRule.RETRY
 
@@ -58,6 +63,8 @@ func start_round(first_index := 0) -> void:
 	current_index = clampi(first_index, 0, player_count - 1)
 	is_finished = false
 	last_result = {}
+	mulligans.setup(player_count, chances)
+	_undo_card = null
 	turn_changed.emit(current_player())
 
 
@@ -65,11 +72,26 @@ func current_player() -> Dictionary:
 	return players[current_index]
 
 
-## 지금 차례인 사람에게 남은 기회
-func tries_left() -> int:
-	if players.is_empty():
-		return MAX_TRIES
-	return MAX_TRIES - int(current_player()["misses"])
+## 지금 차례인 사람에게 남은 멀리건
+func mulligan_left() -> int:
+	return mulligans.left(current_index)
+
+
+## 첫 번째 패를 돌려놓을 수 있는지. 다음 공을 치면(패를 가져가거나 빗나가면) 못 돌려놓아요.
+## 두 번째 패는 족보가 다 보인 뒤라서 못 돌려놓아요.
+func can_undo() -> bool:
+	return not is_finished and _undo_card != null and mulligan_left() > 0
+
+
+## 멀리건 버튼: 첫 번째 패를 돌려놓고 멀리건을 하나 써요. 돌려놓은 패를 알려 줘요 (못 하면 null).
+func undo_card() -> Card:
+	if not can_undo() or not mulligans.take(current_index):
+		return null
+	var card := _undo_card
+	_undo_card = null
+	current_player()["cards"].erase(card)
+	current_player()["slots"] = 0
+	return card
 
 
 ## 지금 차례인 사람에게 카드를 줘요. 2장이 되면 다음 사람으로 넘겨요.
@@ -77,11 +99,13 @@ func give_card(card: Card) -> void:
 	if is_finished:
 		return
 	current_player()["cards"].append(card)
+	_undo_card = card if int(current_player()["slots"]) == 0 else null
 	_finish_slot()
 
 
 ## 공이 빈 곳이나 매트 밖에 멈췄을 때 불러요.
-## 돌려주는 값: {"left": 남은 기회, "forfeit": 기회를 다 써서 차례가 끝났는지}
+## 멀리건이 있으면 저절로 하나 쓰고 같은 사람이 다시 쳐요. 없으면 그 사람의 이번 홀은 끝나요.
+## 돌려주는 값: {"left": 남은 멀리건, "forfeit": 멀리건이 없어서 차례가 끝났는지}
 func on_miss() -> Dictionary:
 	if is_finished:
 		return {"left": 0, "forfeit": false}
@@ -90,9 +114,10 @@ func on_miss() -> Dictionary:
 		return {"left": 0, "forfeit": false}
 	var player := current_player()
 	player["misses"] += 1
-	if player["misses"] < MAX_TRIES:
-		return {"left": MAX_TRIES - int(player["misses"]), "forfeit": false}
-	# 기회를 다 썼어요: 남은 패 자리는 못 가져가고 차례가 끝나요
+	_undo_card = null
+	if mulligans.take(current_index):
+		return {"left": mulligan_left(), "forfeit": false}
+	# 멀리건이 없어요: 남은 패 자리는 못 가져가고 차례가 끝나요
 	player["slots"] = CARDS_PER_PLAYER - 1
 	_finish_slot()
 	return {"left": 0, "forfeit": true}
@@ -105,6 +130,7 @@ func _finish_slot() -> void:
 	if player["slots"] < CARDS_PER_PLAYER:
 		turn_changed.emit(player)  # 같은 사람이 한 장 더 쳐요
 		return
+	_undo_card = null
 	player_done.emit(current_index)
 	if _everyone_has_enough():
 		is_finished = true

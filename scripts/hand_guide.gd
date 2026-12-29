@@ -30,7 +30,7 @@ func _ready() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP  # 뒤의 버튼이 눌리지 않게 막아요
 	add_child(_dim)
 	add_child(_root)
-	_close_button.text = "닫기  (J)"
+	_close_button.text = "닫기  (G)"
 	_close_button.focus_mode = Control.FOCUS_NONE
 	_close_button.pressed.connect(func(): close_pressed.emit())
 	_style_button(_close_button)
