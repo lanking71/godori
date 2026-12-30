@@ -182,6 +182,8 @@ func _ready() -> void:
 	_setup_log_warning.call_deferred()
 	reveal_spot.reveal_finished.connect(_on_reveal_finished)
 	reveal_spot.slapped.connect(_on_slapped)
+	reveal_spot.slap_soon.connect(sounds.play.bind("slap"))  # "탁!" 이 손이 닿는 순간에 들리게 조금 먼저
+	hand_fx.named.connect(_on_hand_named)
 	hand_fx.finished.connect(_on_hand_fx_finished)
 	game.turn_changed.connect(_on_turn_changed)
 	game.round_finished.connect(_on_round_finished)
@@ -842,13 +844,13 @@ func _on_card_flipped(card: Card) -> void:
 	mat_view.clear_stop()
 	var first_card: bool = int(player["slots"]) == 0
 	info_label.text = "%s %s 가져갔어요!" % [Korean.i_ga(player["name"]), Korean.eul_reul(card.card_name)]
-	if not _say_ai("pick", player.get("character", ""), "", 0.5):  # 좌악~ 소리가 끝난 뒤에
+	if not _say_ai("pick", player.get("character", ""), "", 0.65):  # 좌악~ 이나 "탁!" 소리가 끝난 뒤에
 		announcer.say_now("%s, %s!" % [player["name"], card.card_name])
 	if first_card:
 		info_label.text += "\n한 장 더 쳐 주세요!"
 	reveal_spot.reveal(card, player["name"], player.get("character", ""))
 	if not Fx.on():
-		sounds.play("slide")  # 연출을 끄면 손 없이 미끄러져요. 손이 있을 때는 _on_slapped 에서 "딱!"
+		sounds.play("slide")  # 연출을 끄면 손 없이 미끄러져요. 손이 있을 때는 slap_soon 에서 "탁!"
 	_turn_voice_deferred = true  # 다음 차례 멘트는 좌악~ 과 연출이 끝난 뒤에
 	var taker := game.current_index
 	game.give_card(card)  # 여기서 다음 사람 차례로 넘어가요
@@ -863,7 +865,6 @@ func _on_card_flipped(card: Card) -> void:
 
 ## 손이 패를 바닥에 딱! 내리친 순간
 func _on_slapped() -> void:
-	sounds.play("slap")
 	effects.shake(9.0)
 
 
@@ -903,16 +904,23 @@ func _on_reveal_finished() -> void:
 	_after_reveal()
 
 
+## 족보 이름이 화면에 나오는 순간: 이름도 같이 말해요. (예전에는 연출이 다 끝난 뒤에 말해서 늦었어요)
+func _on_hand_named() -> void:
+	if _previewing:
+		_say_ai("jokbo", _preview_char, _preview_name)
+	else:
+		_say_ai("jokbo", _fx_who.get("character", ""), _fx_hand_name)
+
+
 func _on_hand_fx_finished() -> void:
 	if _previewing:
-		# F 키 미리 보기였어요: 게임 흐름은 건드리지 않고, 족보 멘트만 들려줘요
+		# F 키 미리 보기였어요: 게임 흐름은 건드리지 않아요
 		_previewing = false
 		input_source.accepting = _preview_prev_accepting
-		_say_ai("jokbo", _preview_char, _preview_name, 0.15)
 		return
-	# 연출이 끝나면 족보 멘트를 하고, 멘트가 끝난 다음에 다음 순서로 가요
+	# 족보 멘트가 아직 나오는 중이면 끝난 다음에 다음 순서로 가요
 	var flow := _flow_id
-	if _say_ai("jokbo", _fx_who.get("character", ""), _fx_hand_name, 0.15):
+	if voice_bank.is_busy():
 		await voice_bank.line_finished
 		if flow != _flow_id:
 			return

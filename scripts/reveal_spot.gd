@@ -6,6 +6,8 @@ extends Node2D
 signal reveal_finished
 ## 패가 바닥에 딱! 닿는 순간 (소리와 화면 흔들기를 여기에 맞춰요)
 signal slapped
+## 닿기 SOUND_LEAD 초 전. 소리 파일이 "사락" 하고 시작해서 0.28초 뒤에 "탁!" 하니까 조금 먼저 틀어요
+signal slap_soon
 
 const CARD_SCENE := preload("res://scenes/card.tscn")
 ## 큰 카드는 매트 카드보다 몇 배 크게 보여줄지
@@ -15,6 +17,10 @@ const SLIDE_TIME := 0.45
 ## 손이 패를 들어 올리는 시간과 내리치는 시간 (초)
 const LIFT_TIME := 0.32
 const SLAP_TIME := 0.08
+## 들어 올린 뒤 잠깐 멈추는 시간 (초)
+const PAUSE_TIME := 0.08
+## slap.ogg 를 튼 뒤 "탁!" 이 나올 때까지의 시간 (초). 소리 파일을 바꾸면 같이 맞춰요
+const SOUND_LEAD := 0.28
 ## 내리친 뒤 손이 패를 누르고 있는 시간 (초)
 const HOLD_TIME := 0.32
 
@@ -95,7 +101,8 @@ func _slap(card: Card) -> void:
 	_tween.tween_property(_rig, "position", Vector2(130, -120), LIFT_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.parallel().tween_property(_rig, "rotation", 0.45, LIFT_TIME)
 	_tween.parallel().tween_property(_rig, "scale", Vector2.ONE * 1.4, LIFT_TIME)
-	_tween.tween_interval(0.08)
+	_tween.parallel().tween_callback(slap_soon.emit).set_delay(LIFT_TIME + PAUSE_TIME + SLAP_TIME - SOUND_LEAD)
+	_tween.tween_interval(PAUSE_TIME)
 	# 2) 딱!
 	_tween.tween_property(_rig, "position", Vector2.ZERO, SLAP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.parallel().tween_property(_rig, "rotation", 0.0, SLAP_TIME)

@@ -24,17 +24,20 @@ func _count(tier: int, hand_name: String) -> int:
 	root.add_child(fx)
 	fx.fit_screen(Vector2(1920, 1080), Vector2(960, 540))
 	var seen := {}
+	var clock := [0.0]
 	var ended := [false]
+	var named_at := [-1.0]
 	fx.finished.connect(func(): ended[0] = true)
+	fx.named.connect(func(): named_at[0] = clock[0])
 	fx.play(tier, hand_name, [{"image": "", "name": "3월"}, {"image": "", "name": "8월"}], "펭귄", "penguin")
-	var time := 0.0
-	while fx.playing and time < 10.0:
+	while fx.playing and clock[0] < 10.0:
 		await process_frame
-		time += root.get_process_delta_time()
+		clock[0] += root.get_process_delta_time()
 		for node in fx.find_children("*", "HandParty", true, false):
 			for part in node.get_children():
 				seen[part.get_instance_id()] = part.amount
 	check(ended[0], "%s 연출이 끝나요" % hand_name)
+	check(named_at[0] >= 0.0 and named_at[0] < 1.2, "%s 이름을 1초쯤에 말해요 (%.2f초)" % [hand_name, named_at[0]])
 	await process_frame
 	check(fx.find_children("*", "CPUParticles2D", true, false).is_empty(), "%s 뒤에 알갱이가 안 남아요" % hand_name)
 	fx.queue_free()

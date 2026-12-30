@@ -80,7 +80,14 @@ func _run() -> void:
 	sounds.clear()
 	var card: Card = main.deck.cards[7]
 	putt(card.position)
-	await until(func(): return "slap" in sounds, "딱! 소리")
+	Engine.time_scale = 1.0  # 여기는 진짜 시간으로 재요
+	var hit := [0.0]
+	main.reveal_spot.slapped.connect(func(): hit[0] = Time.get_ticks_usec() / 1e6, CONNECT_ONE_SHOT)
+	await until(func(): return "slap" in sounds, "탁! 소리")
+	var sound_at := Time.get_ticks_usec() / 1e6
+	await until(func(): return hit[0] > 0.0, "손이 닿기")
+	check(absf(hit[0] - sound_at - RevealSpot.SOUND_LEAD) < 0.1, "소리 속의 탁! 이 손이 닿는 순간과 맞아요")
+	Engine.time_scale = 10.0
 	check("slide" not in sounds, "손이 있을 때는 좌악~ 소리가 없어요")
 	await until(func(): return main.input_source.accepting, "첫 패 공개")
 	check(card.is_removed and main.game.players[0]["cards"] == [card], "앞면인 패도 가져가요")

@@ -15,6 +15,8 @@ extends CanvasLayer
 
 ## 연출이 끝났어요 (cancel 로 멈출 때는 알리지 않아요)
 signal finished
+## 족보 이름이 화면에 나오는 순간이에요. main 이 여기에 맞춰 족보 이름을 말해요.
+signal named
 
 const Tier = HandEvaluator.Tier
 ## 등급별 연출 길이 (초)
@@ -162,6 +164,11 @@ func play(tier: int, hand_name: String, cards: Array, who_name := "", who_charac
 	# ---- 족보 글씨 ----
 	var label := _make_name_label(hand_name, tier, _center.y + card_h / 2.0 + 24.0)
 	_effects(tier, label, fx_cards, FLIP_DONE, hit)
+
+	# ---- 이름을 말할 때 (목소리 파일 앞의 조용한 0.1초만큼 일찍) ----
+	var name_tween := _tween()
+	name_tween.tween_interval((LETTERS_FROM if tier == Tier.GWANG else hit) - 0.1)
+	name_tween.tween_callback(named.emit)
 
 	# ---- 끝 ----
 	var end_tween := _tween()
