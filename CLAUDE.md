@@ -84,12 +84,12 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
 | `sutda_table.gd`, `sutda_view.gd` | 정면 무대에 매트의 패를 그대로 옮겨 그리기. `SutdaView` 는 공통 `StageView` 를 이어받아 패를 무대에 꽉 차게 키워요 |
 | `sutda_menu.gd`, `view_choice.gd` | 처음 메뉴에 "패 보기" 묶음 붙이기 |
 | `hand_guide.gd` | "족보 보기" 화면 (센 순서 족보표: 광땡, 땡, 갑오~한 끗, 망통만. 중간 족보와 특별 규칙 칸은 사용자 요청으로 뺐어요). 모니터와 터치 창에 하나씩. 열려 있는 동안 `InputSource.blocked` 로 공 입력을 막아요. 홀 결과의 "왜 이겼나" 한 줄은 `HandEvaluator.explain` |
-| `hand_fx.gd` | 패 2장을 다 가져갔을 때 모니터에 나오는 족보 공개 연출. 등급(끗 / 좋은 끗 / 땡 / 광땡, `HandEvaluator.tier_of`)마다 화려함이 달라요. 연출 중에는 공 입력을 안 받아요. 매트(프로젝터)에는 `Card.glow()` 반짝임만 |
+| `hand_fx.gd`, `hand_party.gd` | 패 2장을 다 가져갔을 때 모니터에 나오는 족보 공개 연출. 등급(끗 / 좋은 끗 / 땡 / 광땡, `HandEvaluator.tier_of`)마다 화려함이 달라요. 폭죽·색종이·벚꽃잎 알갱이는 `hand_party.gd` (F2 연출 세기 `Fx.amount()` 를 따라 많아지거나 없어져요). 연출 중에는 공 입력을 안 받아요. 매트(프로젝터)에는 `Card.glow()` 반짝임만 |
 | `audio_balance.gd`, `sound_board.gd` | 효과음. 소리 파일은 새 소리 `이름.mp3`(ElevenLabs, `tools/make_sfx.py` 로 만들고 `--pick` 으로 고른 것) → 없으면 예전 `이름.wav` 순서로 써요 (**예전 wav 는 지우지 마세요**). 새 이름 `select`/`cancel`/`start` 가 없으면 flip/turn 으로 대신해요. 소리 크기는 `assets/sounds/sfx_gain.json` (`python tools/make_sfx.py --balance` 가 효과음·음성 멘트를 직접 재서 맞춰요) |
 | `voice_bank.gd` | AI 음성 멘트 틀기. 찾는 순서: 그 캐릭터 멘트 → "전체"(all) 멘트 → 없으면 `false` (그러면 예전 Windows 음성/효과음). 새 멘트가 나오면 앞 멘트는 멈춰요. 멘트는 효과음·연출이 끝난 뒤에 말하게 `delay` 와 `line_finished` 로 순서를 맞춰요. F2 "AI 음성 멘트" 칸은 `settings_menu.gd` |
 | `korean.gd` | 받침에 맞게 조사 붙이기 (`Korean.i_ga("호돌이")` → 호돌이가). 안내 글씨에 "이(가)" 를 직접 쓰지 말고 이 함수를 써요 |
 | `launcher_link.gd`, `launcher_idle.gd` | 런처("퍼터존 게임 천국")와 이어 주는 도구. 런처가 `exe -- --from-launcher` 쪽지와 함께 켰을 때만 처음 메뉴 왼쪽 위와 우승 화면의 "🏠 다른 게임 고르기", 처음 메뉴 3분 자동 종료가 생겨요 (쪽지 없으면 예전 그대로). 끄는 순서: 설정 저장 → 볼트래커 `close()` → 끄기. 붙인 곳은 `main.gd` 의 `_setup_launcher`. `launcher/` 폴더(game.json, cover.png, preview.png, voice_start.mp3)는 `/export` 가 exe 옆에 복사해요 |
-| `tournament.gd` | 라운드 게임 점수와 족보 이름 장부 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
+| `tournament.gd` | 라운드 게임 점수, 족보 이름, 가져간 패 그림 장부. 정면 점수 칸은 글자 말고 패 그림을 보여 줘요 (홀마다 이긴 사람 +1점, 비기면 모두 +1, 합계 1등이 우승, 다음 홀은 지난 홀 1등부터) |
 | `reveal_spot.gd`, `slap_hand.gd`, `monitor_backdrop.gd` | 손이 큰 패를 딱! 내리치는 연출(연출 세기 "끄기"면 예전처럼 좌악~), 손 그림(진짜 같은 손 PNG 두 장: 패 뒤 `assets/ui/hand_back.png`, 패 앞 엄지 `hand_front.png`, 출처는 `HAND_SOURCES.md`), 정면 배경 |
 | `sound_board.gd`, `announcer.gd` | 효과음, 음성 안내 (Windows 한국어 음성) |
 
@@ -120,6 +120,7 @@ Claude Code 가 이 저장소에서 일할 때 먼저 읽는 파일이에요.
    godot --headless -s res://tests/test_card_view.gd
    godot --headless -s res://tests/test_sound_board.gd
    godot --headless -s res://tests/test_hand_guide.gd
+   godot --headless -s res://tests/test_hand_party.gd
    godot --headless -s res://tests/test_settings_store.gd
    godot --headless -s res://tests/test_shot_filter.gd
    godot --headless -s res://tests/test_launcher_link.gd

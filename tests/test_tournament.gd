@@ -40,6 +40,11 @@ func _initialize() -> void:
 	check(t.first_player() == 0, "공동 1등이면 앞 순서부터")
 	check(t.leaders() == [0, 1, 2], "합계가 같으면 모두 1등")
 
+	# 가져간 패 그림도 홀마다 적어 둬요 (정면 점수 칸에 그려요)
+	t.record_hole([0], ["육땡", "갑오"], [["a", "b"], ["c"]])
+	check(t.cards[0][1] == ["a", "b"] and t.cards[1][1] == ["c"] and t.cards[2][1] == [], "홀마다 패 그림")
+	check(t.cards[0][0] == [] and t.cards[0].size() == 9, "안 적은 홀은 빈칸")
+
 	# 같은 홀을 다시 기록하면 덮어써요 (두 번 더해지지 않아요)
 	t.record_hole([2])
 	check(t.totals() == [0, 1, 1], "같은 홀 다시 기록 = 덮어쓰기")

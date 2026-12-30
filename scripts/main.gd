@@ -1195,31 +1195,38 @@ func _turn_info() -> Dictionary:
 		"hint": "%s 패 · 멀리건 %d번" % ["첫 번째" if int(now["slots"]) == 0 else "두 번째", game.mulligans.left(_shown)]}
 
 
-## 선수 카드의 홀 칸: 끝난 홀은 족보 이름, 지금 홀은 가져간 패 그림
+## 한 사람이 지금 가진 패의 그림 파일들
+func _card_pictures(player: int) -> Array:
+	return game.players[player]["cards"].map(func(card): return card.image_path)
+
+
+## 선수 카드의 홀 칸: 그 홀에 가져간 패 그림 (이긴 홀은 금색 테두리)
 func _seat_cells(player: int) -> Array:
 	var cells := []
 	for h in tournament.hole:
 		if tournament.points[player][h] != Tournament.UNPLAYED and (h < tournament.hole - 1 or _hole_ending):
-			cells.append([{"hand": tournament.hands[player][h], "won": tournament.points[player][h] > 0}])
+			cells.append([{"cards": tournament.cards[player][h], "won": tournament.points[player][h] > 0}])
 		else:
-			var cards: Array = game.players[player]["cards"]
-			cells.append([] if cards.is_empty() else [{"cards": cards.map(func(card): return card.image_path)}])
+			var pictures := _card_pictures(player)
+			cells.append([] if pictures.is_empty() else [{"cards": pictures, "won": false}])
 	return cells
 
 
-## SeatBoard 의 홀 칸 하나를 섯다답게 그려요.
+## SeatBoard 의 홀 칸 하나를 섯다답게 그려요: 가져간 패 그림. 이긴 홀은 금색으로 빛나고, 패가 없으면 "-".
 func _draw_seat_cell(canvas: CanvasItem, area: Rect2, values: Array) -> bool:
 	var cell: Dictionary = values[0]
-	if cell.has("cards"):
-		var size := Card.CARD_SIZE * minf((area.size.y - 8.0) / Card.CARD_SIZE.y, (area.size.x - 12.0) / (Card.CARD_SIZE.x * 2.0))
-		for i in cell.cards.size():
-			Card.draw_picture(canvas, Rect2(area.get_center().x + (i - 1) * (size.x + 4.0) + 2.0,
-				area.get_center().y - size.y / 2.0, size.x, size.y), cell.cards[i])
+	var count: int = cell.cards.size()
+	if count == 0:
+		canvas.draw_string(ThemeDB.fallback_font, Vector2(area.position.x, area.get_center().y + 14.0), "-",
+			HORIZONTAL_ALIGNMENT_CENTER, area.size.x, 40, Color(0.8, 0.86, 0.94))
 		return true
-	var font := ThemeDB.fallback_font
-	var font_size := SeatBoard.fit_text(font, cell.hand, area.size.x - 12.0, 42)
-	canvas.draw_string(font, Vector2(area.position.x, area.get_center().y + font_size * 0.36), cell.hand,
-		HORIZONTAL_ALIGNMENT_CENTER, area.size.x, font_size, Color.GOLD if cell.won else Color(0.8, 0.86, 0.94))
+	if cell.won:
+		canvas.draw_rect(area.grow(-3.0), Color(1.0, 0.82, 0.2, 0.3))
+		canvas.draw_rect(area.grow(-3.0), Color.GOLD, false, 4.0)
+	var size := Card.CARD_SIZE * minf((area.size.y - 12.0) / Card.CARD_SIZE.y, (area.size.x - 18.0) / (Card.CARD_SIZE.x * 2.0))
+	for i in count:
+		Card.draw_picture(canvas, Rect2(area.get_center().x + (i - 1) * (size.x + 4.0) + 2.0,
+			area.get_center().y - size.y / 2.0, size.x, size.y), cell.cards[i])
 	return true
 
 
@@ -1310,7 +1317,7 @@ func _on_round_finished(_players: Array) -> void:
 		var hands := []
 		for i in game.players.size():
 			hands.append(result["results"][i]["name"] if game.players[i]["cards"].size() >= GameManager.CARDS_PER_PLAYER else "-")
-		tournament.record_hole(winners, hands)
+		tournament.record_hole(winners, hands, range(game.players.size()).map(_card_pictures))
 		var best: String = result["results"][winners[0]]["name"]
 		_ending_sound = "win"
 		if game.players.size() == 1:

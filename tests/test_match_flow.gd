@@ -95,6 +95,10 @@ func _run() -> void:
 	await until(func(): return main.effects.cards.mode == "card", "홀 결과")
 	check(main.tournament.total_of(1) == 1 and main.tournament.total_of(0) == 0, "이긴 사람만 +1")
 	check(main.tournament.hands[0][0] == "-" and main.tournament.hands[1][0] != "", "족보 이름을 적어요")
+	var cell: Dictionary = main._seat_cells(1)[0][0]
+	check(cell.won and cell.cards.size() == 2 and not cell.has("hand"), "끝난 홀 칸에는 글자 대신 패 2장")
+	cell = main._seat_cells(0)[0][0]
+	check(not cell.won and cell.cards.size() == 1, "1장만 가진 사람은 1장")
 	check(main._hole_card().players[1].wins == [0], "이긴 홀에 금색 동그라미")
 	main._open_rules()
 	check(main._guide_open() and main.input_source.blocked, "규칙을 보는 동안 공을 안 받아요")

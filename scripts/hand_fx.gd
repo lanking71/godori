@@ -3,10 +3,11 @@ extends CanvasLayer
 ## 한 사람이 패 2장을 다 가졌을 때, 2번 모니터에 보여 주는 "족보 공개" 연출이에요.
 ## 족보 등급(HandEvaluator.Tier)에 따라 점점 화려해져요.
 ##
-##   끗      : 카드 2장이 빙글 뒤집히며 커졌다가 "탁" (0.7초)
-##   좋은 끗 : + 카드 테두리 반짝임 + 작은 반짝이 (1.1초)
-##   땡      : + 화면 흔들기 + 금빛 번쩍임(셰이더) + 족보 글씨가 "쾅" (1.5초)
-##   광땡    : + 어두워지며 스포트라이트 + 금색 빛줄기 + 불꽃놀이 + 글씨가 한 글자씩 천천히 (3초)
+##   끗      : 카드 2장이 빙글 뒤집히며 커졌다가 "탁" + 반짝이 (1.3초)
+##   좋은 끗 : + 카드 테두리 반짝임 + 색종이 대포와 폭죽 (2초)
+##   땡      : + 화면 흔들기 + 금빛 번쩍임(셰이더) + 족보 글씨가 "쾅" + 벚꽃잎 (2.8초)
+##   광땡    : + 어두워지며 스포트라이트 + 금색 빛줄기 + 불꽃놀이 + 금빛 비 + 글씨가 한 글자씩 천천히 (4.4초)
+## 폭죽·색종이·꽃잎은 HandParty 가 만들어요. (F2 연출 세기를 따라요)
 ##
 ## 연출은 이 창(모니터)에만 나와요. 연출 중에는 main 이 다음 퍼팅을 받지 않아요.
 ## 쓰는 법: hand_fx.play(HandEvaluator.Tier.DDAENG, "육땡", [카드 정보 2개], "곰돌이", "bear_m")
@@ -17,7 +18,7 @@ signal finished
 
 const Tier = HandEvaluator.Tier
 ## 등급별 연출 길이 (초)
-const TIER_TIME := {Tier.KKEUT: 0.7, Tier.GOOD: 1.1, Tier.DDAENG: 1.5, Tier.GWANG: 3.0}
+const TIER_TIME := {Tier.KKEUT: 1.3, Tier.GOOD: 2.0, Tier.DDAENG: 2.8, Tier.GWANG: 4.4}
 ## 등급별 효과음 (SoundBoard 이름)
 const TIER_SOUND := {Tier.KKEUT: "hand_kkeut", Tier.GOOD: "hand_good",
 		Tier.DDAENG: "hand_ddaeng", Tier.GWANG: "hand_gwang"}
@@ -27,8 +28,11 @@ const TIER_SCALE := {Tier.KKEUT: 2.0, Tier.GOOD: 2.2, Tier.DDAENG: 2.4, Tier.GWA
 const TIER_FONT := {Tier.KKEUT: 96, Tier.GOOD: 116, Tier.DDAENG: 150, Tier.GWANG: 190}
 const CARD_SIZE := Vector2(140, 220)
 const GOLD := Color(1.0, 0.82, 0.3)
-const FIREWORK_COLORS := [Color(1, 0.85, 0.3), Color(1, 0.4, 0.4), Color(0.5, 0.85, 1),
-		Color(0.6, 1, 0.5), Color(1, 0.6, 0.95), Color(1, 1, 1)]
+## 카드가 다 뒤집힌 순간 (초)
+const FLIP_DONE := 0.62
+## 광땡 글씨가 나오기 시작하는 때와 한 글자에 걸리는 시간 (초)
+const LETTERS_FROM := 0.85
+const LETTER_TIME := 0.3
 
 ## 번쩍이는 금빛 띠 (카드 위를 대각선으로 쓸고 지나가요)
 const SHINE_SHADER := """
@@ -104,25 +108,23 @@ func play(tier: int, hand_name: String, cards: Array, who_name := "", who_charac
 		sounds.play(TIER_SOUND[tier])
 
 	# ---- 바탕: 어두움 / 스포트라이트 / 빛줄기 ----
-	var dim: ColorRect = null
-	if tier >= Tier.DDAENG:
-		dim = _add(ColorRect.new())
-		dim.size = SCREEN
-		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if tier == Tier.GWANG:
-			var mat := ShaderMaterial.new()
-			mat.shader = Shader.new()
-			mat.shader.code = SPOT_SHADER
-			mat.set_shader_parameter("center", _center / SCREEN)
-			mat.set_shader_parameter("aspect", SCREEN.x / SCREEN.y)
-			mat.set_shader_parameter("radius", 500.0 / SCREEN.y)
-			mat.set_shader_parameter("softness", 260.0 / SCREEN.y)
-			dim.material = mat
-			dim.color = Color.WHITE
-		else:
-			dim.color = Color(0, 0, 0, 0.45)
-		dim.modulate.a = 0.0
-		_tween().tween_property(dim, "modulate:a", 1.0, 0.3)
+	var dim: ColorRect = _add(ColorRect.new())
+	dim.size = SCREEN
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if tier == Tier.GWANG:
+		var mat := ShaderMaterial.new()
+		mat.shader = Shader.new()
+		mat.shader.code = SPOT_SHADER
+		mat.set_shader_parameter("center", _center / SCREEN)
+		mat.set_shader_parameter("aspect", SCREEN.x / SCREEN.y)
+		mat.set_shader_parameter("radius", 500.0 / SCREEN.y)
+		mat.set_shader_parameter("softness", 260.0 / SCREEN.y)
+		dim.material = mat
+		dim.color = Color.WHITE
+	else:
+		dim.color = Color(0, 0, 0, 0.6 if tier == Tier.DDAENG else 0.5)
+	dim.modulate.a = 0.0
+	_tween().tween_property(dim, "modulate:a", 1.0, 0.3)
 	var rays: Node2D = null
 	if tier == Tier.GWANG:
 		rays = _add(Node2D.new())
@@ -131,6 +133,11 @@ func play(tier: int, hand_name: String, cards: Array, who_name := "", who_charac
 		rays.modulate.a = 0.0
 		_tween().tween_property(rays, "modulate:a", 1.0, 0.8)
 		_tween().set_loops().tween_property(rays, "rotation", TAU, 14.0).from(0.0)
+
+	# ---- 축하 알갱이: 폭죽은 패 뒤, 색종이와 꽃잎은 패 앞 (글씨는 안 가려요) ----
+	var hit := _hit_time(tier, hand_name)
+	var party_back: HandParty = _add(HandParty.new(SCREEN, _center))
+	party_back.play(tier, false, hit, total)
 
 	# ---- 누구 패인지 (위쪽) ----
 	var card_h := CARD_SIZE.y * s
@@ -149,10 +156,12 @@ func play(tier: int, hand_name: String, cards: Array, who_name := "", who_charac
 		fx_cards.append(card)
 		_flip_card(card, s, 0.06 * i)
 
+	var party_front: HandParty = _add(HandParty.new(SCREEN, _center))
+	party_front.play(tier, true, hit, total)
+
 	# ---- 족보 글씨 ----
 	var label := _make_name_label(hand_name, tier, _center.y + card_h / 2.0 + 24.0)
-	var flip_done := 0.56 + 0.06
-	_effects(tier, label, fx_cards, flip_done, s)
+	_effects(tier, label, fx_cards, FLIP_DONE, hit)
 
 	# ---- 끝 ----
 	var end_tween := _tween()
@@ -169,7 +178,17 @@ func cancel() -> void:
 
 # ---------- 등급별 효과 ----------
 
-func _effects(tier: int, label: Label, fx_cards: Array[Control], t0: float, s: float) -> void:
+## 족보 글씨가 "쾅" 나오는 순간 (초). 폭죽과 흔들기를 여기에 맞춰요.
+static func _hit_time(tier: int, hand_name: String) -> float:
+	match tier:
+		Tier.GWANG:
+			return LETTERS_FROM + LETTER_TIME * hand_name.length() + 0.3
+		Tier.DDAENG:
+			return FLIP_DONE + 0.22
+	return FLIP_DONE
+
+
+func _effects(tier: int, label: Label, fx_cards: Array[Control], t0: float, hit: float) -> void:
 	match tier:
 		Tier.KKEUT:
 			_pop_label(label, t0 - 0.1, 0.12, 0.5)
@@ -183,19 +202,14 @@ func _effects(tier: int, label: Label, fx_cards: Array[Control], t0: float, s: f
 				_border_glow(card, t0 - 0.12)
 				_shine(card, t0 - 0.05)
 				_sparkles(card.position + CARD_SIZE / 2.0, t0, 40, 1.0, 1.0)
-			_stamp(label, t0 + 0.02, 3.2, 0.2)
-			_shake_at(t0 + 0.02, 16.0, 0.4)
-			_flash_at(t0 + 0.02, 0.55)
+			_stamp(label, hit - 0.2, 3.2, 0.2)
+			_shake_at(hit, 16.0, 0.4)
+			_flash_at(hit, 0.55)
 		Tier.GWANG:
 			for card in fx_cards:
 				_border_glow(card, t0 - 0.12)
 				_shine(card, t0 + 0.2)
 				_shine(card, t0 + 1.6)
-			# 불꽃놀이: 빛줄기 뒤에서 퐁퐁
-			for i in range(6):
-				var at := 0.7 + i * 0.4
-				var pos := _center + Vector2(randf_range(-0.42, 0.42) * SCREEN.x, randf_range(-0.2, 0.16) * SCREEN.y)
-				_firework(pos, at)
 			_sparkles(_center, t0 + 0.1, 70, 1.0, 1.0)
 			# 글씨 슬로모션: 한 글자씩 천천히 → 마지막에 쾅
 			var count := label.text.length()
@@ -203,15 +217,14 @@ func _effects(tier: int, label: Label, fx_cards: Array[Control], t0: float, s: f
 			label.modulate.a = 1.0
 			label.scale = Vector2.ONE
 			var letters := _tween()
-			letters.tween_interval(0.85)
+			letters.tween_interval(LETTERS_FROM)
 			for k in range(count):
 				letters.tween_callback(func(): label.visible_characters = k + 1)
-				letters.tween_interval(0.3)
-			var stamp_at := 0.85 + 0.3 * count
-			_stamp(label, stamp_at, 1.5, 0.3)
-			_shake_at(stamp_at, 24.0, 0.5)
-			_flash_at(stamp_at, 0.7)
-			_sparkles(label.position + label.size / 2.0, stamp_at, 80, 1.3, 1.0)
+				letters.tween_interval(LETTER_TIME)
+			_stamp(label, hit - 0.3, 1.5, 0.3)
+			_shake_at(hit, 24.0, 0.5)
+			_flash_at(hit, 0.7)
+			_sparkles(label.position + label.size / 2.0, hit, 80, 1.3, 1.0)
 
 
 ## 족보 글씨: 작게 시작해서 통 하고 나타나요
@@ -295,18 +308,6 @@ func _sparkles(pos: Vector2, at: float, amount: int, speed: float, life: float) 
 	tween.tween_callback(func():
 		var p := _particles(pos, amount, 0.9 * life, 90.0 * speed, 300.0 * speed, 4.0, 9.0,
 			Color(1, 1, 0.85), GOLD, Vector2(0, 60))
-		p.emitting = true)
-
-
-## 불꽃놀이 한 방: 올라가서 팡! 하고 퍼져요 (천천히 흩날려요)
-func _firework(pos: Vector2, at: float) -> void:
-	var tween := _tween()
-	tween.tween_interval(at)
-	tween.tween_callback(func():
-		var a: Color = FIREWORK_COLORS[randi() % FIREWORK_COLORS.size()]
-		var b: Color = FIREWORK_COLORS[randi() % FIREWORK_COLORS.size()]
-		var p := _particles(pos, 90, 1.6, 140.0, 420.0, 5.0, 11.0, a, b, Vector2(0, 120))
-		p.speed_scale = 0.7  # 슬로모션처럼 천천히
 		p.emitting = true)
 
 
@@ -448,12 +449,10 @@ func _flip_card(card: Control, s: float, delay: float) -> void:
 		back.visible = false
 		front.visible = true)
 	# 3) 커졌다가
-	tween.chain().set_parallel(true)
-	tween.tween_property(card, "scale:x", s * 1.3, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_property(card, "scale:x", s * 1.3, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "scale:y", s * 1.3, 0.14).set_ease(Tween.EASE_OUT)
 	# 4) "탁" 제자리
-	tween.chain().set_parallel(true)
-	tween.tween_property(card, "scale", Vector2.ONE * s, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_property(card, "scale", Vector2.ONE * s, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 func _make_name_label(text: String, tier: int, y: float) -> Label:

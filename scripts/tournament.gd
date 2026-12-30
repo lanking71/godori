@@ -26,6 +26,8 @@ var hole := 1
 var points: Array = []
 ## hands[사람][홀 - 1] = 그 홀의 족보 이름 (안 친 홀은 "")
 var hands: Array = []
+## cards[사람][홀 - 1] = 그 홀에 가져간 패 그림들 (안 친 홀은 [])
+var cards: Array = []
 ## 가장 최근에 끝난 홀의 승자들 (다음 홀 첫 순서를 정할 때 써요)
 var last_winners: Array[int] = []
 
@@ -38,6 +40,7 @@ func setup(players: int, holes: int) -> void:
 	last_winners = []
 	points = []
 	hands = []
+	cards = []
 	for _p in range(player_count):
 		var row: Array[int] = []
 		row.resize(holes_total)
@@ -46,15 +49,20 @@ func setup(players: int, holes: int) -> void:
 		var names: Array[String] = []
 		names.resize(holes_total)
 		hands.append(names)
+		var pictures := []
+		for _h in holes_total:
+			pictures.append([])
+		cards.append(pictures)
 
 
-## 지금 홀이 끝났어요. winners = 이긴 사람 번호들 (0부터), hand_names = 사람마다 족보 이름. 같은 홀을 다시 기록하면 덮어써요.
-func record_hole(winners: Array, hand_names: Array = []) -> void:
+## 지금 홀이 끝났어요. winners = 이긴 사람 번호들 (0부터), hand_names = 사람마다 족보 이름, pictures = 사람마다 패 그림 목록. 같은 홀을 다시 기록하면 덮어써요.
+func record_hole(winners: Array, hand_names: Array = [], pictures: Array = []) -> void:
 	last_winners = []
 	for p in range(player_count):
 		var won: bool = p in winners
 		points[p][hole - 1] = 1 if won else 0
 		hands[p][hole - 1] = str(hand_names[p]) if p < hand_names.size() else ""
+		cards[p][hole - 1] = pictures[p] if p < pictures.size() else []
 		if won:
 			last_winners.append(p)
 
